@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { SAMPLE_HALLS, sampleChannels, sampleFreshness, sampleKeywords, sampleReports, sampleTraffic } from "./sample";
+import { SAMPLE_HALLS, sampleChannels, sampleFreshness, sampleKeywords, sampleLive, sampleReports, sampleTraffic } from "./sample";
 import { byWhen, todayKst } from "./calendar";
 import { readSchedule } from "./schedule-store";
 
@@ -39,6 +39,10 @@ export const getTraffic = cache(async (hallId: string, days: TrafficRange) => sa
 export const getReports = cache(async (hallId: string) => sampleReports(hallId));
 
 export const getFreshness = cache(async (hallId: string) => sampleFreshness(hallId));
+
+/** 실시간 — 지금 방문 중 · 오늘 방문 · 최근 방문 · 순위 확인. 화면은 5초마다 /api/platform/live 로 다시 받습니다
+   (실제 출처: 방문 수집기의 방문 기록 · PC 순위 프로그램의 확인 시각) */
+export const getLive = cache(async (hallId: string) => sampleLive(hallId));
 
 /* ── 마케팅 일정 ── */
 

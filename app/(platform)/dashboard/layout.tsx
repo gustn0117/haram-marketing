@@ -36,6 +36,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           ? `${dateLabel(hall.contractStart)} ~ ${dateLabel(hall.contractEnd)}`
           : `${dateLabel(hall.contractStart)}부터`,
         manager: hall.manager,
+        logo: hall.logo,
       }
     : { name: viewer.name, region: "", loginId: "", services: [], contract: "", manager: "" };
 

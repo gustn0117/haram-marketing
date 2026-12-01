@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 /* 하루 단위 선 그래프 한 줄 — 방문 수 · 키워드 순위. 차트 라이브러리 없이 SVG.
    마우스를 올리거나 키보드(← →, Home · End)로 날짜를 옮기면 그날 값이 뜨고, 같은 값은 '표로 보기'에도 있습니다.
    kind="rank" 는 숫자가 작을수록 위(1위가 맨 위). 값이 없는 날(null)은 선을 끊고 emptyText 로 표시합니다.
+   compare 를 주면 바로 앞 같은 길이 기간을 회색 점선으로 함께 그리고(같은 자리끼리 비교), 위에 범례를 둡니다.
    너비는 들어간 칸에 맞춰 재고(ResizeObserver), 높이에는 아래 날짜 줄까지 포함합니다. 스타일: app/(platform)/hall.css */
 
 export type ChartPoint = { day: string; value: number | null };
@@ -19,6 +20,11 @@ type Props = {
   height?: number;
   /** 값이 없는 날 표시 */
   emptyText?: string;
+  /** 비교 선 (points 와 같은 길이, 같은 자리끼리 비교) */
+  compare?: ChartPoint[];
+  /** 범례 이름 — 본 선 · 비교 선 */
+  seriesLabel?: string;
+  compareLabel?: string;
 };
 
 const dayLabel = (day: string) => {
@@ -51,7 +57,17 @@ function rankScale(worst: number) {
 const countTick = (value: number) =>
   value >= 10000 ? `${(value / 10000).toFixed(value % 10000 === 0 ? 0 : 1)}만` : value.toLocaleString("ko-KR");
 
-export default function LineChart({ points, kind, title, unit = "", height = 260, emptyText = "자료 없음" }: Props) {
+export default function LineChart({
+  points,
+  kind,
+  title,
+  unit = "",
+  height = 260,
+  emptyText = "자료 없음",
+  compare,
+  seriesLabel = "이 기간",
+  compareLabel = "이전 기간",
+}: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -65,6 +81,7 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
   }, []);
 
   const values = points.flatMap((point) => (point.value === null ? [] : [point.value]));
+  const compareValues = compare?.flatMap((point) => (point.value === null ? [] : [point.value])) ?? [];
   if (values.length === 0) return <p className="hp-chart-empty">{emptyText}</p>;
 
   const format = (value: number) => (kind === "rank" ? `${value}위` : `${value.toLocaleString("ko-KR")}${unit}`);
@@ -85,15 +102,25 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
             <tr>
               <th scope="col">날짜</th>
               <th scope="col" className="is-num">
-                {kind === "rank" ? "순위" : "값"}
+                {kind === "rank" ? "순위" : compare ? seriesLabel : "값"}
               </th>
+              {compare ? (
+                <th scope="col" className="is-num">
+                  {compareLabel}
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
-            {points.map((point) => (
+            {points.map((point, i) => (
               <tr key={point.day}>
                 <td>{dayLabel(point.day)}</td>
                 <td className="is-num">{point.value === null ? emptyText : format(point.value)}</td>
+                {compare ? (
+                  <td className="is-num">
+                    {compare[i]?.value == null ? "—" : `${format(compare[i].value!)} (${dayLabel(compare[i].day)})`}
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>
@@ -102,10 +129,18 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
     </details>
   );
 
+  const legend = compare ? (
+    <p className="hp-chart-legend">
+      <span className="is-main">{seriesLabel}</span>
+      <span className="is-compare">{compareLabel}</span>
+    </p>
+  ) : null;
+
   // 너비를 재기 전에는 같은 높이의 빈 칸만 둠 (화면이 튀지 않게)
   if (width === null) {
     return (
       <figure className="hp-figure">
+        {legend}
         <div ref={boxRef} className="hp-chart" style={{ height }} />
         {table}
       </figure>
@@ -116,7 +151,7 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
   const pad = { top: 16, right: narrow ? 40 : 56, bottom: 32, left: kind === "rank" ? 40 : 48 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
-  const scale = kind === "rank" ? rankScale(Math.max(...values)) : countScale(Math.max(...values));
+  const scale = kind === "rank" ? rankScale(Math.max(...values)) : countScale(Math.max(...values, ...compareValues));
   const last = points.length - 1;
   const x = (i: number) => pad.left + (last === 0 ? plotW / 2 : (i / last) * plotW);
   const y = (value: number) =>
@@ -142,6 +177,12 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
   });
   if (length === 1) lonely.push(last);
   if (path) segments.push(path);
+
+  const comparePath = compare
+    ? compare
+        .map((point, i) => (point.value === null ? null : `${x(i).toFixed(1)},${y(point.value).toFixed(1)}`))
+        .reduce<string>((d, xy, i, all) => (xy === null ? d : `${d}${i === 0 || all[i - 1] === null ? "M" : "L"}${xy}`), "")
+    : "";
 
   const area =
     kind === "count" && segments.length === 1 && values.length === points.length
@@ -181,6 +222,7 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
 
   return (
     <figure className="hp-figure">
+      {legend}
       <div
         ref={boxRef}
         className="hp-chart"
@@ -219,6 +261,7 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
             </text>
           ))}
           {area ? <path d={area} className="hp-area" /> : null}
+          {comparePath ? <path d={comparePath} className="hp-line is-compare" /> : null}
           {segments.map((d) => (
             <path key={d} d={d} className="hp-line" />
           ))}
@@ -248,10 +291,16 @@ export default function LineChart({ points, kind, title, unit = "", height = 260
           <div className="hp-tip" style={{ left: tipLeft, top: tipTop }} aria-hidden="true">
             <strong>{point.value === null ? emptyText : format(point.value)}</strong>
             <span>{dayLabel(point.day)}</span>
+            {compare && active !== null && compare[active] ? (
+              <span className="hp-tip-compare">
+                {compareLabel} {compare[active].value === null ? "—" : format(compare[active].value!)}
+              </span>
+            ) : null}
           </div>
         ) : null}
         <p className="sr-only" aria-live="polite">
           {point ? `${dayLabel(point.day)} ${point.value === null ? emptyText : format(point.value)}` : ""}
+          {point && compare && active !== null && compare[active]?.value != null ? `, ${compareLabel} ${format(compare[active].value!)}` : ""}
         </p>
       </div>
       {values.length < points.length ? <p className="hp-chart-note">선이 끊긴 날: {emptyText}</p> : null}

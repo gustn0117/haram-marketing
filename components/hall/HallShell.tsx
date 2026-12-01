@@ -1,6 +1,7 @@
 "use client";
 
 import Form from "next/form";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
@@ -21,6 +22,8 @@ export type HallSummary = {
   /** '2026.6.1부터' · '2026.9.1 ~ 2027.8.31' */
   contract: string;
   manager: string;
+  /** 웨딩홀 로고(동그란 그림) — 없으면 이름 첫 글자 */
+  logo?: string;
 };
 
 type NavItem = { href: string; label: string; short: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
@@ -33,6 +36,17 @@ const NAV: NavItem[] = [
   { href: "/dashboard/channels", label: "채널 관리", short: "채널", icon: IconLink },
   { href: "/dashboard/reports", label: "월간 리포트", short: "리포트", icon: IconDoc },
 ];
+
+/** 웨딩홀 로고가 있으면 로고, 없으면 이름 첫 글자 */
+function Avatar({ hall, large = false }: { hall: HallSummary; large?: boolean }) {
+  return hall.logo ? (
+    <Image src={hall.logo} alt="" width={80} height={80} className={`hp-avatar is-logo${large ? " is-lg" : ""}`} />
+  ) : (
+    <span className={`hp-avatar${large ? " is-lg" : ""}`} aria-hidden="true">
+      {hall.name.slice(0, 1)}
+    </span>
+  );
+}
 
 function SearchForm({ id, autoFocus = false }: { id: string; autoFocus?: boolean }) {
   return (
@@ -143,9 +157,7 @@ export default function HallShell({
                 aria-controls="hp-account-menu"
                 onClick={() => setMenuAt(menuOpen ? null : pathname)}
               >
-                <span className="hp-avatar" aria-hidden="true">
-                  {hall.name.slice(0, 1)}
-                </span>
+                <Avatar hall={hall} />
                 <span className="hp-account-name">{hall.name}</span>
                 <span className="sr-only">계정 정보</span>
                 <IconChevron className="hp-caret" />
@@ -153,9 +165,7 @@ export default function HallShell({
               {menuOpen ? (
                 <div id="hp-account-menu" className="hp-account-menu" role="region" aria-label="계정 정보">
                   <div className="hp-account-head">
-                    <span className="hp-avatar is-lg" aria-hidden="true">
-                      {hall.name.slice(0, 1)}
-                    </span>
+                    <Avatar hall={hall} large />
                     <div>
                       <strong>{hall.name}</strong>
                       <span>

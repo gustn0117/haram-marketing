@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CHANNEL_LABEL, STATUS_LABEL, SURFACE_LABEL, displayUrl, num, timeAgo } from "@/lib/platform/format";
+import { CHANNEL_LABEL, STATUS_LABEL, displayUrl, num, timeAgo } from "@/lib/platform/format";
 import type { Channel, ChannelKind, ChannelStatus, Freshness, KeywordRow, RankSurface } from "@/lib/platform/types";
 import { IconChevron, IconOut } from "./icons";
 
@@ -147,7 +147,7 @@ export function StatCard({
 }
 
 /** 변동 — 오르면 빨간 ▲, 내리면 파란 ▼ (한국식). 색만으로 뜻을 전하지 않도록 화살표와 읽기용 글자를 함께 둡니다 */
-export function Change({ value, kind, against }: { value: number | null; kind: "rank" | "percent"; against?: string }) {
+export function Change({ value, kind, against }: { value: number | null; kind: "rank" | "percent" | "count"; against?: string }) {
   const suffix = against ? <span className="hp-change-against">{against} 대비</span> : null;
   if (value === null) return <span className="hp-change is-flat">—</span>;
   if (value === 0) {
@@ -159,8 +159,9 @@ export function Change({ value, kind, against }: { value: number | null; kind: "
   }
   const up = value > 0;
   const size = Math.abs(value);
-  const amount = kind === "rank" ? `${size}` : `${size}%`;
-  const words = kind === "rank" ? `${size}계단 ${up ? "오름" : "내림"}` : `${amount} ${up ? "늘어남" : "줄어듦"}`;
+  const amount = kind === "percent" ? `${size}%` : `${size}`;
+  const words =
+    kind === "rank" ? `${size}계단 ${up ? "오름" : "내림"}` : kind === "count" ? `${size}개 ${up ? "늘어남" : "줄어듦"}` : `${amount} ${up ? "늘어남" : "줄어듦"}`;
   return (
     <span className={`hp-change ${up ? "is-up" : "is-down"}`}>
       <span aria-hidden="true">
@@ -286,9 +287,9 @@ export function ChannelTile({ channel }: { channel: Channel }) {
   );
 }
 
-/** 작은 추이 선 — 카드 그림 자리. 값이 없는 날은 선을 끊음. invert = 작을수록 위(순위)
-   숫자는 카드 글자로 함께 보여 주므로 그림은 읽기 프로그램에서 건너뜁니다 */
-export function Sparkline({ values, invert = false, className = "hp-spark" }: { values: (number | null)[]; invert?: boolean; className?: string }) {
+/** 배너 뒤 추이 선 (개요의 홈페이지 방문 배너). 값이 없는 날은 선을 끊음. invert = 작을수록 위(순위)
+   숫자는 배너 글자로 함께 보여 주므로 그림은 읽기 프로그램에서 건너뜁니다 */
+export function Sparkline({ values, invert = false, className }: { values: (number | null)[]; invert?: boolean; className: string }) {
   const nums = values.filter((value): value is number => value !== null);
   if (nums.length === 0) return null;
   const W = 320;
@@ -329,51 +330,6 @@ export function Sparkline({ values, invert = false, className = "hp-spark" }: { 
       ))}
       <circle cx={x(endIndex)} cy={y(values[endIndex]!)} r={6} />
     </svg>
-  );
-}
-
-/** 키워드 카드 — 순위 리본 · 30일 추이 그림 · 대표 영역 · 월 검색량 · 7일 변동 · 다른 영역 순위 */
-export function KeywordCard({ row }: { row: KeywordRow }) {
-  const rank = row.ranks[row.primary];
-  const before = typeof rank === "number" && row.change7d ? rank + row.change7d : null;
-  const others = SURFACES.filter((surface) => surface !== row.primary && row.ranks[surface] !== undefined);
-  return (
-    <article className="hp-kw">
-      <div className="hp-kw-thumb">
-        <span className="hp-kw-ribbon" aria-hidden="true">
-          {typeof rank === "number" ? (
-            <>
-              {rank}
-              <small>위</small>
-            </>
-          ) : (
-            <small>순위 밖</small>
-          )}
-        </span>
-        <Sparkline values={row.history.map((point) => point.rank)} invert />
-        <span className="hp-tag is-dark hp-kw-surface">{SURFACE_LABEL[row.primary]}</span>
-      </div>
-      <div className="hp-kw-body">
-        <h3>
-          <Link href={`/dashboard/keywords?k=${row.id}#rank-chart`}>{row.keyword}</Link>
-        </h3>
-        <p className="hp-meta">
-          월 검색 {row.monthlySearches === null ? "—" : num(row.monthlySearches)}
-          <i aria-hidden="true" />
-          최근 30일
-        </p>
-        <p className="hp-kw-now">
-          <Change value={row.change7d} kind="rank" />
-          <strong>
-            {SURFACE_LABEL[row.primary]} {rankWords(rank)}
-          </strong>
-          {before !== null && before <= 100 ? <span className="hp-kw-was">7일 전 {before}위</span> : null}
-        </p>
-        {others.length ? (
-          <p className="hp-kw-tags">{others.map((surface) => `${SURFACE_LABEL[surface]} ${rankWords(row.ranks[surface])}`).join(" · ")}</p>
-        ) : null}
-      </div>
-    </article>
   );
 }
 

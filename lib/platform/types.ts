@@ -31,6 +31,8 @@ export type Hall = {
   status: "active" | "paused";
   /** PC 순위 프로그램(ranktracker)의 광고주 번호 — 연결 전이면 null */
   trackerClientId: number | null;
+  /** 웨딩홀 로고(동그란 그림) 경로 — 없으면 이름 첫 글자 */
+  logo?: string;
 };
 
 export type ChannelKind = "homepage" | "blog" | "place" | "instagram";
@@ -88,8 +90,16 @@ export type Traffic = {
   pageviews: number;
   /** 바로 앞 같은 길이 기간의 방문 수 */
   previousVisits: number;
-  sources: { label: string; value: number }[];
-  pages: { path: string; title: string; views: number }[];
+  /** 바로 앞 같은 길이 기간의 하루 방문 (비교 선) */
+  previousSeries: DayValue[];
+  previousPageviews: number;
+  /** previous = 바로 앞 같은 길이 기간 */
+  sources: { label: string; value: number; previous: number }[];
+  pages: { path: string; title: string; views: number; previous: number }[];
+  /** 기기별 방문 */
+  devices: { label: string; value: number }[];
+  /** 요일(0 = 일요일) × 시간(0 ~ 23시) 평균 방문 */
+  heat: number[][];
 };
 
 export type Report = {
@@ -129,4 +139,48 @@ export type ScheduleItem = {
   /** ISO 시각 */
   createdAt: string;
   updatedAt: string;
+};
+
+/* ── 실시간 (홈페이지 방문 · 순위 확인) — 화면이 5초마다 /api/platform/live 로 다시 받습니다 ── */
+
+export type LiveVisit = {
+  id: string;
+  /** 방문 시작 ISO 시각 */
+  at: string;
+  source: string;
+  /** 처음 본 페이지 */
+  page: string;
+  device: string;
+  /** 지금까지 본 페이지 수 */
+  pages: number;
+};
+
+export type LiveCheck = {
+  keywordId: string;
+  keyword: string;
+  surface: RankSurface;
+  rank: number | null;
+  /** 확인을 마친 ISO 시각 */
+  at: string;
+};
+
+export type LiveSnapshot = {
+  /** 서버가 값을 만든 ISO 시각 */
+  at: string;
+  /** 지금 방문 중 (최근 15분 안에 들어와 아직 머무는 방문) */
+  online: number;
+  devices: { label: string; value: number }[];
+  /** 오늘(한국 시간 0시부터) 방문 · 페이지뷰 */
+  todayVisits: number;
+  todayPageviews: number;
+  /** 최근 30분 분당 방문 — 오래된 분부터 지금 분까지 */
+  minutes: number[];
+  /** 최근 방문 (최신 먼저) */
+  visits: LiveVisit[];
+  /** 지금 확인 중인 키워드 */
+  checking: { keywordId: string; keyword: string; surface: RankSurface; startedAt: string; seconds: number; next: string | null } | null;
+  /** 최근에 확인을 마친 키워드 (최신 먼저) */
+  checks: LiveCheck[];
+  /** 키워드 번호 → 마지막 확인 ISO 시각 */
+  checkedAt: Record<string, string>;
 };

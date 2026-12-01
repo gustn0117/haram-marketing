@@ -3,15 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconChevron, IconOut, IconPhone, IconPlus } from "@/components/hall/icons";
+import { MiniTrend } from "@/components/hall/analytics";
 import LineChart from "@/components/hall/LineChart";
+import { LiveProvider, LiveStrip } from "@/components/hall/live";
 import {
   Change,
   ChannelIcon,
   ChannelTile,
   EmptyState,
   FreshnessList,
-  KeywordCard,
   REPORT_ICON,
+  RankText,
   Section,
   Sparkline,
   rankKey,
@@ -19,13 +21,14 @@ import {
 import { dDay, dayShort, monthOf, todayKst } from "@/lib/platform/calendar";
 import { company } from "@/lib/content";
 import { requireHall } from "@/lib/platform/dal";
-import { getChannels, getFreshness, getHall, getKeywords, getReports, getTraffic, getUpcomingSchedule } from "@/lib/platform/data";
-import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
+import { getChannels, getFreshness, getHall, getKeywords, getLive, getReports, getTraffic, getUpcomingSchedule } from "@/lib/platform/data";
+import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, SURFACE_LABEL, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
+import { keywordStats } from "@/lib/platform/keyword-stats";
 
 export const metadata: Metadata = { title: "개요" };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-/** 키워드 카드 순서 (?kw=moved) */
+/** 키워드 표 순서 (?kw=moved) */
 const KEYWORD_TABS = [
   { id: "rank", label: "순위 높은 순" },
   { id: "moved", label: "많이 바뀐 순" },
@@ -34,11 +37,11 @@ const KEYWORD_TABS = [
 /** 'YYYY-MM' → '10월' */
 const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
-/* 웨딩홀 첫 화면 — 인사 · 요약 배너 3개(방문 · 키워드 · 리포트) · 내 채널 바로가기 · 다가오는 마케팅 일정 ·
-   키워드 카드 4개 · 홈페이지 방문 그래프 · 채널 · 자료 기준 시각 */
+/* 웨딩홀 첫 화면 — 인사 · 실시간 한 줄(5초마다) · 요약 배너 3개(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
+   다가오는 마케팅 일정 · 키워드 순위 요약 표 · 홈페이지 방문(이전 30일과 비교) · 채널 · 자료 기준 시각 */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ kw?: string | string[] }> }) {
   const { hallId } = await requireHall();
-  const [hall, channels, keywords, traffic, reports, freshness, upcoming, query] = await Promise.all([
+  const [hall, channels, keywords, traffic, reports, freshness, upcoming, live, query] = await Promise.all([
     getHall(hallId),
     getChannels(hallId),
     getKeywords(hallId),
@@ -46,6 +49,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     getReports(hallId),
     getFreshness(hallId),
     getUpcomingSchedule(hallId, 5),
+    getLive(hallId),
     searchParams,
   ]);
   if (!hall) notFound();
@@ -57,8 +61,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           .filter((row) => row.change7d)
           .sort((a, b) => Math.abs(b.change7d ?? 0) - Math.abs(a.change7d ?? 0) || rankKey(a) - rankKey(b))
       : [...keywords].sort((a, b) => rankKey(a) - rankKey(b));
-  const shown = ordered.slice(0, 4);
-  const top10 = keywords.filter((row) => rankKey(row) <= 10).length;
+  const shown = ordered.slice(0, 5);
+  const stats = keywordStats(keywords);
+  const top10 = stats.top10;
   const homepage = channels.find((item) => item.kind === "homepage");
   const latest = reports.find((item) => item.status === "ready");
   const preparing = reports.find((item) => item.status === "preparing");
@@ -67,17 +72,25 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const today = todayKst();
 
   return (
-    <>
+    <LiveProvider initial={live}>
       <section className="hp-hello" aria-labelledby="hp-hello-name">
         <div className="hp-hello-id">
-          <span className="hp-avatar is-xl" aria-hidden="true">
-            {hall.name.slice(0, 1)}
-          </span>
+          {hall.logo ? (
+            <Image src={hall.logo} alt="" width={160} height={160} className="hp-avatar is-xl is-logo" loading="eager" />
+          ) : (
+            <span className="hp-avatar is-xl" aria-hidden="true">
+              {hall.name.slice(0, 1)}
+            </span>
+          )}
           <div>
             <h1 id="hp-hello-name">{hall.name}</h1>
             <p className="hp-meta">
-              {hall.region}
-              <i aria-hidden="true" />
+              {hall.region ? (
+                <>
+                  {hall.region}
+                  <i aria-hidden="true" />
+                </>
+              ) : null}
               계약 서비스 {hall.services.length}개
               {rankAt ? (
                 <>
@@ -97,6 +110,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           </Link>
         </div>
       </section>
+
+      <LiveStrip hasHomepage={Boolean(homepage)} />
 
       <ul className="hp-banners" aria-label="요약">
         <li>
@@ -257,13 +272,71 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       >
         {shown.length ? (
           <>
-            <ul className="hp-kw-grid">
-              {shown.map((row) => (
-                <li key={row.id}>
-                  <KeywordCard row={row} />
-                </li>
-              ))}
-            </ul>
+            <div className="an-card is-flush">
+              <dl className="an-mini">
+                <div>
+                  <dt>평균 순위</dt>
+                  <dd>
+                    {stats.avg === null ? "—" : `${stats.avg.toFixed(1)}위`}
+                    <Change value={stats.avgChange} kind="rank" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>10위 안</dt>
+                  <dd>
+                    {stats.top10}
+                    <small> / {keywords.length}개</small>
+                    <Change value={stats.top10Change} kind="count" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>10위 안 검색량</dt>
+                  <dd>{stats.visibility}%</dd>
+                </div>
+              </dl>
+              <div className="an-table-wrap">
+                <table className="an-table is-summary">
+                  <caption className="sr-only">키워드 순위 요약 ({tab === "moved" ? "많이 바뀐 순" : "순위 높은 순"})</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">키워드</th>
+                      <th scope="col" className="is-num">
+                        순위
+                      </th>
+                      <th scope="col" className="is-num">
+                        7일
+                      </th>
+                      <th scope="col" className="an-hide-sm">
+                        30일 추이
+                      </th>
+                      <th scope="col" className="is-num an-hide-sm">
+                        월 검색량
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((row) => (
+                      <tr key={row.id}>
+                        <th scope="row">
+                          <Link href={`/dashboard/keywords?k=${row.id}#rank-chart`}>{row.keyword}</Link>
+                          <span className="an-surface">{SURFACE_LABEL[row.primary]}</span>
+                        </th>
+                        <td className="is-num an-strong">
+                          <RankText rank={row.ranks[row.primary]} />
+                        </td>
+                        <td className="is-num">
+                          <Change value={row.change7d} kind="rank" />
+                        </td>
+                        <td className="an-hide-sm">
+                          <MiniTrend values={row.history.map((point) => point.rank)} invert label={`${row.keyword} 최근 30일 순위`} />
+                        </td>
+                        <td className="is-num an-hide-sm">{row.monthlySearches === null ? "—" : num(row.monthlySearches)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
             <div className="hp-more-row">
               <Link href="/dashboard/keywords" className="hp-btn is-line is-wide">
                 키워드 {keywords.length}개 전체 보기
@@ -283,11 +356,19 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {homepage ? (
         <Section
           title="홈페이지 방문"
-          note={`${displayUrl(homepage.url)} · 최근 30일 하루 방문`}
+          note={`${displayUrl(homepage.url)} · 최근 30일 하루 방문 (어제까지)`}
           more={{ href: "/dashboard/traffic", label: "방문 분석" }}
         >
           <div className="hp-card">
-            <LineChart points={traffic.visits} kind="count" unit="회" title="최근 30일 하루 방문" />
+            <LineChart
+              points={traffic.visits}
+              compare={traffic.previousSeries}
+              seriesLabel="최근 30일"
+              compareLabel="이전 30일"
+              kind="count"
+              unit="회"
+              title="최근 30일 하루 방문"
+            />
           </div>
         </Section>
       ) : null}
@@ -317,6 +398,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       <Section title="자료 기준 시각" note="숫자마다 가져오는 곳과 시각이 다릅니다.">
         <FreshnessList items={freshness} />
       </Section>
-    </>
+    </LiveProvider>
   );
 }

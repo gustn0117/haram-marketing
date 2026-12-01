@@ -46,6 +46,7 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
 
 - 로그인: `/login` (홈페이지 머리말의 **로그인**, 모바일은 메뉴 안). 가입 화면은 없습니다.
   - 샘플 웨딩홀 계정: `sample` / `1234`(샘플 웨딩홀), `sample2` / `1234`(샘플 컨벤션). `sample3`은 계약 종료라 로그인이 막힙니다.
+  - 아르떼벨라 계정: `artebella` / `1234` — 실제 웨딩홀(동탄)이라 이름 · 로고(`public/images/platform/halls/artebella.png`, artebella.cloud 로고의 엠블럼) · 채널 주소는 실제 값이고, 숫자와 계약 서비스 · 기간은 샘플입니다.
   - 하람 계정: `haram` / 문의 관리(`/admin`)와 같은 `ADMIN_PASSWORD`(없으면 `1234`)
 - 웨딩홀 화면: 개요 `/dashboard`(키워드 카드 순서 `?kw=moved`) · 키워드 순위 `/dashboard/keywords`(`?view=top10|up|down` · `?sort=search|change` · 검색 `?q=` · 그래프 키워드 `?k=`) · 방문 분석 `/dashboard/traffic`(기간 `?range=7|30|90`) · 채널 관리 `/dashboard/channels` · 월간 리포트 `/dashboard/reports`
 - 하람 화면: 웨딩홀 계정 `/dashboard/halls` · 웨딩홀 상세 `/dashboard/halls/<웨딩홀>` · 마케팅 일정 `/dashboard/schedule`
@@ -55,6 +56,20 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
   - 종류는 블로그 · 카페 · 인스타그램 · 플레이스 · 홈페이지 · 촬영 · 미팅 · 리포트 · 기타, 상태는 예정 · 완료입니다. 설명은 웨딩홀 화면에 그대로 보이므로 내부 메모는 적지 않습니다.
   - 저장: `DATA_DIR/platform-schedule.json` (서버는 `/app/data` = persistent-data 볼륨이라 재배포해도 남음, 로컬은 `data/`). 파일이 없으면 샘플 일정을 보여 주고, 하람이 처음 저장할 때 샘플과 함께 파일로 만듭니다.
   - 파일: 저장 `lib/platform/schedule-store.ts` · 저장 처리 `lib/platform/schedule-actions.ts`(하람 계정만) · 날짜 계산 `lib/platform/calendar.ts` · 달력 · 목록 `components/schedule/Calendar.tsx` · 화면 `app/(platform)/dashboard/schedule/` · 스타일 `app/(platform)/schedule.css`
+- 분석 화면 · 실시간
+  - 키워드 순위는 순위 추적 도구처럼 구성했습니다. 순서는 다음과 같습니다.
+    - 순위 자동 확인(지금 확인 중 · 다음 확인 · 최근 확인)
+    - 핵심 숫자(평균 순위 · 10위 안 · 10위 안 검색량 · 7일 변동)
+    - 고른 키워드 추이와 순위 분포 추이
+    - 정렬되는 표(추이선 · 30일 최고 · 마지막 확인)
+    - 최근 14일 순위 이력
+  - 방문 분석은 맨 위에 어두운 실시간 패널이 있습니다(지금 방문 중 · 오늘 방문 · 최근 30분 분당 막대 · 최근 방문 기록). 그 아래 기간 분석은 이전 같은 기간과 비교합니다(핵심 숫자 · 점선 비교 그래프 · 유입 경로 · 많이 본 페이지 · 요일 · 시간대 · 기기).
+  - 하루 방문 추이는 어제까지이고, 오늘은 실시간 영역에서 지금까지 숫자로 보여 줍니다.
+  - 실시간 값은 `/api/platform/live`(로그인한 웨딩홀 자기 자료만, 하람 계정 · 비로그인은 401)를 화면이 5초마다 다시 읽습니다. 탭이 안 보이면 멈춥니다.
+    - 지금 값은 분마다 고정된 샘플(`lib/platform/sample.ts`의 `sampleLive`)입니다.
+    - 실제로는 방문 수집기의 방문 기록과 PC 순위 프로그램의 확인 시각으로 바꿉니다(`lib/platform/data.ts`의 `getLive`).
+  - `proxy.ts`가 `/api/platform` 응답에도 `private, no-store`를 붙입니다. 사이트 전체 'no-cache' 헤더보다 우선합니다.
+  - 파일: 실시간 `components/hall/live.tsx` · 분석 조각 `components/hall/analytics.tsx` · 순위 분포 그래프 `components/hall/RankDistribution.tsx` · 순위 통계 `lib/platform/keyword-stats.ts` · 스타일 `app/(platform)/analytics.css`
 - 디자인
   - 로그인 · 웨딩홀 화면은 흰 바탕 플랫폼입니다(참고: wedipedia.co.kr). 흰 바탕에 검은 글자, 굵은 제목, 둥근 카드를 씁니다.
   - 넓은 화면의 위쪽 구성: 샘플 안내 띠, 작은 링크 줄, 로고 + 키워드 검색 + 계정 창, 가운데 메뉴.
