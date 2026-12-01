@@ -55,6 +55,16 @@ export const IconLink = (props: IconProps) => (
   </Base>
 );
 
+/** 서버 — 실시간 확인 에이전트 */
+export const IconServer = (props: IconProps) => (
+  <Base {...props}>
+    <rect x="3.75" y="4" width="16.5" height="7" rx="1.75" />
+    <rect x="3.75" y="13" width="16.5" height="7" rx="1.75" />
+    <path d="M7.5 7.5h.01M7.5 16.5h.01" strokeWidth="2.4" />
+    <path d="M11.5 7.5h5M11.5 16.5h5" />
+  </Base>
+);
+
 /** 마케팅 일정 — 달력 */
 export const IconCalendar = (props: IconProps) => (
   <Base {...props}>

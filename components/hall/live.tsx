@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { SURFACE_LABEL, num } from "@/lib/platform/format";
+import { IconServer } from "./icons";
 import type { LiveSnapshot } from "@/lib/platform/types";
 
 /* 실시간 영역 — 처음 값은 서버가 그려 주고(LiveProvider initial), 그 뒤로 5초마다 /api/platform/live 를 다시 읽습니다.
@@ -89,6 +90,19 @@ function Bump({ value, children }: { value: string | number; children: ReactNode
   );
 }
 
+/** 실시간 확인을 누가 하는지 — 하람 자체 구축 서버 · IDC 의 에이전트 */
+function LiveSource({ what, extra }: { what: string; extra?: string }) {
+  return (
+    <p className="lv-source">
+      <IconServer />
+      <span>
+        하람 자체 구축 서버 · IDC의 에이전트가 {what} 실시간으로 확인하고 있습니다.
+        {extra ? <span className="lv-source-extra"> {extra}</span> : null}
+      </span>
+    </p>
+  );
+}
+
 /** ● 실시간 · 22:52:08 */
 export function LiveBadge({ label = "실시간" }: { label?: string }) {
   const now = useNow();
@@ -141,6 +155,7 @@ export function LiveStrip({ hasHomepage }: { hasHomepage: boolean }) {
           </strong>
         </p>
       ) : null}
+      <LiveSource what={hasHomepage ? "방문과 검색 순위를" : "검색 순위를"} />
     </section>
   );
 }
@@ -185,8 +200,8 @@ export function RealtimePanel({ site }: { site: string }) {
           <LiveBadge />
           <span className="lv-panel-site">{site}</span>
         </h2>
-        <p className="lv-panel-note">5초마다 새로 읽습니다</p>
       </div>
+      <LiveSource what="홈페이지 방문을" extra="화면은 5초마다 새로 읽습니다." />
       <div className="lv-panel-body">
         <div className="lv-now">
           <p className="lv-now-label">지금 방문 중</p>
@@ -271,6 +286,7 @@ export function RankChecker() {
         <h2 id="lv-checker-title">
           <LiveBadge label="순위 자동 확인 중" />
         </h2>
+        <LiveSource what="검색 순위를" />
         <p className="lv-checker-target">
           <span>지금 확인</span>
           <strong>{live.checking.keyword}</strong>

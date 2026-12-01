@@ -73,6 +73,45 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 실시간 확인 주체 — 하람 자체 구축 서버 · IDC 에이전트 */
+.lv-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--hp-sub);
+}
+.lv-source svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--an-live);
+}
+.lv-source-extra {
+  color: var(--hp-mute);
+}
+.lv-strip > .lv-source {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--an-line-soft);
+}
+.lv-checker-now .lv-source {
+  margin-top: 8px;
+}
+.lv-panel .lv-source {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.lv-panel .lv-source svg {
+  color: var(--an-live-bright);
+}
+.lv-panel .lv-source-extra {
+  color: rgba(255, 255, 255, 0.5);
+}
+
 /* 개요 — 실시간 한 줄 */
 .lv-strip {
   display: flex;
@@ -161,10 +200,6 @@
   font-size: 14px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.78);
-}
-.lv-panel-note {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.5);
 }
 .lv-panel-body {
   display: grid;
@@ -1219,7 +1254,8 @@
     padding: 0;
     border-left: 0;
   }
-  .lv-strip-item.is-check {
+  .lv-strip-item.is-check,
+  .lv-strip > .lv-source {
     grid-column: 1 / -1;
   }
   .lv-strip-check {
