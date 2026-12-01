@@ -2,19 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChannelCard, ChannelForm, PageHead, Panel, Pending } from "@/components/platform/ui";
+import { ScheduleAgenda } from "@/components/schedule/Calendar";
+import { todayKst } from "@/lib/platform/calendar";
 import { requireAdmin } from "@/lib/platform/dal";
-import { getChannels, getHall } from "@/lib/platform/data";
+import { getChannels, getHall, listUpcomingSchedule } from "@/lib/platform/data";
 import { STATUS_LABEL, dateLabel } from "@/lib/platform/format";
 
 export const metadata: Metadata = { title: "웨딩홀 상세" };
 
-/* 하람 화면 — 웨딩홀 하나의 계정 · 자료 연결 · 등록한 채널 (재발급 · 중지 · 등록은 다음 단계에서 연결) */
+/* 하람 화면 — 웨딩홀 하나의 계정 · 자료 연결 · 다가오는 마케팅 일정 · 등록한 채널 (재발급 · 중지 · 링크 등록은 다음 단계에서 연결) */
 export default async function HallDetailPage({ params }: { params: Promise<{ hallId: string }> }) {
   await requireAdmin();
   const { hallId } = await params;
   const hall = await getHall(hallId);
   if (!hall) notFound();
-  const channels = await getChannels(hall.id);
+  const [channels, upcoming] = await Promise.all([getChannels(hall.id), listUpcomingSchedule(hall.id, 5)]);
   const homepage = channels.find((item) => item.kind === "homepage");
   const instagram = channels.find((item) => item.kind === "instagram");
   const active = hall.status === "active";
@@ -67,6 +69,20 @@ export default async function HallDetailPage({ params }: { params: Promise<{ hal
           </dl>
         </Panel>
       </div>
+
+      <Panel
+        title="다가오는 마케팅 일정"
+        note="웨딩홀 화면에 그대로 보입니다."
+        action={<Link href={`/dashboard/schedule?hall=${hall.id}`}>일정 관리</Link>}
+      >
+        {upcoming.length ? (
+          <ScheduleAgenda items={upcoming} today={todayKst()} />
+        ) : (
+          <p className="pf-empty">
+            앞으로 잡힌 일정이 없습니다. <Link href={`/dashboard/schedule?hall=${hall.id}#schedule-form`}>일정 넣기</Link>
+          </p>
+        )}
+      </Panel>
 
       <Panel title={`등록한 채널 ${channels.length}개`}>
         {channels.length ? (

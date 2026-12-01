@@ -1,0 +1,105 @@
+import { EmptyState, FilterRow, PageTitle } from "@/components/hall/ui";
+import { MonthCalendar, MonthNav, ScheduleAgenda } from "@/components/schedule/Calendar";
+import { isMonth, monthOf, monthTitle, todayKst } from "@/lib/platform/calendar";
+import { getMonthSchedule } from "@/lib/platform/data";
+import { SCHEDULE_KINDS, SCHEDULE_KIND_LABEL } from "@/lib/platform/format";
+
+export type ScheduleQuery = {
+  m?: string | string[];
+  kind?: string | string[];
+  hall?: string | string[];
+  d?: string | string[];
+  edit?: string | string[];
+  notice?: string | string[];
+};
+
+export const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+/* 웨딩홀 화면 — 하람이 넣은 자기 웨딩홀 마케팅 일정 (?m=YYYY-MM 달 · ?kind= 종류). 보기만 합니다 */
+export default async function HallSchedule({ hallId, query }: { hallId: string; query: ScheduleQuery }) {
+  const today = todayKst();
+  const thisMonth = monthOf(today);
+  const asked = first(query.m);
+  const month = isMonth(asked) ? asked : thisMonth;
+  const kind = SCHEDULE_KINDS.find((item) => item === first(query.kind)) ?? null;
+  const items = await getMonthSchedule(hallId, month);
+  const shown = kind ? items.filter((item) => item.kind === kind) : items;
+  const kinds = SCHEDULE_KINDS.filter((item) => items.some((row) => row.kind === item));
+  const done = shown.filter((item) => item.status === "done").length;
+
+  /** 지금 고른 값에서 몇 개만 바꾼 주소 — 이번 달 · 전체는 주소에서 뺌 */
+  const href = (patch: { m?: string; kind?: string | null }) => {
+    const params = new URLSearchParams();
+    const nextMonth = patch.m ?? month;
+    const nextKind = patch.kind === undefined ? kind : patch.kind;
+    if (nextMonth !== thisMonth) params.set("m", nextMonth);
+    if (nextKind) params.set("kind", nextKind);
+    const text = params.toString();
+    return text ? `/dashboard/schedule?${text}` : "/dashboard/schedule";
+  };
+
+  return (
+    <>
+      <PageTitle title="마케팅 일정" count={`${monthTitle(month)} ${items.length}개`} aside="하람 담당자가 넣은 일정입니다." />
+
+      {kinds.length > 1 ? (
+        <div className="hp-filter">
+          <FilterRow
+            label="종류"
+            options={[
+              {
+                href: href({ kind: null }),
+                label: (
+                  <>
+                    전체<small>{items.length}</small>
+                  </>
+                ),
+                current: !kind,
+              },
+              ...kinds.map((item) => ({
+                href: href({ kind: item }),
+                label: (
+                  <>
+                    <i className={`sc-dot sc-k-${item}`} aria-hidden="true" />
+                    {SCHEDULE_KIND_LABEL[item]}
+                    <small>{items.filter((row) => row.kind === item).length}</small>
+                  </>
+                ),
+                current: kind === item,
+              })),
+            ]}
+          />
+        </div>
+      ) : null}
+
+      <div className="hp-cal">
+        <MonthNav month={month} thisMonth={thisMonth} href={(target) => href({ m: target })} />
+        <MonthCalendar
+          month={month}
+          today={today}
+          items={shown}
+          dayHref={(day, count) => (count ? `#d-${day}` : null)}
+          itemHref={(item) => `#s-${item.id}`}
+        />
+      </div>
+
+      <section className="hp-section is-tight" aria-labelledby="sc-list-title">
+        <div className="hp-section-head">
+          <div>
+            <h2 id="sc-list-title">{Number(month.slice(5, 7))}월 일정</h2>
+            <p>
+              {shown.length}개{done ? ` · 완료 ${done}개` : ""}
+            </p>
+          </div>
+        </div>
+        {shown.length ? (
+          <ScheduleAgenda items={shown} today={today} />
+        ) : (
+          <EmptyState>
+            {kind ? `이 달에는 ${SCHEDULE_KIND_LABEL[kind]} 일정이 없습니다.` : "이 달에는 아직 잡힌 일정이 없습니다. 일정은 하람 담당자가 넣습니다."}
+          </EmptyState>
+        )}
+      </section>
+    </>
+  );
+}

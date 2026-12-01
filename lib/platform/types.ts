@@ -106,3 +106,27 @@ export type Freshness = {
   /** ISO 시각, 연결 전이면 null */
   at: string | null;
 };
+
+/** 마케팅 일정 종류 */
+export type ScheduleKind = "blog" | "cafe" | "instagram" | "place" | "homepage" | "shoot" | "meeting" | "report" | "etc";
+
+/** planned = 예정 · done = 완료 */
+export type ScheduleStatus = "planned" | "done";
+
+/** 하람이 웨딩홀마다 넣는 마케팅 일정 하나 — 웨딩홀 화면에 그대로 보입니다(내부 메모 칸은 두지 않음) */
+export type ScheduleItem = {
+  id: string;
+  hallId: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** HH:MM, 시간을 정하지 않은 일정은 null */
+  time: string | null;
+  kind: ScheduleKind;
+  title: string;
+  /** 웨딩홀에 보이는 설명 (없으면 빈 글자) */
+  note: string;
+  status: ScheduleStatus;
+  /** ISO 시각 */
+  createdAt: string;
+  updatedAt: string;
+};

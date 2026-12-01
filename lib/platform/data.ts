@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { SAMPLE_HALLS, sampleChannels, sampleFreshness, sampleKeywords, sampleReports, sampleTraffic } from "./sample";
+import { byWhen, todayKst } from "./calendar";
+import { readSchedule } from "./schedule-store";
 
 /* 화면이 부르는 자료 함수 — 지금은 전부 샘플(lib/platform/sample.ts)을 돌려줍니다.
 
@@ -14,6 +16,7 @@ import { SAMPLE_HALLS, sampleChannels, sampleFreshness, sampleKeywords, sampleRe
    - 플레이스 조회수: 공식 연동이 없어 하람이 직접 입력
    - 인스타그램 도달 · 반응: Meta 연동
    - 월간 리포트: 하람이 올린 PDF
+   마케팅 일정은 샘플이 아니라 하람이 넣은 값입니다(lib/platform/schedule-store.ts, 파일 저장).
    웨딩홀에게 보내지 않는 값: 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP */
 
 /** 방문 분석 기간 (일) */
@@ -36,3 +39,39 @@ export const getTraffic = cache(async (hallId: string, days: TrafficRange) => sa
 export const getReports = cache(async (hallId: string) => sampleReports(hallId));
 
 export const getFreshness = cache(async (hallId: string) => sampleFreshness(hallId));
+
+/* ── 마케팅 일정 ── */
+
+/** 한 번 그릴 때 일정 파일은 한 번만 읽음 */
+const readAllSchedule = cache(readSchedule);
+
+/** 웨딩홀 한 곳의 한 달 일정 (날짜 · 시간 순) */
+export const getMonthSchedule = cache(async (hallId: string, month: string) =>
+  (await readAllSchedule()).filter((item) => item.hallId === hallId && item.date.startsWith(month)).sort(byWhen),
+);
+
+/** 오늘부터 다가오는 예정 일정 */
+export const getUpcomingSchedule = cache(async (hallId: string, limit: number) => {
+  const today = todayKst();
+  return (await readAllSchedule())
+    .filter((item) => item.hallId === hallId && item.date >= today && item.status === "planned")
+    .sort(byWhen)
+    .slice(0, limit);
+});
+
+/** 하람 계정 전용 — 모든 웨딩홀의 한 달 일정 (hallId 를 주면 그 웨딩홀만). 부르기 전에 requireAdmin() */
+export async function listMonthSchedule(month: string, hallId?: string) {
+  return (await readAllSchedule())
+    .filter((item) => item.date.startsWith(month) && (!hallId || item.hallId === hallId))
+    .sort(byWhen);
+}
+
+/** 하람 계정 전용 — 웨딩홀 한 곳의 다가오는 일정 (상세 화면). 부르기 전에 requireAdmin() */
+export async function listUpcomingSchedule(hallId: string, limit: number) {
+  return getUpcomingSchedule(hallId, limit);
+}
+
+/** 하람 계정 전용 — 일정 하나 (고치기). 부르기 전에 requireAdmin() */
+export async function getScheduleItem(id: string) {
+  return (await readAllSchedule()).find((item) => item.id === id) ?? null;
+}

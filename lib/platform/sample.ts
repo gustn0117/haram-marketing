@@ -1,6 +1,20 @@
 import "server-only";
 import { num } from "./format";
-import type { Channel, ChannelKind, DayValue, Freshness, Hall, KeywordRow, RankPoint, RankSurface, Report, Traffic } from "./types";
+import { isDay, shiftMonth } from "./calendar";
+import type {
+  Channel,
+  ChannelKind,
+  DayValue,
+  Freshness,
+  Hall,
+  KeywordRow,
+  RankPoint,
+  RankSurface,
+  Report,
+  ScheduleItem,
+  ScheduleKind,
+  Traffic,
+} from "./types";
 
 /* 샘플 자료 — 틀 단계에서 화면을 채우는 값입니다. 실제 웨딩홀 · 실제 수치가 아닙니다.
    날짜는 오늘(한국 시간)을 기준으로 만들어 언제 열어도 최근 기간처럼 보입니다.
@@ -355,4 +369,72 @@ export function sampleReports(hallId: string): Report[] {
     reports.push({ month: value, status: "ready", summary: `홈페이지 방문 ${num(visits)}회, 10위 안 키워드 ${top10}개, 블로그 발행 ${posts}건` });
   }
   return reports;
+}
+
+/* ── 마케팅 일정 — 일정 파일이 아직 없을 때 처음 보여 줄 샘플 ──
+   지난달 · 이번 달 · 다음 달에 같은 날짜로 깔고, 지난 날은 완료. 번호는 웨딩홀 · 날짜 · 종류로 고정해서
+   하람이 샘플 일정을 고치거나 지워도 같은 일정을 가리킵니다(처음 저장할 때 파일에 함께 들어감). */
+
+type PlanRow = [date: number, kind: ScheduleKind, title: string, time: string | null, note: string];
+
+const REPORT_NOTE = "지난달 방문 수 · 키워드 순위 · 발행한 글을 정리해 올립니다.";
+
+const SCHEDULE_PLAN: Record<string, PlanRow[]> = {
+  "hall-1": [
+    [2, "report", "", null, REPORT_NOTE],
+    [3, "blog", "홀 투어 후기 글", null, ""],
+    [5, "instagram", "본식 하이라이트 릴스", null, ""],
+    [8, "meeting", "월간 운영 미팅", "14:00", "다음 달 키워드와 촬영 일정을 정합니다."],
+    [10, "blog", "식사 메뉴 소개 글", null, ""],
+    [12, "instagram", "야간 조명 사진", null, ""],
+    [15, "place", "이달의 혜택 소식 등록", null, ""],
+    [17, "blog", "계절별 예식 준비 글", null, ""],
+    [19, "shoot", "홀 사진 · 영상 촬영", "10:00", "그랜드홀 · 채플홀, 3시간 정도 걸립니다."],
+    [22, "instagram", "촬영 사진 게시", null, ""],
+    [24, "blog", "상담 예약 안내 글", null, ""],
+    [26, "homepage", "갤러리 사진 교체", null, "19일에 찍은 사진으로 바꿉니다."],
+    [29, "instagram", "신랑 신부 후기", null, ""],
+  ],
+  "hall-2": [
+    [2, "report", "", null, REPORT_NOTE],
+    [4, "blog", "컨벤션 상담 후기 글", null, ""],
+    [6, "cafe", "지역 카페 웨딩홀 비교 글", null, ""],
+    [11, "blog", "주차 · 교통 안내 글", null, ""],
+    [13, "place", "플레이스 사진 교체", null, ""],
+    [18, "cafe", "지역 카페 후기 글", null, ""],
+    [20, "meeting", "월간 운영 미팅", "15:00", "다음 달 글 주제를 정합니다."],
+    [25, "blog", "돌잔치 안내 글", null, ""],
+    [27, "place", "플레이스 소식 등록", null, ""],
+  ],
+};
+
+export function sampleSchedule(): ScheduleItem[] {
+  const today = kstDay(0);
+  const month = today.slice(0, 7);
+  const stamp = `${today}T00:00:00.000Z`;
+  const items: ScheduleItem[] = [];
+  for (const hall of SAMPLE_HALLS) {
+    if (hall.status !== "active") continue;
+    for (const offset of [-1, 0, 1]) {
+      const target = shiftMonth(month, offset);
+      if (target < hall.contractStart.slice(0, 7)) continue;
+      for (const [date, kind, title, time, note] of SCHEDULE_PLAN[hall.id] ?? []) {
+        const day = `${target}-${String(date).padStart(2, "0")}`;
+        if (!isDay(day)) continue;
+        items.push({
+          id: `sample-${hall.id}-${day}-${kind}`,
+          hallId: hall.id,
+          date: day,
+          time,
+          kind,
+          title: kind === "report" ? `${Number(shiftMonth(target, -1).slice(5))}월 리포트 발행` : title,
+          note,
+          status: day < today ? "done" : "planned",
+          createdAt: stamp,
+          updatedAt: stamp,
+        });
+      }
+    }
+  }
+  return items;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { company } from "@/lib/content";
-import { IconPhone, Mark } from "./icons";
+import HaramMark from "./HaramMark";
+import { IconPhone } from "./icons";
 
 /* 웨딩홀 화면 · 로그인 아래 — 회색 링크 줄 · 상담 안내 · 회사 정보 (signedIn: 로그인한 웨딩홀 화면이면 숫자 문의 안내 한 줄 더) */
 export default function HallFooter({ signedIn = false }: { signedIn?: boolean }) {
@@ -31,7 +32,7 @@ export default function HallFooter({ signedIn = false }: { signedIn?: boolean })
       <div className="hp-footer-legal">
         <div className="hp-wrap">
           <p className="hp-footer-brand">
-            <Mark className="hp-mark is-sm" />
+            <HaramMark className="hp-mark is-sm" />
             {company.nameKo}
           </p>
           <p>

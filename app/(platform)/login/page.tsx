@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import HallFooter from "@/components/hall/HallFooter";
-import { IconPhone, Mark } from "@/components/hall/icons";
+import HaramMark from "@/components/hall/HaramMark";
+import { IconPhone } from "@/components/hall/icons";
 import { PageTitle } from "@/components/hall/ui";
 import { company } from "@/lib/content";
 import { getViewer } from "@/lib/platform/dal";
@@ -28,7 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <header className="hp-header is-simple">
         <div className="hp-wrap hp-header-row">
           <Link href="/" className="hp-logo" aria-label="하람마케팅 홈페이지로">
-            <Mark className="hp-mark" />
+            <HaramMark className="hp-mark" eager />
             <span className="hp-logo-name">하람마케팅</span>
             <span className="hp-logo-tag">웨딩홀 플랫폼</span>
           </Link>

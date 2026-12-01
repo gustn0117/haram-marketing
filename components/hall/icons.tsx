@@ -24,17 +24,6 @@ function Base({ children, ...props }: IconProps) {
   );
 }
 
-/** 하람마케팅 표시(app/icon.svg 와 같은 획)를 흑백으로 */
-export const Mark = (props: IconProps) => (
-  <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true" focusable="false" {...props}>
-    <rect width="40" height="40" rx="10" fill="#111" />
-    <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M11 30V12M11 21h10M21 12v18M29 30V12l-7 9" />
-    </g>
-    <circle cx="29" cy="12" r="1.8" fill="#fff" />
-  </svg>
-);
-
 export const IconHome = (props: IconProps) => (
   <Base {...props}>
     <path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.6v-5.6H9.6V20H5a1 1 0 0 1-1-1z" />
@@ -63,6 +52,15 @@ export const IconLink = (props: IconProps) => (
   <Base {...props}>
     <path d="M10.2 13.8a3.9 3.9 0 0 0 5.5 0l3.1-3.1a3.9 3.9 0 0 0-5.5-5.5l-1.2 1.2" />
     <path d="M13.8 10.2a3.9 3.9 0 0 0-5.5 0l-3.1 3.1a3.9 3.9 0 0 0 5.5 5.5l1.2-1.2" />
+  </Base>
+);
+
+/** 마케팅 일정 — 달력 */
+export const IconCalendar = (props: IconProps) => (
+  <Base {...props}>
+    <rect x="3.75" y="5" width="16.5" height="15.25" rx="2" />
+    <path d="M3.75 9.75h16.5M8 3v4M16 3v4" />
+    <path d="M8 13.25h.01M12 13.25h.01M16 13.25h.01M8 16.75h.01M12 16.75h.01" strokeWidth="2.2" />
   </Base>
 );
 

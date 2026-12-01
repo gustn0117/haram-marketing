@@ -1,6 +1,6 @@
 /* 웨딩홀 플랫폼 — 숫자 · 날짜 · 이름표 (서버와 화면 어디서든 써도 되는 값만) */
 
-import type { ChannelKind, ChannelStatus, RankSurface } from "./types";
+import type { ChannelKind, ChannelStatus, RankSurface, ScheduleKind, ScheduleStatus } from "./types";
 
 export const num = (value: number) => value.toLocaleString("ko-KR");
 
@@ -71,4 +71,24 @@ export const STATUS_LABEL: Record<ChannelStatus, string> = {
   pending: "확인 중",
   manual: "직접 입력",
   planned: "연동 예정",
+};
+
+/** 마케팅 일정 종류 — 이 순서대로 거르기 · 고르는 칸에 나옴 */
+export const SCHEDULE_KIND_LABEL: Record<ScheduleKind, string> = {
+  blog: "블로그",
+  cafe: "카페",
+  instagram: "인스타그램",
+  place: "플레이스",
+  homepage: "홈페이지",
+  shoot: "촬영",
+  meeting: "미팅",
+  report: "리포트",
+  etc: "기타",
+};
+
+export const SCHEDULE_KINDS = Object.keys(SCHEDULE_KIND_LABEL) as ScheduleKind[];
+
+export const SCHEDULE_STATUS_LABEL: Record<ScheduleStatus, string> = {
+  planned: "예정",
+  done: "완료",
 };

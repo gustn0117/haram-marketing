@@ -48,12 +48,19 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
   - 샘플 웨딩홀 계정: `sample` / `1234`(샘플 웨딩홀), `sample2` / `1234`(샘플 컨벤션). `sample3`은 계약 종료라 로그인이 막힙니다.
   - 하람 계정: `haram` / 문의 관리(`/admin`)와 같은 `ADMIN_PASSWORD`(없으면 `1234`)
 - 웨딩홀 화면: 개요 `/dashboard`(키워드 카드 순서 `?kw=moved`) · 키워드 순위 `/dashboard/keywords`(`?view=top10|up|down` · `?sort=search|change` · 검색 `?q=` · 그래프 키워드 `?k=`) · 방문 분석 `/dashboard/traffic`(기간 `?range=7|30|90`) · 채널 관리 `/dashboard/channels` · 월간 리포트 `/dashboard/reports`
-- 하람 화면: 웨딩홀 계정 `/dashboard/halls` · 웨딩홀 상세 `/dashboard/halls/<웨딩홀>`
+- 하람 화면: 웨딩홀 계정 `/dashboard/halls` · 웨딩홀 상세 `/dashboard/halls/<웨딩홀>` · 마케팅 일정 `/dashboard/schedule`
+- 마케팅 일정 (`/dashboard/schedule`, 계정에 따라 화면이 다름)
+  - 하람 계정: 웨딩홀마다 일정을 넣고, 고치고, 완료로 표시하고, 지웁니다. 달력에서 날짜를 누르면 넣기 칸이 그 날짜로 채워지고, 일정을 누르면 고치기 칸이 열립니다. 웨딩홀별로 거를 수 있습니다(`?hall=`).
+  - 웨딩홀 계정: 자기 웨딩홀 일정을 달력과 날짜별 목록으로 봅니다(보기만, 종류 거르기 `?kind=`). 개요에는 '다가오는 일정'으로 완료 안 된 일정 5개가 나옵니다.
+  - 종류는 블로그 · 카페 · 인스타그램 · 플레이스 · 홈페이지 · 촬영 · 미팅 · 리포트 · 기타, 상태는 예정 · 완료입니다. 설명은 웨딩홀 화면에 그대로 보이므로 내부 메모는 적지 않습니다.
+  - 저장: `DATA_DIR/platform-schedule.json` (서버는 `/app/data` = persistent-data 볼륨이라 재배포해도 남음, 로컬은 `data/`). 파일이 없으면 샘플 일정을 보여 주고, 하람이 처음 저장할 때 샘플과 함께 파일로 만듭니다.
+  - 파일: 저장 `lib/platform/schedule-store.ts` · 저장 처리 `lib/platform/schedule-actions.ts`(하람 계정만) · 날짜 계산 `lib/platform/calendar.ts` · 달력 · 목록 `components/schedule/Calendar.tsx` · 화면 `app/(platform)/dashboard/schedule/` · 스타일 `app/(platform)/schedule.css`
 - 디자인
   - 로그인 · 웨딩홀 화면은 흰 바탕 플랫폼입니다(참고: wedipedia.co.kr). 흰 바탕에 검은 글자, 굵은 제목, 둥근 카드를 씁니다.
   - 넓은 화면의 위쪽 구성: 샘플 안내 띠, 작은 링크 줄, 로고 + 키워드 검색 + 계정 창, 가운데 메뉴.
   - 좁은 화면(767px 이하)에서는 위 막대가 붙어 있고, 메뉴는 아래 탭바로 바뀝니다.
   - 변동 표시는 한국식입니다. 오르면 빨간 ▲, 내리면 파란 ▼이고, 화살표와 읽기용 글자를 함께 둡니다.
+  - 로고는 haramevent.kr 의 하람 HR 로고를 검은색으로 바꾼 것입니다(`public/images/platform/haram-mark.svg`).
   - 채널 아이콘은 홈페이지 서비스 3D 그림을 작게 줄인 사본(`public/images/platform/`)입니다.
   - 하람 관리자 화면은 어두운 관리 틀 그대로입니다.
 - 잠금

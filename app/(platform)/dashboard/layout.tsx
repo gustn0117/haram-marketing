@@ -10,7 +10,10 @@ import { dateLabel } from "@/lib/platform/format";
 /* 플랫폼 화면 틀 — 웨딩홀 계정은 흰 바탕 플랫폼 틀(HallShell), 하람 계정은 어두운 관리 틀(PlatformShell).
    레이아웃은 화면을 옮길 때 다시 그려지지 않으므로 권한 확인은 각 페이지에서도 합니다. */
 
-const ADMIN_NAV: ShellNavItem[] = [{ href: "/dashboard/halls", label: "웨딩홀 계정" }];
+const ADMIN_NAV: ShellNavItem[] = [
+  { href: "/dashboard/halls", label: "웨딩홀 계정" },
+  { href: "/dashboard/schedule", label: "마케팅 일정" },
+];
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const viewer = await requireViewer();

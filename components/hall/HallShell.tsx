@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { logout } from "@/lib/platform/actions";
-import { IconChevron, IconClose, IconDoc, IconHome, IconLink, IconPhone, IconRank, IconSearch, IconVisit, Mark } from "./icons";
+import HaramMark from "./HaramMark";
+import { IconCalendar, IconChevron, IconClose, IconDoc, IconHome, IconLink, IconPhone, IconRank, IconSearch, IconVisit } from "./icons";
 
 /* 웨딩홀 화면 틀 — 흰 바탕 플랫폼 (참고: wedipedia.co.kr)
    넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + 키워드 검색 + 계정 · 가운데 메뉴
@@ -26,6 +27,7 @@ type NavItem = { href: string; label: string; short: string; icon: ComponentType
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "개요", short: "홈", icon: IconHome },
+  { href: "/dashboard/schedule", label: "마케팅 일정", short: "일정", icon: IconCalendar },
   { href: "/dashboard/keywords", label: "키워드 순위", short: "키워드", icon: IconRank },
   { href: "/dashboard/traffic", label: "방문 분석", short: "방문", icon: IconVisit },
   { href: "/dashboard/channels", label: "채널 관리", short: "채널", icon: IconLink },
@@ -114,7 +116,7 @@ export default function HallShell({
       <header className="hp-header">
         <div className="hp-wrap hp-header-row">
           <Link href="/dashboard" className="hp-logo" aria-label="하람마케팅 웨딩홀 플랫폼 첫 화면">
-            <Mark className="hp-mark" />
+            <HaramMark className="hp-mark" eager />
             <span className="hp-logo-name">하람마케팅</span>
             <span className="hp-logo-tag">웨딩홀 플랫폼</span>
           </Link>

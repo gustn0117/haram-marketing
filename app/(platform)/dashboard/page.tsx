@@ -16,10 +16,11 @@ import {
   Sparkline,
   rankKey,
 } from "@/components/hall/ui";
+import { dDay, dayShort, monthOf, todayKst } from "@/lib/platform/calendar";
 import { company } from "@/lib/content";
 import { requireHall } from "@/lib/platform/dal";
-import { getChannels, getFreshness, getHall, getKeywords, getReports, getTraffic } from "@/lib/platform/data";
-import { CHANNEL_LABEL, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
+import { getChannels, getFreshness, getHall, getKeywords, getReports, getTraffic, getUpcomingSchedule } from "@/lib/platform/data";
+import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
 
 export const metadata: Metadata = { title: "개요" };
 export const viewport: Viewport = { themeColor: "#ffffff" };
@@ -33,17 +34,18 @@ const KEYWORD_TABS = [
 /** 'YYYY-MM' → '10월' */
 const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
-/* 웨딩홀 첫 화면 — 인사 · 요약 배너 3개(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
+/* 웨딩홀 첫 화면 — 인사 · 요약 배너 3개(방문 · 키워드 · 리포트) · 내 채널 바로가기 · 다가오는 마케팅 일정 ·
    키워드 카드 4개 · 홈페이지 방문 그래프 · 채널 · 자료 기준 시각 */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ kw?: string | string[] }> }) {
   const { hallId } = await requireHall();
-  const [hall, channels, keywords, traffic, reports, freshness, query] = await Promise.all([
+  const [hall, channels, keywords, traffic, reports, freshness, upcoming, query] = await Promise.all([
     getHall(hallId),
     getChannels(hallId),
     getKeywords(hallId),
     getTraffic(hallId, 30),
     getReports(hallId),
     getFreshness(hallId),
+    getUpcomingSchedule(hallId, 5),
     searchParams,
   ]);
   if (!hall) notFound();
@@ -62,6 +64,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const preparing = reports.find((item) => item.status === "preparing");
   const rankAt = freshness.find((item) => item.label === "키워드 순위")?.at;
   const tel = `tel:${company.phone.replace(/\D/g, "")}`;
+  const today = todayKst();
 
   return (
     <>
@@ -197,6 +200,40 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           </li>
         </ul>
       </nav>
+
+      <Section title="다가오는 일정" note="하람이 진행할 마케팅 일정" more={{ href: "/dashboard/schedule", label: "마케팅 일정" }}>
+        {upcoming.length ? (
+          <ul className="hp-upcoming">
+            {upcoming.map((item) => (
+              <li key={item.id} className={`sc-k-${item.kind}`}>
+                <span className={dDay(today, item.date) === "오늘" ? "hp-dday is-today" : "hp-dday"}>{dDay(today, item.date)}</span>
+                <span className="hp-upcoming-day">{dayShort(item.date)}</span>
+                <span className="sc-kind">
+                  <i className="sc-dot" aria-hidden="true" />
+                  {SCHEDULE_KIND_LABEL[item.kind]}
+                </span>
+                <Link
+                  href={`/dashboard/schedule${monthOf(item.date) === monthOf(today) ? "" : `?m=${monthOf(item.date)}`}#s-${item.id}`}
+                  className="hp-upcoming-title"
+                >
+                  {item.title}
+                </Link>
+                <span className="hp-upcoming-time">{item.time ?? ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            action={
+              <Link href="/dashboard/schedule" className="hp-btn is-line">
+                달력 보기
+              </Link>
+            }
+          >
+            앞으로 잡힌 일정이 없습니다. 일정은 하람 담당자가 넣습니다.
+          </EmptyState>
+        )}
+      </Section>
 
       <Section
         title="키워드 순위"
