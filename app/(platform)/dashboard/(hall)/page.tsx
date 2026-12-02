@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconApps, IconChevron, IconOut, IconPhone, IconPlus } from "@/components/hall/icons";
+import { ChannelAdd, ChannelTools, EditBar, KeywordAdd, KeywordEdit, ManagerEdit, NoticeAdd, NoticeTools, ReportAdd, ScheduleAdd, ScheduleItemTools, TargetsEdit } from "@/components/edit/tools";
 import { MiniTrend } from "@/components/hall/analytics";
 import LineChart from "@/components/hall/LineChart";
 import { LiveProvider, LiveStrip } from "@/components/hall/live";
@@ -35,8 +36,12 @@ import {
   getNotices,
   getReports,
   getSettings,
+  getHallRecord,
   getTraffic,
   hasNumbers,
+  listChannelRecords,
+  listKeywordRecords,
+  listNotices,
 } from "@/lib/platform/data";
 import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, SURFACE_LABEL, dayMonthLabel, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
 import { keywordStats } from "@/lib/platform/keyword-stats";
@@ -59,7 +64,7 @@ const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
    홈페이지 방문(이전 30일과 비교) · 채널 · 담당 매니저 · 자료 기준 시각.
    하람이 화면 구성에서 끈 메뉴의 구역은 그리지 않고, 숫자가 '연동 전'이면 숫자 대신 '연동 전'만 보여 줍니다. */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ kw?: string | string[] }> }) {
-  const { hallId } = await requireHall();
+  const { hallId, preview } = await requireHall();
   const today = todayKst();
   const thisMonth = monthOf(today);
   const [hall, settings, channels, keywords, reports, freshness, monthPlan, progress, live, notices, phone, query] = await Promise.all([
@@ -77,6 +82,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     searchParams,
   ]);
   if (!hall) notFound();
+
+  // 하람 계정의 '고객 화면으로 보기'일 때만 — 편집 팝업에 넣을 원본 (웨딩홀 계정에는 읽지도 그리지도 않음)
+  const edit = preview
+    ? await Promise.all([getHallRecord(hallId), listChannelRecords(hallId), listKeywordRecords(hallId), listNotices()]).then(
+        ([record, channelRecords, keywordRecords, noticeRecords]) =>
+          record ? { record, ref: { id: record.id, name: record.name }, channelRecords, keywordRecords, noticeRecords } : null,
+      )
+    : null;
 
   const { menus } = settings;
   const ranksOn = settings.rankData === "sample";
@@ -149,15 +162,29 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         ) : null}
       </section>
 
+      {edit ? (
+        <EditBar>
+          <NoticeAdd hall={edit.ref} back="/dashboard" today={today} />
+          {menus.schedule ? <ScheduleAdd hall={edit.ref} back="/dashboard" date={today} /> : null}
+          {menus.keywords ? <KeywordAdd hall={edit.ref} back="/dashboard" /> : null}
+          {menus.channels ? <ChannelAdd hall={edit.record} back="/dashboard" /> : null}
+          {menus.reports ? <ReportAdd hall={edit.ref} back="/dashboard" today={today} /> : null}
+        </EditBar>
+      ) : null}
+
       {notices.length ? (
         <ul className="hp-notices" aria-label="하람 공지">
-          {notices.map((notice) => (
-            <li key={notice.id}>
-              <span className="hp-notice-tag">공지</span>
-              <p>{notice.text}</p>
-              <span className="hp-notice-date">{dayMonthLabel(notice.from)}</span>
-            </li>
-          ))}
+          {notices.map((notice) => {
+            const record = edit?.noticeRecords.find((item) => item.id === notice.id);
+            return (
+              <li key={notice.id}>
+                <span className="hp-notice-tag">공지</span>
+                <p>{notice.text}</p>
+                <span className="hp-notice-date">{dayMonthLabel(notice.from)}</span>
+                {edit && record ? <NoticeTools hall={edit.ref} notice={record} back="/dashboard" today={today} /> : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
 
@@ -317,13 +344,21 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </ul>
       </nav>
 
-      {menus.schedule && progress.length ? (
+      {menus.schedule && (progress.length || edit) ? (
         <Section
           title="이번 달 진행"
-          note={`${monthOnly(thisMonth)} · 완료 ${progressSum.done} / ${progressSum.target}건`}
+          note={progress.length ? `${monthOnly(thisMonth)} · 완료 ${progressSum.done} / ${progressSum.target}건` : undefined}
           more={{ href: "/dashboard/schedule", label: "마케팅 일정" }}
+          className={progress.length ? "" : "ed-only"}
+          end={
+            edit ? (
+              <EditBar>
+                <TargetsEdit hall={edit.record} back="/dashboard" />
+              </EditBar>
+            ) : undefined
+          }
         >
-          <ProgressGrid rows={progress} />
+          {progress.length ? <ProgressGrid rows={progress} /> : <p className="ed-empty">월 목표 없음</p>}
         </Section>
       ) : null}
 
@@ -340,7 +375,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 const past = done || item.date < today;
                 const state = done ? "완료" : dDay(today, item.date);
                 return (
-                  <li key={item.id} className={`sc-k-${item.kind}${past ? " is-past" : ""}`}>
+                  <li key={item.id} className={`sc-k-${item.kind}${past ? " is-past" : ""}${edit ? " has-tools" : ""}`}>
                     <span className={done ? "hp-dday is-done" : state === "오늘" ? "hp-dday is-today" : "hp-dday"}>{state}</span>
                     <span className="hp-plan-day">{dayShort(item.date)}</span>
                     <span className="sc-kind">
@@ -359,6 +394,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     ) : (
                       <span className="hp-plan-time">{item.time ?? ""}</span>
                     )}
+                    {edit ? <ScheduleItemTools hall={edit.ref} item={item} back="/dashboard" /> : null}
                   </li>
                 );
               })}
@@ -399,6 +435,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             ) : null
           }
         >
+          {edit && edit.keywordRecords.length ? (
+            <EditBar>
+              <KeywordEdit hall={edit.ref} keywords={edit.keywordRecords} back="/dashboard" />
+            </EditBar>
+          ) : null}
           {!ranksOn && keywords.length ? (
             <>
               <ul className="hp-kw-plain">
@@ -525,11 +566,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         <Section title="내 채널" more={{ href: "/dashboard/channels", label: "채널 관리" }}>
           {channels.length ? (
             <ul className="hp-tile-grid">
-              {channels.map((channel) => (
-                <li key={channel.id}>
-                  <ChannelTile channel={channel} />
-                </li>
-              ))}
+              {channels.map((channel) => {
+                const record = edit?.channelRecords.find((item) => item.id === channel.id);
+                return (
+                  <li key={channel.id}>
+                    <ChannelTile channel={channel} tools={edit && record ? <ChannelTools hall={edit.record} channel={record} back="/dashboard" /> : undefined} />
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <EmptyState
@@ -547,7 +591,16 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </Section>
       ) : null}
 
-      <Section title="담당 매니저">
+      <Section
+        title="담당 매니저"
+        end={
+          edit ? (
+            <EditBar>
+              <ManagerEdit hall={edit.record} back="/dashboard" />
+            </EditBar>
+          ) : undefined
+        }
+      >
         <ManagerCard
           manager={{
             name: hall.manager || company.nameKo,

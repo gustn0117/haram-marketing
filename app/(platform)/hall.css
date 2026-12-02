@@ -966,12 +966,12 @@ html:has(.hp) body::after {
   color: #e9e9e9;
   text-align: center;
 }
-.hp-preview strong {
+.hp-preview > p strong {
   margin-right: 10px;
   font-weight: 700;
   color: #fff;
 }
-.hp-preview button {
+.hp-preview-tools > form > button {
   height: 32px;
   padding: 0 14px;
   border: 1px solid rgba(255, 255, 255, 0.5);
@@ -983,11 +983,11 @@ html:has(.hp) body::after {
   font-weight: 600;
   cursor: pointer;
 }
-.hp-preview button:hover {
+.hp-preview-tools > form > button:hover {
   border-color: #fff;
   background: rgba(255, 255, 255, 0.1);
 }
-.hp-preview button:focus-visible {
+.hp-preview-tools > form > button:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }

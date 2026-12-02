@@ -4,6 +4,7 @@ import "./hall.css";
 import "./schedule.css";
 import "./analytics.css";
 import "./admin.css";
+import "./edit.css";
 
 /* 웨딩홀 플랫폼 — 로그인(/login)과 웨딩홀 · 하람 화면(/dashboard 이하). 검색 노출 막음.
    사이트 머리말 · 꼬리말 대신 플랫폼 틀을 씁니다: 로그인 · 웨딩홀 화면은 흰 바탕(components/hall, hall.css),

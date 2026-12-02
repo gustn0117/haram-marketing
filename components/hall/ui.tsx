@@ -207,7 +207,7 @@ function OutLink({ href, className, children }: { href: string; className: strin
 }
 
 /** 채널 카드 — 채널 관리 화면: 아이콘 · 종류 · 이름 · 주소 · 상태 · 숫자 전부 */
-export function ChannelCard({ channel }: { channel: Channel }) {
+export function ChannelCard({ channel, tools }: { channel: Channel; tools?: ReactNode }) {
   return (
     <article className="hp-ch">
       <div className="hp-ch-head">
@@ -241,12 +241,13 @@ export function ChannelCard({ channel }: { channel: Channel }) {
         ))}
       </dl>
       {channel.updatedAt ? <p className="hp-ch-time">갱신 {timeAgo(channel.updatedAt)}</p> : null}
+      {tools}
     </article>
   );
 }
 
 /** 채널 작은 카드 — 개요 화면: 아이콘 · 종류 · 주소 · 상태 · 대표 숫자 하나 */
-export function ChannelTile({ channel }: { channel: Channel }) {
+export function ChannelTile({ channel, tools }: { channel: Channel; tools?: ReactNode }) {
   const metric = channel.metrics[0];
   return (
     <article className="hp-tile">
@@ -273,6 +274,7 @@ export function ChannelTile({ channel }: { channel: Channel }) {
           )}
         </p>
       ) : null}
+      {tools}
     </article>
   );
 }

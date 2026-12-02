@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
+import { EditBar, KeywordAdd, KeywordEdit } from "@/components/edit/tools";
 import { AnalyticsCard, Kpi, MiniTrend } from "@/components/hall/analytics";
 import { IconClose, IconSearch } from "@/components/hall/icons";
 import LineChart from "@/components/hall/LineChart";
@@ -8,7 +9,7 @@ import { CheckedAgo, LastCheck, LiveProvider, RankChecker } from "@/components/h
 import RankDistribution from "@/components/hall/RankDistribution";
 import { Change, EmptyState, PageTitle, RankText, SURFACES, rankKey, rankWords } from "@/components/hall/ui";
 import { requireHall } from "@/lib/platform/dal";
-import { getKeywords, getLive, getSettings } from "@/lib/platform/data";
+import { getHallRecord, getKeywords, getLive, getSettings, listKeywordRecords } from "@/lib/platform/data";
 import { SURFACE_LABEL, dayLabel, num } from "@/lib/platform/format";
 import { bestRank, bucketOf, keywordStats } from "@/lib/platform/keyword-stats";
 import type { KeywordRow } from "@/lib/platform/types";
@@ -46,7 +47,15 @@ const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase();
    보기 거르기(?view) · 검색(?q) · 최근 14일 순위 이력. 모두 대표 검색 영역 기준.
    하람이 순위 숫자를 '연동 전'으로 두면 확인할 키워드 목록만, 월 검색량을 끄면 검색량 칸을 뺍니다. */
 export default async function KeywordsPage({ searchParams }: { searchParams: Promise<Query> }) {
-  const { hallId } = await requireHall("keywords");
+  const { hallId, preview } = await requireHall("keywords");
+  // 하람 계정의 '고객 화면으로 보기'일 때만 — 키워드 넣기 · 고치기 팝업
+  const [record, records] = preview ? await Promise.all([getHallRecord(hallId), listKeywordRecords(hallId)]) : [null, []];
+  const tools = record ? (
+    <EditBar>
+      <KeywordAdd hall={{ id: record.id, name: record.name }} back="/dashboard/keywords" />
+      <KeywordEdit hall={{ id: record.id, name: record.name }} keywords={records} back="/dashboard/keywords" />
+    </EditBar>
+  ) : null;
   const [keywords, live, settings, query] = await Promise.all([getKeywords(hallId), getLive(hallId), getSettings(hallId), searchParams]);
   const volume = settings.searchVolume;
 
@@ -54,6 +63,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
     return (
       <>
         <PageTitle title="키워드 순위" count="키워드 0개" />
+        {tools}
         <EmptyState>확인하는 키워드가 없습니다.</EmptyState>
       </>
     );
@@ -63,6 +73,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
     return (
       <>
         <PageTitle title="키워드 순위" count={`키워드 ${keywords.length}개`} aside="연동 전" />
+        {tools}
         <div className="an-card is-flush">
           <div className="an-table-wrap" role="region" aria-label="확인할 키워드" tabIndex={0}>
             <table className="an-table">
@@ -143,6 +154,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   return (
     <LiveProvider initial={live}>
       <PageTitle title="키워드 순위" count={`키워드 ${keywords.length}개`} aside={liveRanks ? <LastCheck /> : undefined} />
+      {tools}
 
       <RankChecker />
 

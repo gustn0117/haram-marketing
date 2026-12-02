@@ -12,7 +12,7 @@ import { hashPassword, passwordProblem, samePlain, verifyPassword } from "./pass
 import { removeHallSchedule } from "./schedule-store";
 import { createSession } from "./session";
 import { newHallSettings } from "./settings";
-import { PREVIEW_COOKIE } from "./shared";
+import { HALL_PAGE, PREVIEW_COOKIE } from "./shared";
 import { mutate, newId, readPlatformData } from "./store";
 import type { ChannelKind, ChannelStatus, DataMode, HallRecord, HallSettings, PlatformData, RankSurface } from "./types";
 
@@ -26,15 +26,14 @@ const field = (formData: FormData, name: string) => String(formData.get(name) ??
 const lines = (value: string) => value.replace(/\r/g, "").replace(/[ \t]+/g, " ");
 const fail = (error: string): FormState => ({ error });
 
-/** 돌아갈 하람 화면 — 폼이 보낸 back 값이 플랫폼 주소일 때만 */
-function backOf(formData: FormData, fallback: string) {
-  const back = field(formData, "back");
-  return /^\/dashboard(\/[a-z0-9-]+){0,4}$/.test(back) ? back : fallback;
-}
-
-function finish(path: string, notice: string): never {
+/** 처리 뒤 화면 — 폼이 보낸 back 이 플랫폼 주소면 그리로(고객 화면 미리보기의 편집 팝업 · 웨딩홀 목록 등), 아니면 path.
+   고객 화면으로 돌아갈 때는 t(시각)를 붙여서 같은 안내가 연달아 나와도 팝업이 닫히게 합니다(components/edit/EditDialog) */
+function finish(path: string, notice: string, formData?: FormData): never {
   revalidatePath("/dashboard", "layout");
-  redirect(`${path}${path.includes("?") ? "&" : "?"}notice=${notice}`);
+  const back = formData ? field(formData, "back") : "";
+  const target = /^\/dashboard(\/[a-z0-9-]+){0,4}$/.test(back) ? back : path;
+  const stamp = HALL_PAGE.test(target) ? `&t=${Date.now().toString(36)}` : "";
+  redirect(`${target}${target.includes("?") ? "&" : "?"}notice=${notice}${stamp}`);
 }
 
 const now = () => new Date().toISOString();
@@ -291,7 +290,7 @@ export async function setHallStatus(formData: FormData) {
       return true;
     }),
   );
-  finish(backOf(formData, `/dashboard/halls/${id}/account`), result === "failed" ? "failed" : !result ? "missing" : status);
+  finish(`/dashboard/halls/${id}/account`, result === "failed" ? "failed" : !result ? "missing" : status, formData);
 }
 
 /** 모든 기기에서 로그아웃 — 세션 번호를 올림 */
@@ -395,7 +394,7 @@ export async function updateHallManager(_previous: FormState, formData: FormData
   );
   if (result === "failed") return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (!result) return fail("웨딩홀을 찾지 못했습니다.");
-  finish(`/dashboard/halls/${id}/account`, "manager");
+  finish(`/dashboard/halls/${id}/account`, "manager", formData);
 }
 
 export async function uploadManagerPhoto(_previous: FormState, formData: FormData): Promise<FormState> {
@@ -431,7 +430,7 @@ export async function uploadManagerPhoto(_previous: FormState, formData: FormDat
     return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   }
   await removeLogo(previous);
-  finish(`/dashboard/halls/${id}/account`, "manager-photo");
+  finish(`/dashboard/halls/${id}/account`, "manager-photo", formData);
 }
 
 export async function removeManagerPhoto(formData: FormData) {
@@ -449,7 +448,7 @@ export async function removeManagerPhoto(formData: FormData) {
     }),
   );
   if (result === true) await removeLogo(previous);
-  finish(`/dashboard/halls/${id}/account`, result === "failed" ? "failed" : !result ? "missing" : "manager-photo-removed");
+  finish(`/dashboard/halls/${id}/account`, result === "failed" ? "failed" : !result ? "missing" : "manager-photo-removed", formData);
 }
 
 /** 웨딩홀 지우기 — 채널 · 키워드 · 리포트(파일 포함) · 공지 · 마케팅 일정까지 */
@@ -494,7 +493,7 @@ export async function updateHallSettings(_previous: FormState, formData: FormDat
   );
   if (result === "failed") return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (!result) return fail("웨딩홀을 찾지 못했습니다.");
-  finish(`/dashboard/halls/${id}/screen`, "screen");
+  finish(`/dashboard/halls/${id}/screen`, "screen", formData);
 }
 
 /* ── 월 목표 ── */
@@ -521,7 +520,7 @@ export async function saveTargets(_previous: FormState, formData: FormData): Pro
   );
   if (result === "failed") return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (!result) return fail("웨딩홀을 찾지 못했습니다.");
-  finish(`/dashboard/halls/${id}/schedule`, "targets");
+  finish(`/dashboard/halls/${id}/schedule`, "targets", formData);
 }
 
 /* ── 채널 ── */
@@ -577,7 +576,7 @@ export async function saveChannel(_previous: FormState, formData: FormData): Pro
   );
   if (result === "failed" || !result) return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (result.error) return fail(result.error);
-  finish(`/dashboard/halls/${hallId}/channels`, result.notice ?? "channel-saved");
+  finish(`/dashboard/halls/${hallId}/channels`, result.notice ?? "channel-saved", formData);
 }
 
 /** 위 · 아래로 — 같은 웨딩홀 안에서 옆 칸과 순서를 바꿈 */
@@ -599,7 +598,7 @@ export async function moveChannel(formData: FormData) {
   await requireAdmin();
   const hallId = field(formData, "hallId");
   const result = await guarded(() => mutate((data) => swapOrder(data.channels, field(formData, "id"), field(formData, "dir"))));
-  finish(`/dashboard/halls/${hallId}/channels`, result === "failed" ? "failed" : result === undefined ? "missing" : "moved");
+  finish(`/dashboard/halls/${hallId}/channels`, result === "failed" ? "failed" : result === undefined ? "missing" : "moved", formData);
 }
 
 export async function approveChannel(formData: FormData) {
@@ -613,7 +612,7 @@ export async function approveChannel(formData: FormData) {
       return true;
     }),
   );
-  finish(backOf(formData, `/dashboard/halls/${hallId}/channels`), result === "failed" ? "failed" : !result ? "missing" : "channel-approved");
+  finish(`/dashboard/halls/${hallId}/channels`, result === "failed" ? "failed" : !result ? "missing" : "channel-approved", formData);
 }
 
 export async function deleteChannel(formData: FormData) {
@@ -627,7 +626,7 @@ export async function deleteChannel(formData: FormData) {
       return true;
     }),
   );
-  finish(`/dashboard/halls/${hallId}/channels`, result === "failed" ? "failed" : !result ? "missing" : "channel-deleted");
+  finish(`/dashboard/halls/${hallId}/channels`, result === "failed" ? "failed" : !result ? "missing" : "channel-deleted", formData);
 }
 
 /* ── 키워드 ── */
@@ -687,7 +686,7 @@ export async function addKeywords(_previous: FormState, formData: FormData): Pro
   );
   if (result === "failed" || !result) return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (result.error) return fail(result.error);
-  finish(`/dashboard/halls/${hallId}/keywords`, "keywords-added");
+  finish(`/dashboard/halls/${hallId}/keywords`, "keywords-added", formData);
 }
 
 /** 키워드 한 줄 저장 (이름 · 영역 · 대표 영역 · 월 검색량 · 보이기) */
@@ -700,9 +699,9 @@ export async function updateKeyword(formData: FormData) {
   const primary = field(formData, "primary") as RankSurface;
   const searches = numberOf(field(formData, "monthlySearches"));
   const back = `/dashboard/halls/${hallId}/keywords`;
-  if (!keyword || keyword.length > 40) finish(back, "keyword-empty");
-  if (!surfaces.length) finish(back, "keyword-surface");
-  if (Number.isNaN(searches)) finish(back, "keyword-number");
+  if (!keyword || keyword.length > 40) finish(back, "keyword-empty", formData);
+  if (!surfaces.length) finish(back, "keyword-surface", formData);
+  if (Number.isNaN(searches)) finish(back, "keyword-number", formData);
 
   const result = await guarded(() =>
     mutate((data) => {
@@ -719,14 +718,14 @@ export async function updateKeyword(formData: FormData) {
       return "keyword-saved";
     }),
   );
-  finish(back, result === "failed" || !result ? "failed" : result);
+  finish(back, result === "failed" || !result ? "failed" : result, formData);
 }
 
 export async function moveKeyword(formData: FormData) {
   await requireAdmin();
   const hallId = field(formData, "hallId");
   const result = await guarded(() => mutate((data) => swapOrder(data.keywords, field(formData, "id"), field(formData, "dir"))));
-  finish(`/dashboard/halls/${hallId}/keywords`, result === "failed" ? "failed" : result === undefined ? "missing" : "moved");
+  finish(`/dashboard/halls/${hallId}/keywords`, result === "failed" ? "failed" : result === undefined ? "missing" : "moved", formData);
 }
 
 export async function deleteKeyword(formData: FormData) {
@@ -740,7 +739,7 @@ export async function deleteKeyword(formData: FormData) {
       return true;
     }),
   );
-  finish(`/dashboard/halls/${hallId}/keywords`, result === "failed" ? "failed" : !result ? "missing" : "keyword-deleted");
+  finish(`/dashboard/halls/${hallId}/keywords`, result === "failed" ? "failed" : !result ? "missing" : "keyword-deleted", formData);
 }
 
 /** 보이기 · 숨기기를 한 번에 (전부) */
@@ -826,7 +825,7 @@ export async function saveReport(_previous: FormState, formData: FormData): Prom
     return fail(result === "failed" || !result ? "저장하지 못했습니다. 잠시 뒤 다시 해 주세요." : result.error);
   }
   await removeStored("reports", dropped);
-  finish(`/dashboard/halls/${hallId}/reports`, result.notice ?? "report-saved");
+  finish(`/dashboard/halls/${hallId}/reports`, result.notice ?? "report-saved", formData);
 }
 
 /** 지금 공개 — 공개일을 오늘로 */
@@ -842,7 +841,7 @@ export async function publishReportNow(formData: FormData) {
       return true;
     }),
   );
-  finish(`/dashboard/halls/${hallId}/reports`, result === "failed" ? "failed" : !result ? "missing" : "report-published");
+  finish(`/dashboard/halls/${hallId}/reports`, result === "failed" ? "failed" : !result ? "missing" : "report-published", formData);
 }
 
 export async function deleteReport(formData: FormData) {
@@ -858,7 +857,7 @@ export async function deleteReport(formData: FormData) {
     }),
   );
   if (result && result !== "failed") await removeStored("reports", result.stored);
-  finish(`/dashboard/halls/${hallId}/reports`, result === "failed" ? "failed" : !result ? "missing" : "report-deleted");
+  finish(`/dashboard/halls/${hallId}/reports`, result === "failed" ? "failed" : !result ? "missing" : "report-deleted", formData);
 }
 
 /* ── 공지 ── */
@@ -874,7 +873,6 @@ export async function saveNotice(_previous: FormState, formData: FormData): Prom
   if (text.length > 200) return fail("공지는 200자까지 쓸 수 있습니다.");
   if (!isDay(from)) return fail("보이기 시작하는 날을 골라 주세요.");
   if (until && (!isDay(until) || until < from)) return fail("내리는 날을 확인해 주세요.");
-  const back = backOf(formData, "/dashboard/notices");
 
   const result = await guarded(() =>
     mutate((data) => {
@@ -893,7 +891,7 @@ export async function saveNotice(_previous: FormState, formData: FormData): Prom
   );
   if (result === "failed" || !result) return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (result.error) return fail(result.error);
-  finish(back, result.notice ?? "notice-saved");
+  finish("/dashboard/notices", result.notice ?? "notice-saved", formData);
 }
 
 /** 지금 내리기 — 내리는 날을 어제로 */
@@ -911,7 +909,7 @@ export async function endNotice(formData: FormData) {
       return true;
     }),
   );
-  finish(backOf(formData, "/dashboard/notices"), result === "failed" ? "failed" : !result ? "missing" : "notice-ended");
+  finish("/dashboard/notices", result === "failed" ? "failed" : !result ? "missing" : "notice-ended", formData);
 }
 
 export async function deleteNotice(formData: FormData) {
@@ -924,7 +922,7 @@ export async function deleteNotice(formData: FormData) {
       return true;
     }),
   );
-  finish(backOf(formData, "/dashboard/notices"), result === "failed" ? "failed" : !result ? "missing" : "notice-deleted");
+  finish("/dashboard/notices", result === "failed" ? "failed" : !result ? "missing" : "notice-deleted", formData);
 }
 
 /* ── 하람 계정 · 기본값 ── */

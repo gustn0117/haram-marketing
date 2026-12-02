@@ -1,7 +1,8 @@
+import { EditBar, ScheduleAdd, ScheduleItemTools, TargetsEdit } from "@/components/edit/tools";
 import { EmptyState, FilterRow, PageTitle, ProgressGrid, Section } from "@/components/hall/ui";
 import { MonthCalendar, MonthNav, ScheduleAgenda } from "@/components/schedule/Calendar";
 import { isMonth, monthOf, monthTitle, todayKst } from "@/lib/platform/calendar";
-import { getMonthProgress, getMonthSchedule } from "@/lib/platform/data";
+import { getHallRecord, getMonthProgress, getMonthSchedule } from "@/lib/platform/data";
 import { progressTotal } from "@/lib/platform/progress";
 import { SCHEDULE_KINDS, SCHEDULE_KIND_LABEL } from "@/lib/platform/format";
 
@@ -17,7 +18,7 @@ export type ScheduleQuery = {
 export const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /* 웨딩홀 화면 — 하람이 넣은 자기 웨딩홀 마케팅 일정 (?m=YYYY-MM 달 · ?kind= 종류). 보기만 합니다 */
-export default async function HallSchedule({ hallId, query }: { hallId: string; query: ScheduleQuery }) {
+export default async function HallSchedule({ hallId, query, preview = false }: { hallId: string; query: ScheduleQuery; preview?: boolean }) {
   const today = todayKst();
   const thisMonth = monthOf(today);
   const asked = first(query.m);
@@ -25,6 +26,9 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
   const kind = SCHEDULE_KINDS.find((item) => item === first(query.kind)) ?? null;
   const [items, progress] = await Promise.all([getMonthSchedule(hallId, month), getMonthProgress(hallId, month)]);
   const progressSum = progressTotal(progress);
+  // 하람 계정의 '고객 화면으로 보기'일 때만 편집 버튼
+  const record = preview ? await getHallRecord(hallId) : null;
+  const ref = record ? { id: record.id, name: record.name } : null;
   const shown = kind ? items.filter((item) => item.kind === kind) : items;
   const kinds = SCHEDULE_KINDS.filter((item) => items.some((row) => row.kind === item));
   const done = shown.filter((item) => item.status === "done").length;
@@ -43,6 +47,12 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
   return (
     <>
       <PageTitle title="마케팅 일정" count={`${monthTitle(month)} ${items.length}개`} />
+      {record && ref ? (
+        <EditBar>
+          <ScheduleAdd hall={ref} back="/dashboard/schedule" date={month === thisMonth ? today : `${month}-01`} />
+          <TargetsEdit hall={record} back="/dashboard/schedule" />
+        </EditBar>
+      ) : null}
 
       {progress.length ? (
         <Section title={`${Number(month.slice(5, 7))}월 진행`} note={`완료 ${progressSum.done} / ${progressSum.target}건`} className="is-tight">
@@ -101,7 +111,7 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
           </div>
         </div>
         {shown.length ? (
-          <ScheduleAgenda items={shown} today={today} />
+          <ScheduleAgenda items={shown} today={today} actions={ref ? (item) => <ScheduleItemTools hall={ref} item={item} back="/dashboard/schedule" /> : undefined} />
         ) : (
           <EmptyState>
             {kind ? `이 달에는 ${SCHEDULE_KIND_LABEL[kind]} 일정이 없습니다.` : "이 달에는 일정이 없습니다."}

@@ -113,6 +113,27 @@ export const IconApps = (props: IconProps) => (
   </Base>
 );
 
+/** 고치기 (연필) */
+export const IconPencil = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M14.5 5.5 18.5 9.5M5 19l1-4.5L15.8 4.7a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2L9.5 18 5 19Z" />
+  </Base>
+);
+
+/** 지우기 (휴지통) */
+export const IconTrash = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 11.2A1.5 1.5 0 0 0 8.8 19.5h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M9.5 7V5.5A1 1 0 0 1 10.5 4.5h3a1 1 0 0 1 1 1V7" />
+  </Base>
+);
+
+/** 완료 (체크) */
+export const IconCheck = (props: IconProps) => (
+  <Base {...props}>
+    <path d="m5.5 12.5 4 4 9-9" />
+  </Base>
+);
+
 export const IconChevron = (props: IconProps) => (
   <Base {...props}>
     <path d="m9.5 6 6 6-6 6" />

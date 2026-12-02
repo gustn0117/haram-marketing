@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import AdminSchedule, { type ScheduleQuery } from "@/components/admin/AdminSchedule";
-import { AdminNotice, Field, Panel, firstParam } from "@/components/admin/ui";
+import { TargetsFields } from "@/components/admin/forms";
+import { AdminNotice, Panel, firstParam } from "@/components/admin/ui";
 import { ProgressGrid } from "@/components/hall/ui";
 import { saveTargets } from "@/lib/platform/admin-actions";
 import { isMonth, monthOf, todayKst } from "@/lib/platform/calendar";
 import { requireAdmin } from "@/lib/platform/dal";
 import { listMonthSchedule } from "@/lib/platform/data";
-import { SCHEDULE_KIND_LABEL, TARGET_KINDS } from "@/lib/platform/format";
 import { progressOf } from "@/lib/platform/progress";
 import { readPlatformData } from "@/lib/platform/store";
 
@@ -33,22 +33,7 @@ export default async function HallSchedulePage({ params, searchParams }: { param
       <Panel title="월 목표" note={progress.length ? `${Number(month.slice(5, 7))}월 진행` : undefined}>
         {progress.length ? <ProgressGrid rows={progress} /> : null}
         <AdminForm action={saveTargets} submit="월 목표 저장">
-          <input type="hidden" name="id" value={hall.id} />
-          <div className="ad-grid is-3 ad-targets">
-            {TARGET_KINDS.map((kind) => (
-              <Field key={kind} label={`${SCHEDULE_KIND_LABEL[kind]} (건)`} htmlFor={`t-${kind}`}>
-                <input
-                  id={`t-${kind}`}
-                  className="hp-input"
-                  name={`t_${kind}`}
-                  inputMode="numeric"
-                  maxLength={2}
-                  defaultValue={hall.targets[kind] ?? ""}
-                  autoComplete="off"
-                />
-              </Field>
-            ))}
-          </div>
+          <TargetsFields hallId={hall.id} targets={hall.targets} />
         </AdminForm>
       </Panel>
       <AdminSchedule query={rest} base={`/dashboard/halls/${hallId}/schedule`} fixedHall={hallId} />

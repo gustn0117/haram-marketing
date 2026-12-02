@@ -1,8 +1,10 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { ScreenEdit } from "@/components/edit/tools";
 import HallFooter from "@/components/hall/HallFooter";
 import HallShell, { type HallSummary } from "@/components/hall/HallShell";
 import { requireHall } from "@/lib/platform/dal";
-import { getContactPhone, getHall, getSettings } from "@/lib/platform/data";
+import { getContactPhone, getHall, getHallRecord, getSettings } from "@/lib/platform/data";
 import { dateLabel } from "@/lib/platform/format";
 import { showsSample } from "@/lib/platform/settings";
 
@@ -10,7 +12,7 @@ import { showsSample } from "@/lib/platform/settings";
    메뉴 · 샘플 안내 띠는 하람이 정한 화면 구성대로. 레이아웃은 화면을 옮길 때 다시 그려지지 않으므로 권한 확인은 각 페이지에서도 합니다. */
 export default async function HallLayout({ children }: { children: ReactNode }) {
   const { hallId, preview } = await requireHall();
-  const [hall, settings, phone] = await Promise.all([getHall(hallId), getSettings(hallId), getContactPhone(hallId)]);
+  const [hall, settings, phone, record] = await Promise.all([getHall(hallId), getSettings(hallId), getContactPhone(hallId), preview ? getHallRecord(hallId) : null]);
   const summary: HallSummary = hall
     ? {
         name: hall.name,
@@ -29,7 +31,24 @@ export default async function HallLayout({ children }: { children: ReactNode }) 
     : { name: "웨딩홀", region: "", loginId: "", services: [], contract: "", manager: "" };
 
   return (
-    <HallShell hall={summary} phone={phone} menus={settings.menus} sample={showsSample(settings)} preview={preview} footer={<HallFooter />}>
+    <HallShell
+      hall={summary}
+      phone={phone}
+      menus={settings.menus}
+      sample={showsSample(settings)}
+      preview={preview}
+      editTools={
+        record ? (
+          <>
+            <ScreenEdit hall={record} />
+            <Link href={`/dashboard/halls/${record.id}/account`} className="ed-btn is-light">
+              계정 · 계약
+            </Link>
+          </>
+        ) : null
+      }
+      footer={<HallFooter />}
+    >
       {children}
     </HallShell>
   );

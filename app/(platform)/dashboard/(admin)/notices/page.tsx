@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
-import { AdminNotice, AdminTitle, Field, Panel, firstParam } from "@/components/admin/ui";
+import { NoticeFields } from "@/components/admin/forms";
+import { AdminNotice, AdminTitle, Panel, firstParam } from "@/components/admin/ui";
 import { todayKst } from "@/lib/platform/calendar";
 import { deleteNotice, endNotice, saveNotice } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
@@ -57,37 +58,8 @@ export default async function NoticesPage({
             ) : undefined
           }
         >
-          <input type="hidden" name="id" value={editing?.id ?? ""} />
           <input type="hidden" name="back" value="/dashboard/notices" />
-          <div className="ad-grid is-3">
-            <Field label="보일 곳" htmlFor="n-target">
-              <select id="n-target" className="hp-input" name="target" defaultValue={editing ? (editing.hallId ?? "all") : pickedHall}>
-                <option value="all">모든 웨딩홀</option>
-                {data.halls.map((hall) => (
-                  <option key={hall.id} value={hall.id}>
-                    {hall.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="보이기 시작" htmlFor="n-from" required>
-              <input id="n-from" className="hp-input" name="from" type="date" defaultValue={editing?.from ?? today} required />
-            </Field>
-            <Field label="내리는 날" htmlFor="n-until">
-              <input id="n-until" className="hp-input" name="until" type="date" defaultValue={editing?.until ?? ""} />
-            </Field>
-            <Field label="내용" htmlFor="n-text" wide required>
-              <textarea
-                id="n-text"
-                className="hp-input"
-                name="text"
-                rows={3}
-                maxLength={200}
-                required
-                defaultValue={editing?.text ?? ""}
-              />
-            </Field>
-          </div>
+          <NoticeFields notice={editing} halls={data.halls} target={pickedHall} today={today} />
         </AdminForm>
       </Panel>
 

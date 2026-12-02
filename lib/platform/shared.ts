@@ -14,3 +14,6 @@ export const homeOf = (role: Role) => (role === "admin" ? "/dashboard/halls" : "
 /** 로그인 뒤 돌아갈 주소 — 플랫폼 화면만 허용 (외부 주소로 넘기지 않음) */
 export const safeDashboardPath = (value: unknown) =>
   typeof value === "string" && /^\/dashboard(\/[a-z0-9-]+){0,3}$/.test(value) ? value : null;
+
+/** 웨딩홀(고객) 화면 주소 — 하람이 '고객 화면으로 보기'에서 팝업으로 고친 뒤 돌아갈 곳 */
+export const HALL_PAGE = /^\/dashboard(\/(schedule|keywords|traffic|channels|reports))?$/;

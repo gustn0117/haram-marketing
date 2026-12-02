@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
-import { AdminNotice, Field, Panel, firstParam } from "@/components/admin/ui";
+import { ChannelFields } from "@/components/admin/forms";
+import { AdminNotice, Panel, firstParam } from "@/components/admin/ui";
 import { ChannelIcon } from "@/components/hall/art";
 import { IconDown, IconOut, IconUp } from "@/components/hall/icons";
 import { approveChannel, deleteChannel, moveChannel, saveChannel } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
-import { CHANNEL_KINDS, CHANNEL_LABEL, CHANNEL_METRICS, CHANNEL_STATUSES, STATUS_LABEL, displayUrl, num, timeAgo } from "@/lib/platform/format";
+import { CHANNEL_LABEL, CHANNEL_METRICS, STATUS_LABEL, displayUrl, num, timeAgo } from "@/lib/platform/format";
 import { channelNumbersOn, shownStatus } from "@/lib/platform/settings";
 import { readPlatformData } from "@/lib/platform/store";
 import type { ChannelRecord, ChannelStatus } from "@/lib/platform/types";
@@ -64,64 +65,7 @@ export default async function HallChannelsPage({
             ) : undefined
           }
         >
-          <input type="hidden" name="id" value={editing?.id ?? ""} />
-          <input type="hidden" name="hallId" value={hall.id} />
-          {editing ? null : (
-            <fieldset className="hp-choice ad-field is-wide">
-              <legend className="ad-label">종류</legend>
-              <div className="hp-choice-list">
-                {CHANNEL_KINDS.map((kind, i) => (
-                  <label key={kind} className="hp-choice-item">
-                    <input type="radio" name="kind" value={kind} defaultChecked={i === 0} />
-                    <span>
-                      <ChannelIcon kind={kind} size={32} />
-                      {CHANNEL_LABEL[kind]}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-          <div className="ad-grid">
-            <Field label="주소" htmlFor="c-url" required wide>
-              <input id="c-url" className="hp-input" name="url" defaultValue={editing?.url ?? ""} placeholder="https://" required inputMode="url" autoComplete="off" />
-            </Field>
-            <Field label="이름" htmlFor="c-label">
-              <input id="c-label" className="hp-input" name="label" defaultValue={editing?.label ?? ""} maxLength={40} />
-            </Field>
-            {editing && editNumbers ? (
-              <Field label="상태" htmlFor="c-status">
-                <select id="c-status" className="hp-input" name="status" defaultValue={editing.status}>
-                  {CHANNEL_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {STATUS_LABEL[status]}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            ) : (
-              <input type="hidden" name="status" value={editing?.status ?? "planned"} />
-            )}
-          </div>
-          {editing && editNumbers && editing.kind !== "homepage" ? (
-            <fieldset className="ad-group">
-              <legend>숫자</legend>
-              <div className="ad-grid is-3">
-                {CHANNEL_METRICS[editing.kind].map((metric) => (
-                  <Field key={metric.key} label={`${metric.label} (${metric.unit})`} htmlFor={`m-${metric.key}`}>
-                    <input
-                      id={`m-${metric.key}`}
-                      className="hp-input"
-                      name={`m_${metric.key}`}
-                      inputMode="numeric"
-                      defaultValue={editing.values[metric.key] ?? ""}
-                      autoComplete="off"
-                    />
-                  </Field>
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
+          <ChannelFields hallId={hall.id} channel={editing} numbers={editNumbers} />
         </AdminForm>
       </Panel>
 

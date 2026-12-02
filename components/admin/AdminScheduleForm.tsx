@@ -23,7 +23,8 @@ export default function AdminScheduleForm({
   item: ScheduleItem | null;
   defaults: { hallId: string; date: string };
   view: { month: string; hall: string; back: string };
-  cancelHref: string;
+  /** 고치기 취소 링크 (팝업에서는 없음) */
+  cancelHref?: string;
 }) {
   const [state, formAction, pending] = useActionState(saveSchedule, initialState);
   const values: ScheduleFormValues =
@@ -144,7 +145,7 @@ export default function AdminScheduleForm({
         <button type="submit" className="hp-btn is-dark" disabled={pending}>
           {pending ? "저장하는 중…" : item ? "고친 내용 저장" : "일정 넣기"}
         </button>
-        {item ? (
+        {item && cancelHref ? (
           <Link href={cancelHref} className="hp-btn is-line" scroll={false}>
             고치기 취소
           </Link>

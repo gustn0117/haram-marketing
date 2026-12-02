@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
-import { AdminNotice, Field, Panel, firstParam } from "@/components/admin/ui";
+import { ReportFields } from "@/components/admin/forms";
+import { AdminNotice, Panel, firstParam } from "@/components/admin/ui";
 import { IconOut } from "@/components/hall/icons";
 import { dDay, shiftMonth, todayKst } from "@/lib/platform/calendar";
 import { deleteReport, publishReportNow, saveReport } from "@/lib/platform/admin-actions";
@@ -35,7 +36,6 @@ export default async function HallReportsPage({
   const editing = reports.find((item) => item.id === firstParam(query.edit)) ?? null;
   const base = `/dashboard/halls/${hall.id}/reports`;
   const lastMonth = shiftMonth(today.slice(0, 7), -1);
-  const highlights = [0, 1, 2, 3].map((i) => editing?.highlights[i] ?? { label: "", value: "" });
   const keep = (report: ReportRecord) => (
     <>
       <input type="hidden" name="id" value={report.id} />
@@ -64,61 +64,7 @@ export default async function HallReportsPage({
             ) : undefined
           }
         >
-          <input type="hidden" name="id" value={editing?.id ?? ""} />
-          <input type="hidden" name="hallId" value={hall.id} />
-          <div className="ad-grid is-3">
-            <Field label="리포트 달" htmlFor="r-month" required>
-              <input id="r-month" className="hp-input" name="month" type="month" defaultValue={editing?.month ?? lastMonth} required />
-            </Field>
-            <Field label="공개일" htmlFor="r-publish" required>
-              <input id="r-publish" className="hp-input" name="publishAt" type="date" defaultValue={editing?.publishAt ?? today} required />
-            </Field>
-            <div className="ad-field">
-              <span className="ad-label">공개일 전</span>
-              <label className="ad-switch">
-                <input type="checkbox" name="showBefore" defaultChecked={editing ? editing.showBefore : true} role="switch" />
-                <span className="ad-switch-track" aria-hidden="true" />
-                <span className="ad-switch-text">
-                  <strong>‘준비 중’으로 보이기</strong>
-                </span>
-              </label>
-            </div>
-            <Field label="요약" htmlFor="r-summary" wide>
-              <textarea id="r-summary" className="hp-input" name="summary" rows={3} maxLength={400} defaultValue={editing?.summary ?? ""} />
-            </Field>
-          </div>
-          <fieldset className="ad-group">
-            <legend>핵심 숫자</legend>
-            <div className="ad-pairs">
-              {highlights.map((item, i) => (
-                <div key={i} className="ad-pair">
-                  <input className="hp-input" name={`hl_label_${i}`} defaultValue={item.label} maxLength={20} placeholder="이름" aria-label={`핵심 숫자 ${i + 1} 이름`} />
-                  <input className="hp-input" name={`hl_value_${i}`} defaultValue={item.value} maxLength={20} placeholder="값" aria-label={`핵심 숫자 ${i + 1} 값`} />
-                </div>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="ad-group">
-            <legend>리포트 파일</legend>
-            <div className="ad-grid">
-              <Field
-                label="PDF 올리기"
-                htmlFor="r-file"
-                hint={editing?.file ? `지금 파일: ${editing.file.name} (${sizeLabel(editing.file.size)})` : undefined}
-              >
-                <input id="r-file" className="ad-file" name="file" type="file" accept="application/pdf,.pdf" />
-              </Field>
-              <Field label="또는 링크" htmlFor="r-link">
-                <input id="r-link" className="hp-input" name="link" defaultValue={editing?.link ?? ""} placeholder="https://" inputMode="url" />
-              </Field>
-            </div>
-            {editing?.file ? (
-              <label className="ad-check-line">
-                <input type="checkbox" name="removeFile" />
-                지금 올린 PDF 지우기
-              </label>
-            ) : null}
-          </fieldset>
+          <ReportFields hallId={hall.id} report={editing} defaults={{ month: lastMonth, publishAt: today }} />
         </AdminForm>
       </Panel>
 

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { logout } from "@/lib/platform/actions";
 import { endPreview } from "@/lib/platform/admin-actions";
+import { NOTICE } from "@/lib/platform/notices";
 import type { HallMenu } from "@/lib/platform/types";
 import { HallLogo } from "./art";
 import HaramMark from "./HaramMark";
@@ -14,7 +15,8 @@ import { IconApps, IconCalendar, IconChevron, IconDoc, IconHome, IconLink, IconO
    넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + CRM · ERP + 계정 · 가운데 메뉴
    좁은 화면(767px 이하): 위 로고 · 계정 + 아래 탭바.
    메뉴는 하람이 화면 구성에서 켠 것만(menus), 샘플 안내 띠는 샘플 숫자가 보일 때만(sample).
-   하람 계정의 '고객 화면으로 보기'(preview)면 맨 위에 미리보기 띠와 관리 화면으로 돌아가는 버튼.
+   하람 계정의 '고객 화면으로 보기'(preview)면 맨 위에 미리보기 띠(화면 구성 · 계정 · 계약 · 편집 버튼 숨기기 · 관리 화면으로)와
+   화면 곳곳의 편집 버튼(components/edit), 저장 뒤 안내(?notice=). 편집 버튼 숨기기는 이 브라우저에 기억합니다.
    하람 관리 화면은 components/admin/AdminShell.tsx. 스타일: app/(platform)/hall.css */
 
 export type HallSummary = {
@@ -42,6 +44,24 @@ const NAV: NavItem[] = [
   { href: "/dashboard/reports", label: "월간 리포트", short: "리포트", icon: IconDoc, menu: "reports" },
 ];
 
+/* 미리보기의 편집 버튼 보이기 · 숨기기 — 이 브라우저에 기억 (서버에서는 늘 보임으로 그림) */
+const EDIT_KEY = "hm-edit";
+function readEditPref() {
+  try {
+    return localStorage.getItem(EDIT_KEY) === "off" ? "off" : "on";
+  } catch {
+    return "on";
+  }
+}
+function subscribeEditPref(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(EDIT_KEY, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(EDIT_KEY, callback);
+  };
+}
+
 /** 웨딩홀 로고가 있으면 로고, 없으면 이름 첫 글자 */
 function Avatar({ hall, large = false }: { hall: HallSummary; large?: boolean }) {
   return hall.logo ? (
@@ -59,6 +79,7 @@ export default function HallShell({
   menus,
   sample,
   preview,
+  editTools,
   footer,
   children,
 }: {
@@ -68,6 +89,8 @@ export default function HallShell({
   sample: boolean;
   /** 하람 계정이 이 웨딩홀 화면을 미리 보는 중 */
   preview: boolean;
+  /** 미리보기 띠의 편집 도구 (화면 구성 팝업 등) */
+  editTools?: ReactNode;
   footer: ReactNode;
   children: ReactNode;
 }) {
@@ -79,6 +102,29 @@ export default function HallShell({
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
   const tel = `tel:${phone.replace(/\D/g, "")}`;
+
+  // 미리보기: 편집 버튼 보이기 · 숨기기
+  const editOn = useSyncExternalStore(subscribeEditPref, readEditPref, () => "on") === "on";
+  const toggleEdit = () => {
+    try {
+      localStorage.setItem(EDIT_KEY, editOn ? "off" : "on");
+    } catch {
+      /* 저장소를 못 쓰면 바꾸지 않음 */
+    }
+    window.dispatchEvent(new Event(EDIT_KEY));
+  };
+
+  // 미리보기: 팝업에서 저장한 뒤 안내 — 4초 뒤 사라짐 (저장할 때마다 t 가 바뀌어 다시 보임)
+  const params = useSearchParams();
+  const code = params.get("notice") ?? "";
+  const stamp = params.get("t") ?? "";
+  const [dismissed, setDismissed] = useState("");
+  useEffect(() => {
+    if (!preview || !stamp || !NOTICE[code]) return;
+    const timer = window.setTimeout(() => setDismissed(stamp), 4000);
+    return () => window.clearTimeout(timer);
+  }, [preview, code, stamp]);
+  const toast = preview && stamp && dismissed !== stamp && NOTICE[code] ? NOTICE[code] : null;
 
   const isActive = (href: string) =>
     href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -103,7 +149,7 @@ export default function HallShell({
   }, [menuOpen]);
 
   return (
-    <div className="hp hp-shell">
+    <div className={preview && editOn ? "hp hp-shell is-edit" : "hp hp-shell"}>
       <a href="#hp-main" className="hp-skip">
         본문으로 건너뛰기
       </a>
@@ -113,9 +159,15 @@ export default function HallShell({
             <strong>고객 화면 미리보기</strong>
             {hall.name}
           </p>
-          <form action={endPreview}>
-            <button type="submit">관리 화면으로 돌아가기</button>
-          </form>
+          <div className="hp-preview-tools">
+            {editTools}
+            <button type="button" className="ed-btn is-light" aria-pressed={!editOn} onClick={toggleEdit}>
+              {editOn ? "편집 버튼 숨기기" : "편집 버튼 보이기"}
+            </button>
+            <form action={endPreview}>
+              <button type="submit">관리 화면으로 돌아가기</button>
+            </form>
+          </div>
         </div>
       ) : null}
       {sample ? (
@@ -232,6 +284,12 @@ export default function HallShell({
           </ul>
         </nav>
       </header>
+
+      {toast ? (
+        <p className={`ed-toast is-${toast[1]}`} role="status">
+          {toast[0]}
+        </p>
+      ) : null}
 
       <main id="hp-main" className="hp-main">
         <div className="hp-wrap">{children}</div>

@@ -6,6 +6,7 @@ import { isDay, isMonth, isTime, monthOf, todayKst } from "./calendar";
 import { requireAdmin } from "./dal";
 import { listHalls } from "./data";
 import { SCHEDULE_KINDS } from "./format";
+import { HALL_PAGE } from "./shared";
 import { addScheduleItem, removeScheduleItem, setScheduleStatus, updateScheduleItem, type ScheduleInput } from "./schedule-store";
 import type { ScheduleKind, ScheduleStatus } from "./types";
 
@@ -39,14 +40,16 @@ function webLink(url: string) {
   }
 }
 
-/** 처리 뒤 돌아갈 일정 화면 — 전체 일정(/dashboard/calendar) 또는 웨딩홀 한 곳의 일정 탭. 보던 달과 웨딩홀 거르기를 그대로 */
+/** 처리 뒤 돌아갈 화면 — 전체 일정(/dashboard/calendar) · 웨딩홀 한 곳의 일정 탭 · 고객 화면 미리보기(개요 · 마케팅 일정).
+   보던 달과 웨딩홀 거르기를 그대로, 고객 화면이면 t(시각)를 붙여 편집 팝업이 닫히게 */
 function backTo(formData: FormData, month: string, notice: string) {
   const base = field(formData, "back");
-  const path = /^\/dashboard(\/[a-z0-9-]+){1,3}$/.test(base) ? base : "/dashboard/calendar";
-  const params = new URLSearchParams({ m: month });
+  const path = /^\/dashboard(\/[a-z0-9-]+){0,3}$/.test(base) ? base : "/dashboard/calendar";
+  const params = new URLSearchParams(path === "/dashboard" ? {} : { m: month });
   const hall = field(formData, "viewHall");
   if (/^[a-z0-9-]{1,40}$/.test(hall)) params.set("hall", hall);
   params.set("notice", notice);
+  if (HALL_PAGE.test(path)) params.set("t", Date.now().toString(36));
   return `${path}?${params}`;
 }
 
