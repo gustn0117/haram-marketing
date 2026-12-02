@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CHANNEL_LABEL, STATUS_LABEL, displayUrl, num, timeAgo } from "@/lib/platform/format";
+import type { ProgressRow } from "@/lib/platform/progress";
 import type { Channel, ChannelStatus, Freshness, KeywordRow, RankSurface } from "@/lib/platform/types";
-import { ChannelIcon } from "./art";
-import { IconChevron, IconOut } from "./icons";
+import { ChannelIcon, HallLogo } from "./art";
+import { IconChevron, IconOut, IconPhone } from "./icons";
 
 /* 웨딩홀 플랫폼(웨딩홀 화면) 조각 — 서버에서 그립니다. 스타일: app/(platform)/hall.css */
 
@@ -380,6 +381,99 @@ export function FreshnessList({ items }: { items: Freshness[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** 이번 달 진행 — 일정 종류마다 월 목표 대비 완료(검정) · 남은 예정(회색) 막대 */
+export function ProgressGrid({ rows }: { rows: ProgressRow[] }) {
+  return (
+    <ul className="hp-progress">
+      {rows.map((row) => {
+        const done = Math.min(100, Math.round((row.done / row.target) * 100));
+        const planned = Math.min(100 - done, Math.round((row.planned / row.target) * 100));
+        const reached = row.done >= row.target;
+        return (
+          <li key={row.kind} className={`sc-k-${row.kind}${reached ? " is-reached" : ""}`}>
+            <p className="hp-progress-head">
+              <span className="sc-kind">
+                <i className="sc-dot" aria-hidden="true" />
+                {row.label}
+              </span>
+              <span className="hp-progress-rate">{reached ? "달성" : `${done}%`}</span>
+            </p>
+            <p className="hp-progress-value">
+              <strong>{row.done}</strong>
+              <small> / {row.target}건</small>
+            </p>
+            <span className="hp-progress-bar" aria-hidden="true">
+              <i className="is-done" style={{ width: `${done}%` }} />
+              <i className="is-planned" style={{ width: `${planned}%` }} />
+            </span>
+            <p className="hp-progress-meta">예정 {row.planned}건</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export type ManagerInfo = {
+  name: string;
+  title: string;
+  phone: string;
+  email: string;
+  kakao: string;
+  photo?: string;
+  hours: string;
+};
+
+/** 담당 매니저 — 사진(없으면 이름 첫 글자) · 이름 · 직함 · 전화 · 카카오톡 · 이메일 · 응대 시간 */
+export function ManagerCard({ manager }: { manager: ManagerInfo }) {
+  const tel = `tel:${manager.phone.replace(/\D/g, "")}`;
+  return (
+    <div className="hp-manager">
+      {manager.photo ? (
+        <HallLogo base={manager.photo} size={64} className="hp-avatar is-xl is-photo" />
+      ) : (
+        <span className="hp-avatar is-xl" aria-hidden="true">
+          {manager.name.slice(0, 1)}
+        </span>
+      )}
+      <div className="hp-manager-id">
+        <p className="hp-manager-name">
+          <strong>{manager.name}</strong>
+          {manager.title ? <span>{manager.title}</span> : null}
+        </p>
+        <p className="hp-manager-meta">
+          <a href={tel}>{manager.phone}</a>
+          {manager.email ? (
+            <>
+              <i aria-hidden="true" />
+              <a href={`mailto:${manager.email}`}>{manager.email}</a>
+            </>
+          ) : null}
+          <i aria-hidden="true" />
+          {manager.hours}
+        </p>
+      </div>
+      <div className="hp-manager-actions">
+        <a href={tel} className="hp-btn is-dark">
+          <IconPhone />
+          전화
+        </a>
+        {manager.kakao ? (
+          <a href={manager.kakao} target="_blank" rel="noopener noreferrer" className="hp-btn is-line">
+            카카오톡
+            <span className="sr-only">(새 창)</span>
+          </a>
+        ) : null}
+        {manager.email ? (
+          <a href={`mailto:${manager.email}`} className="hp-btn is-line">
+            이메일
+          </a>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

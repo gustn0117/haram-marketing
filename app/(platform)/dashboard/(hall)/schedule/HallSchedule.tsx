@@ -1,7 +1,8 @@
-import { EmptyState, FilterRow, PageTitle } from "@/components/hall/ui";
+import { EmptyState, FilterRow, PageTitle, ProgressGrid, Section } from "@/components/hall/ui";
 import { MonthCalendar, MonthNav, ScheduleAgenda } from "@/components/schedule/Calendar";
 import { isMonth, monthOf, monthTitle, todayKst } from "@/lib/platform/calendar";
-import { getMonthSchedule } from "@/lib/platform/data";
+import { getMonthProgress, getMonthSchedule } from "@/lib/platform/data";
+import { progressTotal } from "@/lib/platform/progress";
 import { SCHEDULE_KINDS, SCHEDULE_KIND_LABEL } from "@/lib/platform/format";
 
 export type ScheduleQuery = {
@@ -22,7 +23,8 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
   const asked = first(query.m);
   const month = isMonth(asked) ? asked : thisMonth;
   const kind = SCHEDULE_KINDS.find((item) => item === first(query.kind)) ?? null;
-  const items = await getMonthSchedule(hallId, month);
+  const [items, progress] = await Promise.all([getMonthSchedule(hallId, month), getMonthProgress(hallId, month)]);
+  const progressSum = progressTotal(progress);
   const shown = kind ? items.filter((item) => item.kind === kind) : items;
   const kinds = SCHEDULE_KINDS.filter((item) => items.some((row) => row.kind === item));
   const done = shown.filter((item) => item.status === "done").length;
@@ -41,6 +43,12 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
   return (
     <>
       <PageTitle title="마케팅 일정" count={`${monthTitle(month)} ${items.length}개`} />
+
+      {progress.length ? (
+        <Section title={`${Number(month.slice(5, 7))}월 진행`} note={`완료 ${progressSum.done} / ${progressSum.target}건`} className="is-tight">
+          <ProgressGrid rows={progress} />
+        </Section>
+      ) : null}
 
       {kinds.length > 1 ? (
         <div className="hp-filter">

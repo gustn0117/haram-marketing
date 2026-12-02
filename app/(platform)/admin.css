@@ -228,6 +228,10 @@ textarea.hp-input {
 .ad-grid.is-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+/* 월 목표 — 숫자 칸 여섯 개를 한 줄에 */
+.ad-grid.ad-targets {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .ad-field {
   display: flex;
   flex-direction: column;
@@ -993,6 +997,26 @@ textarea.hp-input {
 }
 
 /* 로고 · 로그인 */
+/* 일정 탭 — 월 목표 위 진행 */
+.ad-panel-body > .hp-progress {
+  margin-bottom: 24px;
+}
+/* 담당 매니저 사진 줄 */
+.ad-photo {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hp-line);
+}
+/* 요약 — 이번 달 진행 칩 · 결과 링크 */
+.ad-plan-progress {
+  margin-bottom: 14px;
+}
+.ad-plan-link {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+}
 .ad-logo {
   display: flex;
   flex-wrap: wrap;
@@ -1279,6 +1303,9 @@ textarea.hp-input {
   .ad-grid.is-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .ad-grid.ad-targets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .ad-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1317,6 +1344,9 @@ textarea.hp-input {
   .ad-pairs,
   .ad-seg-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-grid.ad-targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ad-switches {
     grid-template-columns: minmax(0, 1fr);

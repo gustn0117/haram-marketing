@@ -6,6 +6,7 @@ import { dDay, dayShort, monthOf, todayKst } from "@/lib/platform/calendar";
 import { requireAdmin } from "@/lib/platform/dal";
 import { listMonthSchedule, noticeState, reportState } from "@/lib/platform/data";
 import { CHANNEL_LABEL, HALL_MENUS, MENU_LABEL, SCHEDULE_KIND_LABEL, STATUS_LABEL, dateLabel, dayMonthLabel, displayUrl, monthLabel } from "@/lib/platform/format";
+import { progressOf } from "@/lib/platform/progress";
 import { showsSample, shownStatus } from "@/lib/platform/settings";
 import { readPlatformData } from "@/lib/platform/store";
 
@@ -28,6 +29,7 @@ export default async function HallSummaryPage({
   const thisMonth = monthOf(today);
   const monthPlan = await listMonthSchedule(thisMonth, hall.id);
   const planDone = monthPlan.filter((item) => item.status === "done").length;
+  const progress = progressOf(hall.targets, monthPlan);
   const channels = data.channels.filter((item) => item.hallId === hall.id).sort((a, b) => a.order - b.order);
   const keywords = data.keywords.filter((item) => item.hallId === hall.id);
   const shownKeywords = keywords.filter((item) => item.visible);
@@ -75,6 +77,7 @@ export default async function HallSummaryPage({
             <dt>담당자</dt>
             <dd>
               {hall.manager || "—"}
+              {hall.managerTitle ? ` · ${hall.managerTitle}` : ""}
               {hall.managerPhone ? ` · ${hall.managerPhone}` : ""}
             </dd>
             <dt>CRM · ERP</dt>
@@ -185,6 +188,15 @@ export default async function HallSummaryPage({
           note={monthPlan.length ? `${Number(thisMonth.slice(5, 7))}월 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}` : undefined}
           end={<MoreLink href={`${base}/schedule`}>일정 관리</MoreLink>}
         >
+          {progress.length ? (
+            <p className="ad-chip-row ad-plan-progress">
+              {progress.map((row) => (
+                <span key={row.kind} className={row.done >= row.target ? "ad-chip is-today" : "ad-chip"}>
+                  {row.label} {row.done} / {row.target}
+                </span>
+              ))}
+            </p>
+          ) : null}
           {monthPlan.length ? (
             <ul className="ad-mini-list ad-plan">
               {monthPlan.map((item) => {
@@ -197,6 +209,11 @@ export default async function HallSummaryPage({
                       <i className="sc-dot" aria-hidden="true" />
                       <span className="sr-only">{SCHEDULE_KIND_LABEL[item.kind]} · </span>
                       {item.title}
+                      {item.link ? (
+                        <a href={item.link} target="_blank" rel="noopener noreferrer" className="ad-plan-link">
+                          결과 보기
+                        </a>
+                      ) : null}
                     </strong>
                     <span className={state === "오늘" ? "ad-chip is-today" : "ad-chip"}>{state}</span>
                   </li>

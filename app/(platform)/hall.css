@@ -2198,6 +2198,164 @@ html:has(.hp) body::after {
   color: var(--hp-mute);
 }
 
+/* 개요 · 일정: 이번 달 진행 — 일정 종류마다 월 목표 대비 완료(검정) · 남은 예정(회색) */
+.hp-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.hp-progress li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--hp-line);
+  border-radius: var(--hp-r);
+}
+.hp-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hp-progress-head .sc-kind {
+  font-size: 14px;
+  color: #111;
+}
+.hp-progress-rate {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--hp-sub);
+}
+.hp-progress li.is-reached .hp-progress-rate {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #111;
+  font-size: 12px;
+  color: #fff;
+}
+.hp-progress-value {
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hp-progress-value strong {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.hp-progress-value small {
+  margin-left: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hp-sub);
+}
+.hp-progress-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hp-fill);
+}
+.hp-progress-bar i {
+  display: block;
+  height: 100%;
+}
+.hp-progress-bar .is-done {
+  background: #111;
+}
+.hp-progress-bar .is-planned {
+  background: #cfcfcf;
+}
+.hp-progress-meta {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hp-mute);
+}
+
+/* 개요 일정 줄의 결과 링크 — 줄 전체 링크(제목) 위에 올라오게 */
+.hp-plan-time.is-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  white-space: nowrap;
+}
+.hp-plan-time.is-link svg {
+  width: 14px;
+  height: 14px;
+}
+.hp-plan-time.is-link:hover {
+  text-decoration: underline;
+}
+
+/* 담당 매니저 */
+.hp-manager {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
+  border: 1px solid var(--hp-line);
+  border-radius: var(--hp-r-lg);
+}
+.hp-avatar.is-photo {
+  border: 1px solid #e6e6e6;
+  background: #f2f2f2;
+  object-fit: cover;
+}
+.hp-manager-id {
+  flex: 1;
+  min-width: 0;
+}
+.hp-manager-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.hp-manager-name strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.hp-manager-name span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hp-sub);
+}
+.hp-manager-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--hp-mute);
+}
+.hp-manager-meta > i {
+  width: 1px;
+  height: 11px;
+  margin: 0 10px;
+  background: #d4d4d4;
+}
+.hp-manager-meta a {
+  font-variant-numeric: tabular-nums;
+  color: var(--hp-sub);
+}
+.hp-manager-meta a:hover {
+  color: #111;
+  text-decoration: underline;
+}
+.hp-manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* ── 중간 화면 ── */
 @media (max-width: 1100px) {
   .hp-header-row {
@@ -2209,7 +2367,8 @@ html:has(.hp) body::after {
   .hp-account-name {
     max-width: 120px;
   }
-  .hp-tile-grid {
+  .hp-tile-grid,
+  .hp-progress {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hp-stats {
@@ -2602,6 +2761,39 @@ html:has(.hp) body::after {
   .hp-plan-time {
     grid-row: 1;
     grid-column: 4;
+  }
+  .hp-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hp-progress li {
+    gap: 10px;
+    padding: 16px 16px 14px;
+  }
+  .hp-progress-value strong {
+    font-size: 26px;
+  }
+  .hp-progress-meta {
+    font-size: 12px;
+  }
+  .hp-manager {
+    flex-wrap: wrap;
+    gap: 14px 16px;
+    padding: 20px;
+  }
+  .hp-manager-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .hp-manager-meta > i {
+    display: none;
+  }
+  .hp-manager-actions {
+    flex-basis: 100%;
+  }
+  .hp-manager-actions .hp-btn {
+    flex: 1;
   }
   .hp-bars li {
     grid-template-columns: 76px minmax(0, 1fr) auto;

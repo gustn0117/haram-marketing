@@ -39,6 +39,14 @@ export type Hall = {
   managerPhone?: string;
   /** 웨딩홀 CRM · ERP 주소 — 웨딩홀 화면 머리 · 바로가기의 'CRM · ERP' (빈 글자면 안 보임) */
   crmUrl: string;
+  /** 담당 매니저 직함 · 이메일 · 카카오톡 주소 (빈 글자면 안 보임) — 웨딩홀 화면 '담당 매니저' 카드 */
+  managerTitle: string;
+  managerEmail: string;
+  managerKakao: string;
+  /** 담당 매니저 사진 — 크기별 파일 이름 앞부분(로고와 같은 방식). 없으면 이름 첫 글자 */
+  managerPhoto?: string;
+  /** 일정 종류별 월 목표 건수 — 웨딩홀 화면 '이번 달 진행' (없는 종류는 목표 없음) */
+  targets: Partial<Record<TargetKind, number>>;
 };
 
 /** 웨딩홀 화면 메뉴 (개요는 늘 보임) */
@@ -255,6 +263,9 @@ export type ScheduleKind = "blog" | "cafe" | "instagram" | "place" | "homepage" 
 /** planned = 예정 · done = 완료 */
 export type ScheduleStatus = "planned" | "done";
 
+/** 월 목표를 정하는 일정 종류 (미팅 · 리포트 · 기타는 빼고) */
+export type TargetKind = Extract<ScheduleKind, "blog" | "cafe" | "instagram" | "place" | "homepage" | "shoot">;
+
 /** 하람이 웨딩홀마다 넣는 마케팅 일정 하나 — 웨딩홀 화면에 그대로 보입니다(내부 메모 칸은 두지 않음) */
 export type ScheduleItem = {
   id: string;
@@ -267,6 +278,8 @@ export type ScheduleItem = {
   title: string;
   /** 웨딩홀에 보이는 설명 (없으면 빈 글자) */
   note: string;
+  /** 결과 링크 — 올린 글 · 게시물 주소 (없으면 빈 글자) */
+  link: string;
   status: ScheduleStatus;
   /** ISO 시각 */
   createdAt: string;

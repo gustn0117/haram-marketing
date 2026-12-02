@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { WEEKDAYS, dayTitle, groupByDay, monthTitle, monthWeeks, shiftMonth, weekdayOf } from "@/lib/platform/calendar";
 import { SCHEDULE_KIND_LABEL, SCHEDULE_STATUS_LABEL } from "@/lib/platform/format";
 import type { ScheduleItem } from "@/lib/platform/types";
+import { IconOut } from "@/components/hall/icons";
 
 /* 마케팅 일정 달력 · 날짜별 목록 — 웨딩홀 화면(흰 바탕)과 하람 화면(어두운 바탕)이 함께 씁니다.
    색은 app/(platform)/schedule.css 가 바탕에 맞춰 정합니다. 종류마다 색 점이 있지만 이름도 늘 함께 둡니다. */
@@ -176,6 +177,13 @@ export function ScheduleAgenda({
                     {item.title}
                   </p>
                   {item.note ? <p className="sc-item-note">{item.note}</p> : null}
+                  {item.link ? (
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" className="sc-item-link">
+                      결과 보기
+                      <IconOut />
+                      <span className="sr-only">(새 창)</span>
+                    </a>
+                  ) : null}
                 </div>
                 <span className="sc-item-time">{item.time ?? ""}</span>
                 <span className={cx("sc-state", item.status === "done" && "is-done")}>{SCHEDULE_STATUS_LABEL[item.status]}</span>

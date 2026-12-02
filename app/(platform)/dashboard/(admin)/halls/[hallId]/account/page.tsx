@@ -4,16 +4,20 @@ import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import { ServiceChecks } from "@/components/admin/fields";
 import { AdminNotice, Field, HallAvatar, HallStatus, Panel } from "@/components/admin/ui";
+import { HallLogo } from "@/components/hall/art";
 import {
   changeLoginId,
   deleteHall,
   removeHallLogo,
+  removeManagerPhoto,
   setHallPassword,
   setHallStatus,
   signOutHall,
   updateHallInfo,
   updateHallInternal,
+  updateHallManager,
   uploadHallLogo,
+  uploadManagerPhoto,
 } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
 import { stampLabel } from "@/lib/platform/format";
@@ -22,7 +26,8 @@ import { readPlatformData } from "@/lib/platform/store";
 
 export const metadata: Metadata = { title: "계정 · 계약" };
 
-/* 웨딩홀 계정 · 계약 — 기본 정보(CRM · ERP 주소 포함) · 로고 · 로그인(아이디 · 비밀번호 · 사용/중지 · 모든 기기 로그아웃) · 하람만 보는 칸 · 웨딩홀 지우기 */
+/* 웨딩홀 계정 · 계약 — 기본 정보(CRM · ERP 주소 포함) · 담당 매니저(웨딩홀 화면 카드, 사진 포함) · 로고 ·
+   로그인(아이디 · 비밀번호 · 사용/중지 · 모든 기기 로그아웃) · 하람만 보는 칸 · 웨딩홀 지우기 */
 export default async function HallAccountPage({
   params,
   searchParams,
@@ -58,12 +63,6 @@ export default async function HallAccountPage({
             <Field label="계약 종료일" htmlFor="a-end">
               <input id="a-end" className="hp-input" name="contractEnd" type="date" defaultValue={hall.contractEnd ?? ""} />
             </Field>
-            <Field label="담당자" htmlFor="a-manager">
-              <input id="a-manager" className="hp-input" name="manager" defaultValue={hall.manager} maxLength={20} />
-            </Field>
-            <Field label="담당자 전화" htmlFor="a-phone">
-              <input id="a-phone" className="hp-input" name="managerPhone" type="tel" defaultValue={hall.managerPhone ?? ""} maxLength={20} />
-            </Field>
             <Field label="CRM · ERP 주소" htmlFor="a-crm">
               <input
                 id="a-crm"
@@ -89,6 +88,62 @@ export default async function HallAccountPage({
             </Field>
           </div>
         </AdminForm>
+      </Panel>
+
+      <Panel title="담당 매니저">
+        <AdminForm action={updateHallManager} submit="담당 매니저 저장">
+          {id}
+          <div className="ad-grid is-3">
+            <Field label="이름" htmlFor="m-name">
+              <input id="m-name" className="hp-input" name="manager" defaultValue={hall.manager} maxLength={20} />
+            </Field>
+            <Field label="직함" htmlFor="m-title">
+              <input id="m-title" className="hp-input" name="managerTitle" defaultValue={hall.managerTitle} maxLength={30} />
+            </Field>
+            <Field label="전화" htmlFor="m-phone">
+              <input id="m-phone" className="hp-input" name="managerPhone" type="tel" defaultValue={hall.managerPhone ?? ""} maxLength={20} />
+            </Field>
+            <Field label="이메일" htmlFor="m-email">
+              <input id="m-email" className="hp-input" name="managerEmail" type="email" defaultValue={hall.managerEmail} maxLength={80} autoComplete="off" />
+            </Field>
+            <Field label="카카오톡 주소" htmlFor="m-kakao">
+              <input
+                id="m-kakao"
+                className="hp-input"
+                name="managerKakao"
+                defaultValue={hall.managerKakao}
+                maxLength={300}
+                placeholder="https://"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </Field>
+          </div>
+        </AdminForm>
+        <div className="ad-logo ad-photo">
+          {hall.managerPhoto ? (
+            <HallLogo base={hall.managerPhoto} size={64} className="hp-avatar is-xl is-photo" />
+          ) : (
+            <span className="hp-avatar is-xl" aria-hidden="true">
+              {(hall.manager || "하").slice(0, 1)}
+            </span>
+          )}
+          <AdminForm action={uploadManagerPhoto} submit="사진 올리기" pendingLabel="올리는 중…" className="is-inline">
+            {id}
+            <Field label="사진 파일" htmlFor="m-photo">
+              <input id="m-photo" className="ad-file" name="photo" type="file" accept="image/png,image/jpeg,image/webp" required />
+            </Field>
+          </AdminForm>
+          {hall.managerPhoto ? (
+            <form action={removeManagerPhoto}>
+              {id}
+              <ConfirmSubmit className="hp-btn is-line is-sm" message="사진을 지울까요?">
+                사진 지우기
+              </ConfirmSubmit>
+            </form>
+          ) : null}
+        </div>
       </Panel>
 
       <Panel title="로고">

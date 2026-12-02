@@ -22,7 +22,7 @@ export default async function HallLayout({ children }: { children: ReactNode }) 
           : hall.contractStart
             ? `${dateLabel(hall.contractStart)}부터`
             : "",
-        manager: hall.manager,
+        manager: hall.managerTitle && hall.manager ? `${hall.manager} · ${hall.managerTitle}` : hall.manager,
         logo: hall.logo,
         crmUrl: hall.crmUrl,
       }

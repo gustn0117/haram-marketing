@@ -1,6 +1,6 @@
 /* 웨딩홀 플랫폼 — 숫자 · 날짜 · 이름표 (서버와 화면 어디서든 써도 되는 값만) */
 
-import type { ChannelKind, ChannelStatus, DataMode, HallMenu, RankSurface, ScheduleKind, ScheduleStatus } from "./types";
+import type { ChannelKind, ChannelStatus, DataMode, HallMenu, RankSurface, ScheduleKind, ScheduleStatus, TargetKind } from "./types";
 
 export const num = (value: number) => value.toLocaleString("ko-KR");
 
@@ -87,6 +87,9 @@ export const SCHEDULE_KIND_LABEL: Record<ScheduleKind, string> = {
 };
 
 export const SCHEDULE_KINDS = Object.keys(SCHEDULE_KIND_LABEL) as ScheduleKind[];
+
+/** 월 목표를 정하는 일정 종류 — 이 순서대로 목표 칸 · '이번 달 진행'에 나옴 */
+export const TARGET_KINDS: TargetKind[] = ["blog", "cafe", "instagram", "place", "homepage", "shoot"];
 
 export const SCHEDULE_STATUS_LABEL: Record<ScheduleStatus, string> = {
   planned: "예정",

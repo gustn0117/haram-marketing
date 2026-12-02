@@ -3,7 +3,7 @@ import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { CHANNEL_KINDS, CHANNEL_STATUSES, RANK_SURFACES } from "./format";
+import { CHANNEL_KINDS, CHANNEL_STATUSES, RANK_SURFACES, TARGET_KINDS } from "./format";
 import { seedData } from "./sample";
 import { withDefaults } from "./settings";
 import type {
@@ -31,6 +31,18 @@ const int = (value: unknown) => (typeof value === "number" && Number.isFinite(va
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 /** http(s) 주소만 (그 밖의 값은 빈 글자) — 웨딩홀 화면에 링크로 그대로 나가는 값 */
 const webUrl = (value: unknown) => (typeof value === "string" && /^https?:\/\/[^\s]+$/i.test(value) ? value : "");
+const email = (value: unknown) => (typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : "");
+
+/** 월 목표 — 1 ~ 99건만 */
+function targetsOf(value: unknown): HallRecord["targets"] {
+  const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  const targets: HallRecord["targets"] = {};
+  for (const kind of TARGET_KINDS) {
+    const count = int(raw[kind]);
+    if (count !== null && count >= 1 && count <= 99) targets[kind] = count;
+  }
+  return targets;
+}
 
 /* 읽은 값 다듬기 — 빠진 칸은 기본값, 모양이 틀린 기록은 버림 (새 칸을 더해도 옛 파일이 그대로 읽히게) */
 
@@ -56,6 +68,11 @@ function hallOf(raw: Partial<HallRecord>, defaults: AdminRecord["defaults"]): Ha
     contractEnd: typeof raw.contractEnd === "string" && raw.contractEnd ? raw.contractEnd : null,
     manager: text(raw.manager),
     managerPhone: text(raw.managerPhone),
+    managerTitle: text(raw.managerTitle),
+    managerEmail: email(raw.managerEmail),
+    managerKakao: webUrl(raw.managerKakao),
+    managerPhoto: typeof raw.managerPhoto === "string" && raw.managerPhoto ? raw.managerPhoto : undefined,
+    targets: targetsOf(raw.targets),
     crmUrl: webUrl(raw.crmUrl),
     status: raw.status === "paused" ? "paused" : "active",
     trackerClientId: int(raw.trackerClientId),

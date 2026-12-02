@@ -17,7 +17,7 @@ const FILE = path.join(DATA_DIR, "platform-schedule.json");
 
 export type ScheduleInput = Omit<ScheduleItem, "id" | "createdAt" | "updatedAt">;
 
-const isItem = (value: unknown): value is ScheduleItem => {
+const isItem = (value: unknown): value is Omit<ScheduleItem, "link"> & { link?: unknown } => {
   const item = value as ScheduleItem;
   return (
     !!item &&
@@ -44,7 +44,9 @@ async function load(): Promise<{ ok: boolean; items: ScheduleItem[] }> {
   }
   try {
     const parsed = JSON.parse(raw) as { items?: unknown };
-    return { ok: true, items: Array.isArray(parsed.items) ? parsed.items.filter(isItem) : [] };
+    // 결과 링크는 나중에 더한 칸 — 없거나 http(s) 주소가 아니면 빈 글자
+    const items = Array.isArray(parsed.items) ? parsed.items.filter(isItem) : [];
+    return { ok: true, items: items.map((item) => ({ ...item, link: typeof item.link === "string" && /^https?:\/\/\S+$/i.test(item.link) ? item.link : "" })) };
   } catch (error) {
     console.error("[schedule] 일정 파일 내용이 깨졌습니다", error);
     return { ok: false, items: [] };

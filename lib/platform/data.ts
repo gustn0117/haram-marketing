@@ -3,6 +3,7 @@ import { cache } from "react";
 import { company } from "@/lib/content";
 import { byWhen, todayKst } from "./calendar";
 import { CHANNEL_METRICS } from "./format";
+import { progressOf } from "./progress";
 import { pendingKeywordRows, sampleKeywordRows, sampleLive, sampleTraffic } from "./sample";
 import { readSchedule } from "./schedule-store";
 import { DEFAULT_SETTINGS, channelNumbersOn, shownStatus } from "./settings";
@@ -55,6 +56,11 @@ export function toHall(record: HallRecord): Hall {
     trackerClientId: record.trackerClientId,
     logo: record.logo,
     crmUrl: record.crmUrl,
+    managerTitle: record.managerTitle,
+    managerEmail: record.managerEmail,
+    managerKakao: record.managerKakao,
+    managerPhoto: record.managerPhoto,
+    targets: record.targets,
   };
 }
 
@@ -249,6 +255,12 @@ export const getFreshness = cache(async (hallId: string): Promise<Freshness[]> =
 });
 
 /* ── 마케팅 일정 ── */
+
+/** 이번 달 진행 — 하람이 정한 월 목표 대비 그 달 완료 · 예정 (목표 없는 종류는 빠짐) */
+export const getMonthProgress = cache(async (hallId: string, month: string) => {
+  const [record, items] = await Promise.all([getHallRecord(hallId), getMonthSchedule(hallId, month)]);
+  return record ? progressOf(record.targets, items) : [];
+});
 
 /** 한 번 그릴 때 일정 파일은 한 번만 읽음 */
 const readAllSchedule = cache(readSchedule);

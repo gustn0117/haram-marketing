@@ -39,6 +39,10 @@ export const SAMPLE_HALLS: Hall[] = [
     status: "active",
     trackerClientId: null,
     crmUrl: "",
+    managerTitle: "",
+    managerEmail: "",
+    managerKakao: "",
+    targets: { blog: 4, instagram: 4, place: 1, shoot: 1 },
   },
   {
     id: "hall-2",
@@ -52,6 +56,10 @@ export const SAMPLE_HALLS: Hall[] = [
     status: "active",
     trackerClientId: null,
     crmUrl: "",
+    managerTitle: "",
+    managerEmail: "",
+    managerKakao: "",
+    targets: { blog: 3, cafe: 2, place: 2 },
   },
   {
     id: "hall-3",
@@ -65,6 +73,10 @@ export const SAMPLE_HALLS: Hall[] = [
     status: "paused",
     trackerClientId: null,
     crmUrl: "",
+    managerTitle: "",
+    managerEmail: "",
+    managerKakao: "",
+    targets: {},
   },
   {
     // 실제 웨딩홀 — 계약 서비스 · 기간은 임시 값(하람이 확인 후 고침)
@@ -80,6 +92,11 @@ export const SAMPLE_HALLS: Hall[] = [
     trackerClientId: null,
     logo: "/images/platform/halls/artebella",
     crmUrl: "https://artebella.cloud",
+    managerTitle: "",
+    managerEmail: "",
+    managerKakao: "",
+    // 월 목표는 하람이 계약대로 넣음
+    targets: {},
   },
 ];
 
@@ -522,6 +539,7 @@ export function sampleSchedule(): ScheduleItem[] {
           kind,
           title: kind === "report" ? `${Number(shiftMonth(target, -1).slice(5))}월 리포트 발행` : title,
           note,
+          link: "",
           status: day < today ? "done" : "planned",
           createdAt: stamp,
           updatedAt: stamp,

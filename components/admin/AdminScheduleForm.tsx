@@ -37,9 +37,10 @@ export default function AdminScheduleForm({
           kind: item.kind,
           title: item.title,
           note: item.note,
+          link: item.link,
           status: item.status,
         }
-      : { id: "", hallId: defaults.hallId, date: defaults.date, time: "", kind: "blog", title: "", note: "", status: "planned" });
+      : { id: "", hallId: defaults.hallId, date: defaults.date, time: "", kind: "blog", title: "", note: "", link: "", status: "planned" });
   // 로그인을 막은 웨딩홀은 고르는 칸에서 빼되, 고치는 일정이 그 웨딩홀 것이면 남겨 둠 (다른 웨딩홀로 옮겨지지 않게)
   const choices = halls.filter((hall) => hall.active || hall.id === values.hallId);
 
@@ -118,6 +119,22 @@ export default function AdminScheduleForm({
             웨딩홀에 보이는 설명 (선택)
           </label>
           <textarea id="s-note" className="hp-input" name="note" defaultValue={values.note} maxLength={300} rows={3} />
+        </div>
+        <div className="ad-field is-wide">
+          <label className="ad-label" htmlFor="s-link">
+            결과 링크 (선택)
+          </label>
+          <input
+            id="s-link"
+            className="hp-input"
+            name="link"
+            defaultValue={values.link}
+            maxLength={300}
+            placeholder="https://"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+          />
         </div>
       </div>
       <p className="ad-error" role="alert" aria-live="assertive">

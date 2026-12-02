@@ -6,8 +6,8 @@ import { redirect } from "next/navigation";
 import { ADMIN_ACCOUNT, ADMIN_LOGIN_ID } from "./accounts";
 import { isDay, isMonth, todayKst } from "./calendar";
 import { requireAdmin } from "./dal";
-import { LOGO_MAX_BYTES, REPORT_MAX_BYTES, isPdf, removeLogo, removeStored, saveLogo, saveReportFile } from "./files";
-import { CHANNEL_DEFAULT_NAME, CHANNEL_KINDS, CHANNEL_METRICS, CHANNEL_STATUSES, HALL_MENUS, RANK_SURFACES } from "./format";
+import { LOGO_MAX_BYTES, REPORT_MAX_BYTES, isPdf, removeLogo, removeStored, saveLogo, savePhoto, saveReportFile } from "./files";
+import { CHANNEL_DEFAULT_NAME, CHANNEL_KINDS, CHANNEL_METRICS, CHANNEL_STATUSES, HALL_MENUS, RANK_SURFACES, TARGET_KINDS } from "./format";
 import { hashPassword, passwordProblem, samePlain, verifyPassword } from "./password";
 import { removeHallSchedule } from "./schedule-store";
 import { createSession } from "./session";
@@ -153,6 +153,10 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
         contractEnd: contractEnd || null,
         manager: lines(field(formData, "manager")).slice(0, 20),
         managerPhone: field(formData, "managerPhone").slice(0, 20),
+        managerTitle: "",
+        managerEmail: "",
+        managerKakao: "",
+        targets: {},
         crmUrl: crm.url,
         status: "active",
         trackerClientId: null,
@@ -174,7 +178,7 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
   finish(`/dashboard/halls/${result.id}`, "created");
 }
 
-/** 기본 정보 — 이름 · 지역 · 계약 서비스 · 기간 · 담당자 · CRM · ERP 주소 · 마케팅 프로그램 광고주 번호 */
+/** 기본 정보 — 이름 · 지역 · 계약 서비스 · 기간 · CRM · ERP 주소 · 마케팅 프로그램 광고주 번호 (담당자는 updateHallManager) */
 export async function updateHallInfo(_previous: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const id = field(formData, "id");
@@ -198,8 +202,6 @@ export async function updateHallInfo(_previous: FormState, formData: FormData): 
         services: servicesOf(formData),
         contractStart,
         contractEnd: contractEnd || null,
-        manager: lines(field(formData, "manager")).slice(0, 20),
-        managerPhone: field(formData, "managerPhone").slice(0, 20),
         crmUrl: crm.url,
         trackerClientId: tracker,
         updatedAt: now(),
@@ -363,6 +365,93 @@ export async function removeHallLogo(formData: FormData) {
   finish(`/dashboard/halls/${id}/account`, result === "failed" ? "failed" : !result ? "missing" : "logo-removed");
 }
 
+/* ── 담당 매니저 ── */
+
+const PHONE = /^[0-9-+() ]{7,20}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 담당 매니저 — 이름 · 직함 · 전화 · 이메일 · 카카오톡 주소 (웨딩홀 화면 '담당 매니저' 카드) */
+export async function updateHallManager(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = field(formData, "id");
+  const manager = lines(field(formData, "manager"));
+  const managerTitle = lines(field(formData, "managerTitle"));
+  const managerPhone = field(formData, "managerPhone");
+  const managerEmail = field(formData, "managerEmail");
+  const managerKakao = withScheme(field(formData, "managerKakao"));
+  if (manager.length > 20) return fail("이름은 20자까지 쓸 수 있습니다.");
+  if (managerTitle.length > 30) return fail("직함은 30자까지 쓸 수 있습니다.");
+  if (managerPhone && !PHONE.test(managerPhone)) return fail("전화번호를 확인해 주세요.");
+  if (managerEmail && (managerEmail.length > 80 || !EMAIL.test(managerEmail))) return fail("이메일을 확인해 주세요.");
+  if (managerKakao && urlProblem(managerKakao)) return fail("카카오톡 주소를 확인해 주세요.");
+
+  const result = await guarded(() =>
+    mutate((data) => {
+      const hall = findHall(data, id);
+      if (!hall) return undefined;
+      Object.assign(hall, { manager, managerTitle, managerPhone, managerEmail, managerKakao, updatedAt: now() });
+      return true;
+    }),
+  );
+  if (result === "failed") return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
+  if (!result) return fail("웨딩홀을 찾지 못했습니다.");
+  finish(`/dashboard/halls/${id}/account`, "manager");
+}
+
+export async function uploadManagerPhoto(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = field(formData, "id");
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return fail("사진 파일을 골라 주세요.");
+  if (!LOGO_TYPES.includes(file.type) || file.type === "image/svg+xml") return fail("PNG · JPG · WebP 파일만 올릴 수 있습니다.");
+  if (file.size > LOGO_MAX_BYTES) return fail("사진 파일은 5MB까지 올릴 수 있습니다.");
+  const hall = (await readPlatformData()).halls.find((item) => item.id === id);
+  if (!hall) return fail("웨딩홀을 찾지 못했습니다.");
+
+  let photo: string;
+  try {
+    photo = await savePhoto(hall.id, file);
+  } catch (error) {
+    console.error("[platform] 사진을 줄이지 못했습니다", error);
+    return fail("사진을 읽지 못했습니다. 다른 파일로 해 주세요.");
+  }
+  let previous: string | undefined;
+  const result = await guarded(() =>
+    mutate((data) => {
+      const found = findHall(data, id);
+      if (!found) return undefined;
+      previous = found.managerPhoto;
+      found.managerPhoto = photo;
+      found.updatedAt = now();
+      return true;
+    }),
+  );
+  if (result !== true) {
+    await removeLogo(photo);
+    return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
+  }
+  await removeLogo(previous);
+  finish(`/dashboard/halls/${id}/account`, "manager-photo");
+}
+
+export async function removeManagerPhoto(formData: FormData) {
+  await requireAdmin();
+  const id = field(formData, "id");
+  let previous: string | undefined;
+  const result = await guarded(() =>
+    mutate((data) => {
+      const hall = findHall(data, id);
+      if (!hall) return undefined;
+      previous = hall.managerPhoto;
+      hall.managerPhoto = undefined;
+      hall.updatedAt = now();
+      return true;
+    }),
+  );
+  if (result === true) await removeLogo(previous);
+  finish(`/dashboard/halls/${id}/account`, result === "failed" ? "failed" : !result ? "missing" : "manager-photo-removed");
+}
+
 /** 웨딩홀 지우기 — 채널 · 키워드 · 리포트(파일 포함) · 공지 · 마케팅 일정까지 */
 export async function deleteHall(formData: FormData) {
   await requireAdmin();
@@ -377,11 +466,11 @@ export async function deleteHall(formData: FormData) {
       data.keywords = data.keywords.filter((item) => item.hallId !== id);
       data.reports = data.reports.filter((item) => item.hallId !== id);
       data.notices = data.notices.filter((item) => item.hallId !== id);
-      return { logo: hall.logo, files };
+      return { logo: hall.logo, photo: hall.managerPhoto, files };
     }),
   );
   if (removed === "failed" || !removed) finish(`/dashboard/halls/${id}/account`, removed === "failed" ? "failed" : "missing");
-  await Promise.all([removeLogo(removed.logo), ...removed.files.map((name) => removeStored("reports", name))]);
+  await Promise.all([removeLogo(removed.logo), removeLogo(removed.photo), ...removed.files.map((name) => removeStored("reports", name))]);
   await removeHallSchedule(id).catch((error) => console.error("[platform] 일정을 지우지 못했습니다", error));
   const store = await cookies();
   if (store.get(PREVIEW_COOKIE)?.value === id) store.delete(PREVIEW_COOKIE);
@@ -406,6 +495,33 @@ export async function updateHallSettings(_previous: FormState, formData: FormDat
   if (result === "failed") return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
   if (!result) return fail("웨딩홀을 찾지 못했습니다.");
   finish(`/dashboard/halls/${id}/screen`, "screen");
+}
+
+/* ── 월 목표 ── */
+
+/** 일정 종류별 월 목표 건수 — 비우거나 0 이면 그 종류는 목표 없음 */
+export async function saveTargets(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = field(formData, "id");
+  const targets: HallRecord["targets"] = {};
+  for (const kind of TARGET_KINDS) {
+    const value = field(formData, `t_${kind}`);
+    if (!value) continue;
+    if (!/^\d{1,2}$/.test(value)) return fail("월 목표는 0 ~ 99 사이 숫자로 넣어 주세요.");
+    if (Number(value) > 0) targets[kind] = Number(value);
+  }
+  const result = await guarded(() =>
+    mutate((data) => {
+      const hall = findHall(data, id);
+      if (!hall) return undefined;
+      hall.targets = targets;
+      hall.updatedAt = now();
+      return true;
+    }),
+  );
+  if (result === "failed") return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
+  if (!result) return fail("웨딩홀을 찾지 못했습니다.");
+  finish(`/dashboard/halls/${id}/schedule`, "targets");
 }
 
 /* ── 채널 ── */

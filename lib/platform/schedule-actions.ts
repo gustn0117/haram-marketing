@@ -20,12 +20,24 @@ export type ScheduleFormValues = {
   kind: string;
   title: string;
   note: string;
+  link: string;
   status: string;
 };
 
 export type ScheduleFormState = { error: string; values: ScheduleFormValues | null };
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
+
+/** 결과 링크 — http(s)로 시작하고 점이 있는 300자 안 주소 */
+function webLink(url: string) {
+  if (url.length > 300) return false;
+  try {
+    const parsed = new URL(url);
+    return /^https?:$/.test(parsed.protocol) && parsed.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
 
 /** 처리 뒤 돌아갈 일정 화면 — 전체 일정(/dashboard/calendar) 또는 웨딩홀 한 곳의 일정 탭. 보던 달과 웨딩홀 거르기를 그대로 */
 function backTo(formData: FormData, month: string, notice: string) {
@@ -53,8 +65,11 @@ export async function saveSchedule(_previous: ScheduleFormState, formData: FormD
     kind: field(formData, "kind"),
     title: field(formData, "title").replace(/\s+/g, " "),
     note: field(formData, "note"),
+    link: field(formData, "link"),
     status: field(formData, "status") || "planned",
   };
+  // 'https://' 를 빼고 넣어도 받아 줌
+  const link = values.link && !/^https?:\/\//i.test(values.link) ? `https://${values.link}` : values.link;
   const fail = (error: string): ScheduleFormState => ({ error, values });
 
   const halls = await listHalls();
@@ -66,6 +81,7 @@ export async function saveSchedule(_previous: ScheduleFormState, formData: FormD
   if (values.title.length > 60) return fail("제목은 60자까지 쓸 수 있습니다.");
   if (values.note.length > 300) return fail("설명은 300자까지 쓸 수 있습니다.");
   if (values.status !== "planned" && values.status !== "done") return fail("상태를 골라 주세요.");
+  if (link && !webLink(link)) return fail("결과 링크를 확인해 주세요.");
 
   const input: ScheduleInput = {
     hallId: values.hallId,
@@ -74,6 +90,7 @@ export async function saveSchedule(_previous: ScheduleFormState, formData: FormD
     kind: values.kind as ScheduleKind,
     title: values.title,
     note: values.note,
+    link,
     status: values.status as ScheduleStatus,
   };
   try {

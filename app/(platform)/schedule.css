@@ -309,6 +309,23 @@ a.sc-date:hover {
   color: var(--sc-sub);
   white-space: nowrap;
 }
+/* 결과 링크 — 올린 글 · 게시물 */
+.sc-item-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+}
+.sc-item-link svg {
+  width: 14px;
+  height: 14px;
+}
+.sc-item-link:hover {
+  text-decoration: underline;
+}
 .sc-item-note {
   margin-top: 2px;
   font-size: 13.5px;

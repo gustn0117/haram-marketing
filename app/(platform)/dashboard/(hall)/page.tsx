@@ -12,6 +12,8 @@ import {
   EmptyState,
   FreshnessList,
   HallLogo,
+  ManagerCard,
+  ProgressGrid,
   RankText,
   ReportArt,
   Section,
@@ -28,6 +30,7 @@ import {
   getHall,
   getKeywords,
   getLive,
+  getMonthProgress,
   getMonthSchedule,
   getNotices,
   getReports,
@@ -37,6 +40,8 @@ import {
 } from "@/lib/platform/data";
 import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, SURFACE_LABEL, dayMonthLabel, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
 import { keywordStats } from "@/lib/platform/keyword-stats";
+import { progressTotal } from "@/lib/platform/progress";
+import { company } from "@/lib/content";
 
 export const metadata: Metadata = { title: "개요" };
 
@@ -50,13 +55,14 @@ const KEYWORD_TABS = [
 const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
 /* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 요약 배너(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
-   이번 달 마케팅 일정(지난 일정 · 완료 포함, 날짜순) · 키워드 순위 요약 표 · 홈페이지 방문(이전 30일과 비교) · 채널 · 자료 기준 시각.
+   이번 달 진행(월 목표 대비 완료) · 이번 달 마케팅 일정(지난 일정 · 완료 포함, 날짜순, 결과 링크) · 키워드 순위 요약 표 ·
+   홈페이지 방문(이전 30일과 비교) · 채널 · 담당 매니저 · 자료 기준 시각.
    하람이 화면 구성에서 끈 메뉴의 구역은 그리지 않고, 숫자가 '연동 전'이면 숫자 대신 '연동 전'만 보여 줍니다. */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ kw?: string | string[] }> }) {
   const { hallId } = await requireHall();
   const today = todayKst();
   const thisMonth = monthOf(today);
-  const [hall, settings, channels, keywords, reports, freshness, monthPlan, live, notices, phone, query] = await Promise.all([
+  const [hall, settings, channels, keywords, reports, freshness, monthPlan, progress, live, notices, phone, query] = await Promise.all([
     getHall(hallId),
     getSettings(hallId),
     getChannels(hallId),
@@ -64,6 +70,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     getReports(hallId),
     getFreshness(hallId),
     getMonthSchedule(hallId, thisMonth),
+    getMonthProgress(hallId, thisMonth),
     getLive(hallId),
     getNotices(hallId),
     getContactPhone(hallId),
@@ -93,6 +100,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const rankAt = ranksOn ? freshness.find((item) => item.label === "키워드 순위")?.at : null;
   const tel = `tel:${phone.replace(/\D/g, "")}`;
   const planDone = monthPlan.filter((item) => item.status === "done").length;
+  const progressSum = progressTotal(progress);
   const banners = [menus.traffic, menus.keywords, menus.reports].filter(Boolean).length;
 
   return (
@@ -309,6 +317,16 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </ul>
       </nav>
 
+      {menus.schedule && progress.length ? (
+        <Section
+          title="이번 달 진행"
+          note={`${monthOnly(thisMonth)} · 완료 ${progressSum.done} / ${progressSum.target}건`}
+          more={{ href: "/dashboard/schedule", label: "마케팅 일정" }}
+        >
+          <ProgressGrid rows={progress} />
+        </Section>
+      ) : null}
+
       {menus.schedule ? (
         <Section
           title="이번 달 일정"
@@ -332,7 +350,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     <Link href={`/dashboard/schedule#s-${item.id}`} className="hp-plan-title">
                       {item.title}
                     </Link>
-                    <span className="hp-plan-time">{item.time ?? ""}</span>
+                    {item.link ? (
+                      <a href={item.link} target="_blank" rel="noopener noreferrer" className="hp-plan-time is-link">
+                        결과 보기
+                        <IconOut />
+                        <span className="sr-only">(새 창)</span>
+                      </a>
+                    ) : (
+                      <span className="hp-plan-time">{item.time ?? ""}</span>
+                    )}
                   </li>
                 );
               })}
@@ -520,6 +546,20 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           )}
         </Section>
       ) : null}
+
+      <Section title="담당 매니저">
+        <ManagerCard
+          manager={{
+            name: hall.manager || company.nameKo,
+            title: hall.managerTitle,
+            phone,
+            email: hall.managerEmail,
+            kakao: hall.managerKakao,
+            photo: hall.managerPhoto,
+            hours: company.hours,
+          }}
+        />
+      </Section>
 
       {freshness.some((item) => item.at) ? (
         <Section title="자료 기준 시각">
