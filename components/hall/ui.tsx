@@ -429,18 +429,12 @@ export type ManagerInfo = {
   hours: string;
 };
 
-/** 담당 매니저 — 사진(없으면 이름 첫 글자) · 이름 · 직함 · 전화 · 카카오톡 · 이메일 · 응대 시간 */
+/** 담당 매니저 — 사진(올렸을 때만) · 이름 · 직함 · 전화 · 카카오톡 · 이메일 · 응대 시간 */
 export function ManagerCard({ manager }: { manager: ManagerInfo }) {
   const tel = `tel:${manager.phone.replace(/\D/g, "")}`;
   return (
     <div className="hp-manager">
-      {manager.photo ? (
-        <HallLogo base={manager.photo} size={64} className="hp-avatar is-xl is-photo" />
-      ) : (
-        <span className="hp-avatar is-xl" aria-hidden="true">
-          {manager.name.slice(0, 1)}
-        </span>
-      )}
+      {manager.photo ? <HallLogo base={manager.photo} size={64} className="hp-avatar is-xl is-photo" /> : null}
       <div className="hp-manager-id">
         <p className="hp-manager-name">
           <strong>{manager.name}</strong>

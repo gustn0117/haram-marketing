@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconApps, IconChevron, IconOut, IconPhone, IconPlus } from "@/components/hall/icons";
+import { IconApps, IconChevron, IconOut } from "@/components/hall/icons";
 import { ChannelAdd, ChannelTools, EditBar, KeywordAdd, KeywordEdit, ManagerEdit, NoticeAdd, NoticeTools, ReportAdd, ScheduleAdd, ScheduleItemTools, TargetsEdit } from "@/components/edit/tools";
 import { MiniTrend } from "@/components/hall/analytics";
 import LineChart from "@/components/hall/LineChart";
@@ -96,7 +96,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const homepage = channels.find((item) => item.kind === "homepage");
   const visitsOn = settings.trafficData === "sample" && homepage !== undefined && hasNumbers(homepage);
   const traffic = menus.traffic && visitsOn ? await getTraffic(hallId, 30) : null;
-  const linkForm = menus.channels && settings.linkRequests;
+  const quickChannels = menus.channels ? channels.filter((channel) => channel.status !== "pending") : [];
 
   const tab = KEYWORD_TABS.find((item) => item.id === query.kw)?.id ?? "rank";
   const ordered =
@@ -111,7 +111,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const latest = reports.find((item) => item.status === "ready");
   const preparing = reports.find((item) => item.status === "preparing");
   const rankAt = ranksOn ? freshness.find((item) => item.label === "키워드 순위")?.at : null;
-  const tel = `tel:${phone.replace(/\D/g, "")}`;
   const planDone = monthPlan.filter((item) => item.status === "done").length;
   const progressSum = progressTotal(progress);
   const banners = [menus.traffic, menus.keywords, menus.reports].filter(Boolean).length;
@@ -146,18 +145,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             </p>
           </div>
         </div>
-        {linkForm || menus.reports ? (
+        {menus.reports ? (
           <div className="hp-hello-actions">
-            {linkForm ? (
-              <Link href="/dashboard/channels#channel-form" className="hp-btn is-line">
-                링크 등록
-              </Link>
-            ) : null}
-            {menus.reports ? (
-              <Link href="/dashboard/reports" className="hp-btn is-dark">
-                월간 리포트
-              </Link>
-            ) : null}
+            <Link href="/dashboard/reports" className="hp-btn is-dark">
+              월간 리포트
+            </Link>
           </div>
         ) : null}
       </section>
@@ -219,11 +211,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                   </span>
                 </Link>
               ) : (
-                <Link href={linkForm ? "/dashboard/channels#channel-form" : "/dashboard/traffic"} className="hp-banner is-dark">
+                <Link href="/dashboard/traffic" className="hp-banner is-dark">
                   <span className="hp-banner-label">홈페이지 방문</span>
                   <strong className="hp-banner-value is-text">등록한 홈페이지가 없습니다</strong>
                   <span className="hp-banner-go">
-                    {linkForm ? "링크 등록하기" : "방문 분석 보기"}
+                    방문 분석 보기
                     <IconChevron />
                   </span>
                 </Link>
@@ -293,56 +285,36 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </ul>
       ) : null}
 
-      <nav className="hp-quick" aria-label="바로가기">
-        <ul>
-          {menus.channels
-            ? channels
-                .filter((channel) => channel.status !== "pending")
-                .map((channel) => (
-                  <li key={channel.id}>
-                    <a href={channel.url} target="_blank" rel="noopener noreferrer" className="hp-pill">
-                      <span className="hp-pill-icon">
-                        <ChannelIcon kind={channel.kind} size={32} />
-                      </span>
-                      내 {CHANNEL_LABEL[channel.kind]}
-                      <IconOut className="hp-pill-out" />
-                      <span className="sr-only">(새 창)</span>
-                    </a>
-                  </li>
-                ))
-            : null}
-          {linkForm ? (
-            <li>
-              <Link href="/dashboard/channels#channel-form" className="hp-pill">
-                <span className="hp-pill-icon">
-                  <IconPlus />
-                </span>
-                링크 등록
-              </Link>
-            </li>
-          ) : null}
-          {hall.crmUrl ? (
-            <li>
-              <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer" className="hp-pill">
-                <span className="hp-pill-icon">
-                  <IconApps />
-                </span>
-                CRM · ERP
-                <IconOut className="hp-pill-out" />
-                <span className="sr-only">(새 창)</span>
-              </a>
-            </li>
-          ) : null}
-          <li>
-            <a href={tel} className="hp-pill">
-              <span className="hp-pill-icon">
-                <IconPhone />
-              </span>
-              담당자 전화
-            </a>
-          </li>
-        </ul>
-      </nav>
+      {quickChannels.length || hall.crmUrl ? (
+        <nav className="hp-quick" aria-label="바로가기">
+          <ul>
+            {quickChannels.map((channel) => (
+              <li key={channel.id}>
+                <a href={channel.url} target="_blank" rel="noopener noreferrer" className="hp-pill">
+                  <span className="hp-pill-icon">
+                    <ChannelIcon kind={channel.kind} size={32} />
+                  </span>
+                  내 {CHANNEL_LABEL[channel.kind]}
+                  <IconOut className="hp-pill-out" />
+                  <span className="sr-only">(새 창)</span>
+                </a>
+              </li>
+            ))}
+            {hall.crmUrl ? (
+              <li>
+                <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer" className="hp-pill">
+                  <span className="hp-pill-icon">
+                    <IconApps />
+                  </span>
+                  CRM · ERP
+                  <IconOut className="hp-pill-out" />
+                  <span className="sr-only">(새 창)</span>
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </nav>
+      ) : null}
 
       {menus.schedule && (progress.length || edit) ? (
         <Section
@@ -576,17 +548,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               })}
             </ul>
           ) : (
-            <EmptyState
-              action={
-                linkForm ? (
-                  <Link href="/dashboard/channels#channel-form" className="hp-btn is-dark">
-                    링크 등록
-                  </Link>
-                ) : undefined
-              }
-            >
-              등록한 채널이 없습니다.
-            </EmptyState>
+            <EmptyState>등록한 채널이 없습니다.</EmptyState>
           )}
         </Section>
       ) : null}
