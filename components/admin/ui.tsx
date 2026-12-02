@@ -112,6 +112,7 @@ export function Panel({
   id,
   tone,
   flush = false,
+  wide = false,
   children,
 }: {
   title: string;
@@ -121,10 +122,16 @@ export function Panel({
   /** private = 하람만 보는 칸 · danger = 되돌릴 수 없는 처리 */
   tone?: "private" | "danger";
   flush?: boolean;
+  /** 요약 칸 묶음(.ad-cards) 안에서 가로 전체를 씀 */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section className={`ad-panel${tone ? ` is-${tone}` : ""}`} id={id} aria-labelledby={id ? `${id}-title` : undefined}>
+    <section
+      className={`ad-panel${tone ? ` is-${tone}` : ""}${wide ? " is-wide" : ""}`}
+      id={id}
+      aria-labelledby={id ? `${id}-title` : undefined}
+    >
       <div className="ad-panel-head">
         <div>
           <h2 id={id ? `${id}-title` : undefined}>{title}</h2>

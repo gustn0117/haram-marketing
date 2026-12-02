@@ -1,6 +1,5 @@
 "use client";
 
-import Form from "next/form";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
@@ -9,11 +8,11 @@ import { endPreview } from "@/lib/platform/admin-actions";
 import type { HallMenu } from "@/lib/platform/types";
 import { HallLogo } from "./art";
 import HaramMark from "./HaramMark";
-import { IconCalendar, IconChevron, IconClose, IconDoc, IconHome, IconLink, IconPhone, IconRank, IconSearch, IconVisit } from "./icons";
+import { IconCalendar, IconChevron, IconDoc, IconHome, IconLink, IconPhone, IconRank, IconVisit } from "./icons";
 
 /* 웨딩홀 화면 틀 — 흰 바탕 플랫폼 (참고: wedipedia.co.kr)
-   넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + 키워드 검색 + 계정 · 가운데 메뉴
-   좁은 화면(767px 이하): 위 로고 · 검색 · 계정 + 아래 탭바.
+   넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + 계정 · 가운데 메뉴
+   좁은 화면(767px 이하): 위 로고 · 계정 + 아래 탭바.
    메뉴는 하람이 화면 구성에서 켠 것만(menus), 샘플 안내 띠는 샘플 숫자가 보일 때만(sample).
    하람 계정의 '고객 화면으로 보기'(preview)면 맨 위에 미리보기 띠와 관리 화면으로 돌아가는 버튼.
    하람 관리 화면은 components/admin/AdminShell.tsx. 스타일: app/(platform)/hall.css */
@@ -52,20 +51,6 @@ function Avatar({ hall, large = false }: { hall: HallSummary; large?: boolean })
   );
 }
 
-function SearchForm({ id, autoFocus = false }: { id: string; autoFocus?: boolean }) {
-  return (
-    <Form action="/dashboard/keywords" className="hp-search" role="search">
-      <label htmlFor={id} className="sr-only">
-        키워드 검색
-      </label>
-      <input id={id} name="q" type="search" placeholder="키워드를 검색해 보세요" autoComplete="off" autoFocus={autoFocus} />
-      <button type="submit" aria-label="검색">
-        <IconSearch />
-      </button>
-    </Form>
-  );
-}
-
 export default function HallShell({
   hall,
   phone,
@@ -88,9 +73,7 @@ export default function HallShell({
   const pathname = usePathname();
   // 연 화면의 주소를 기억 — 다른 화면으로 옮기면 저절로 닫힘
   const [menuAt, setMenuAt] = useState<string | null>(null);
-  const [searchAt, setSearchAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
-  const searchOpen = searchAt === pathname;
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
   const tel = `tel:${phone.replace(/\D/g, "")}`;
@@ -159,20 +142,7 @@ export default function HallShell({
             <span className="hp-logo-name">하람마케팅</span>
             <span className="hp-logo-tag">웨딩홀 플랫폼</span>
           </Link>
-          <div className="hp-header-search">{menus.keywords ? <SearchForm id="hp-q" /> : null}</div>
           <div className="hp-header-end">
-            {menus.keywords ? (
-              <button
-                type="button"
-                className="hp-icon-btn hp-only-narrow"
-                aria-label={searchOpen ? "키워드 검색 닫기" : "키워드 검색 열기"}
-                aria-expanded={searchOpen}
-                aria-controls="hp-msearch"
-                onClick={() => setSearchAt(searchOpen ? null : pathname)}
-              >
-                {searchOpen ? <IconClose /> : <IconSearch />}
-              </button>
-            ) : null}
             <div className="hp-account" ref={accountRef}>
               <button
                 ref={accountButton}
@@ -240,11 +210,6 @@ export default function HallShell({
             </div>
           </div>
         </div>
-        {searchOpen && menus.keywords ? (
-          <div id="hp-msearch" className="hp-msearch">
-            <SearchForm id="hp-mq" autoFocus />
-          </div>
-        ) : null}
         <nav className="hp-nav" aria-label="플랫폼 메뉴">
           <ul className="hp-wrap">
             {nav.map((item) => (

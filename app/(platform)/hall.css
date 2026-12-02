@@ -139,7 +139,7 @@ html:has(.hp) body::after {
   color: #111;
 }
 
-/* ── 머리: 로고 · 검색 · 계정 ── */
+/* ── 머리: 로고 · 계정 ── */
 .hp-header {
   position: relative;
   z-index: 30;
@@ -182,66 +182,11 @@ html:has(.hp) body::after {
   line-height: 1;
   color: #555;
 }
-.hp-header-search {
-  flex: 0 1 390px;
-}
-.hp-search {
-  position: relative;
-}
-.hp-search input {
-  width: 100%;
-  height: 46px;
-  padding: 0 52px 0 22px;
-  border: 2px solid #111;
-  border-radius: 999px;
-  background: #fff;
-  color: #111;
-  font: inherit;
-  font-size: 14.5px;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.hp-search input::placeholder {
-  color: #8a8a8a;
-}
-.hp-search input:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.1);
-}
-.hp-search button {
-  position: absolute;
-  top: 50%;
-  right: 7px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: #111;
-  transform: translateY(-50%);
-  cursor: pointer;
-}
 .hp-header-end {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-left: auto;
-}
-.hp-icon-btn {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: #111;
-  cursor: pointer;
-}
-.hp-only-narrow {
-  display: none;
 }
 
 .hp-account {
@@ -366,10 +311,6 @@ html:has(.hp) body::after {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.hp-msearch {
-  padding: 0 var(--hp-gutter) 14px;
 }
 
 /* ── 가운데 메뉴 ── */
@@ -2143,23 +2084,34 @@ html:has(.hp) body::after {
   box-shadow: 0 0 0 2px #fff;
 }
 
-/* 개요: 다가오는 일정 */
-.hp-upcoming {
+/* 개요: 이번 달 일정 — 날짜순 전부, 지난 일정 · 완료는 흐리게 */
+.hp-plan {
   border-top: 1px solid #111;
 }
-.hp-upcoming li {
+.hp-plan li {
   position: relative;
   display: grid;
   grid-template-columns: 64px 92px 116px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  min-height: 62px;
+  min-height: 56px;
   padding: 0 8px;
   border-bottom: 1px solid var(--hp-line);
   transition: background-color 0.2s;
 }
-.hp-upcoming li:hover {
+.hp-plan li:hover {
   background: #fafafa;
+}
+.hp-plan li.is-past .hp-plan-day,
+.hp-plan li.is-past .hp-plan-title,
+.hp-plan li.is-past .sc-kind {
+  color: var(--hp-mute);
+}
+.hp-plan li.is-past .hp-plan-title {
+  font-weight: 500;
+}
+.hp-plan li.is-past .sc-dot {
+  opacity: 0.45;
 }
 .hp-dday {
   justify-self: start;
@@ -2176,13 +2128,18 @@ html:has(.hp) body::after {
   background: #111;
   color: #fff;
 }
-.hp-upcoming-day {
+.hp-dday.is-done {
+  border-color: transparent;
+  background: var(--hp-fill);
+  color: var(--hp-mute);
+}
+.hp-plan-day {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--hp-sub);
 }
-.hp-upcoming-title {
+.hp-plan-title {
   min-width: 0;
   overflow: hidden;
   font-size: 15.5px;
@@ -2192,18 +2149,18 @@ html:has(.hp) body::after {
   white-space: nowrap;
 }
 /* 줄 전체를 누를 수 있게 — 링크 글자는 제목만 */
-.hp-upcoming-title::after {
+.hp-plan-title::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.hp-upcoming-title:focus-visible {
+.hp-plan-title:focus-visible {
   box-shadow: none;
 }
-.hp-upcoming-title:focus-visible::after {
+.hp-plan-title:focus-visible::after {
   box-shadow: inset 0 0 0 2px #111;
 }
-.hp-upcoming-time {
+.hp-plan-time {
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
   color: var(--hp-mute);
@@ -2229,12 +2186,6 @@ html:has(.hp) body::after {
 }
 
 @media (max-width: 900px) {
-  .hp-header-search {
-    display: none;
-  }
-  .hp-only-narrow {
-    display: grid;
-  }
   .hp-banners {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2591,19 +2542,19 @@ html:has(.hp) body::after {
   .hp-form-inline {
     flex-direction: column;
   }
-  .hp-upcoming li {
+  .hp-plan li {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     gap: 6px 10px;
     padding: 12px 4px;
   }
-  .hp-upcoming .sc-kind {
+  .hp-plan .sc-kind {
     grid-column: 3;
   }
-  .hp-upcoming-title {
+  .hp-plan-title {
     grid-row: 2;
     grid-column: 1 / -1;
   }
-  .hp-upcoming-time {
+  .hp-plan-time {
     grid-row: 1;
     grid-column: 4;
   }

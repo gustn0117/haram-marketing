@@ -27,11 +27,11 @@ import {
   getHall,
   getKeywords,
   getLive,
+  getMonthSchedule,
   getNotices,
   getReports,
   getSettings,
   getTraffic,
-  getUpcomingSchedule,
 } from "@/lib/platform/data";
 import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, SURFACE_LABEL, dayMonthLabel, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
 import { keywordStats } from "@/lib/platform/keyword-stats";
@@ -48,18 +48,20 @@ const KEYWORD_TABS = [
 const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
 /* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 요약 배너(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
-   다가오는 마케팅 일정 · 키워드 순위 요약 표 · 홈페이지 방문(이전 30일과 비교) · 채널 · 자료 기준 시각.
+   이번 달 마케팅 일정(지난 일정 · 완료 포함, 날짜순) · 키워드 순위 요약 표 · 홈페이지 방문(이전 30일과 비교) · 채널 · 자료 기준 시각.
    하람이 화면 구성에서 끈 메뉴의 구역은 그리지 않고, 숫자가 '연결 전'이면 숫자 대신 연결 전 안내를 보여 줍니다. */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ kw?: string | string[] }> }) {
   const { hallId } = await requireHall();
-  const [hall, settings, channels, keywords, reports, freshness, upcoming, live, notices, phone, query] = await Promise.all([
+  const today = todayKst();
+  const thisMonth = monthOf(today);
+  const [hall, settings, channels, keywords, reports, freshness, monthPlan, live, notices, phone, query] = await Promise.all([
     getHall(hallId),
     getSettings(hallId),
     getChannels(hallId),
     getKeywords(hallId),
     getReports(hallId),
     getFreshness(hallId),
-    getUpcomingSchedule(hallId, 5),
+    getMonthSchedule(hallId, thisMonth),
     getLive(hallId),
     getNotices(hallId),
     getContactPhone(hallId),
@@ -88,7 +90,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const preparing = reports.find((item) => item.status === "preparing");
   const rankAt = ranksOn ? freshness.find((item) => item.label === "키워드 순위")?.at : null;
   const tel = `tel:${phone.replace(/\D/g, "")}`;
-  const today = todayKst();
+  const planDone = monthPlan.filter((item) => item.status === "done").length;
   const banners = [menus.traffic, menus.keywords, menus.reports].filter(Boolean).length;
 
   return (
@@ -298,26 +300,32 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </nav>
 
       {menus.schedule ? (
-        <Section title="다가오는 일정" note="하람이 진행할 마케팅 일정" more={{ href: "/dashboard/schedule", label: "마케팅 일정" }}>
-          {upcoming.length ? (
-            <ul className="hp-upcoming">
-              {upcoming.map((item) => (
-                <li key={item.id} className={`sc-k-${item.kind}`}>
-                  <span className={dDay(today, item.date) === "오늘" ? "hp-dday is-today" : "hp-dday"}>{dDay(today, item.date)}</span>
-                  <span className="hp-upcoming-day">{dayShort(item.date)}</span>
-                  <span className="sc-kind">
-                    <i className="sc-dot" aria-hidden="true" />
-                    {SCHEDULE_KIND_LABEL[item.kind]}
-                  </span>
-                  <Link
-                    href={`/dashboard/schedule${monthOf(item.date) === monthOf(today) ? "" : `?m=${monthOf(item.date)}`}#s-${item.id}`}
-                    className="hp-upcoming-title"
-                  >
-                    {item.title}
-                  </Link>
-                  <span className="hp-upcoming-time">{item.time ?? ""}</span>
-                </li>
-              ))}
+        <Section
+          title="이번 달 일정"
+          note={`${monthOnly(thisMonth)} 마케팅 일정 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}`}
+          more={{ href: "/dashboard/schedule", label: "마케팅 일정" }}
+        >
+          {monthPlan.length ? (
+            <ul className="hp-plan">
+              {monthPlan.map((item) => {
+                const done = item.status === "done";
+                const past = done || item.date < today;
+                const state = done ? "완료" : dDay(today, item.date);
+                return (
+                  <li key={item.id} className={`sc-k-${item.kind}${past ? " is-past" : ""}`}>
+                    <span className={done ? "hp-dday is-done" : state === "오늘" ? "hp-dday is-today" : "hp-dday"}>{state}</span>
+                    <span className="hp-plan-day">{dayShort(item.date)}</span>
+                    <span className="sc-kind">
+                      <i className="sc-dot" aria-hidden="true" />
+                      {SCHEDULE_KIND_LABEL[item.kind]}
+                    </span>
+                    <Link href={`/dashboard/schedule#s-${item.id}`} className="hp-plan-title">
+                      {item.title}
+                    </Link>
+                    <span className="hp-plan-time">{item.time ?? ""}</span>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <EmptyState
@@ -327,7 +335,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 </Link>
               }
             >
-              앞으로 잡힌 일정이 없습니다. 일정은 하람 담당자가 넣습니다.
+              이번 달에 잡힌 일정이 없습니다. 일정은 하람 담당자가 넣습니다.
             </EmptyState>
           )}
         </Section>

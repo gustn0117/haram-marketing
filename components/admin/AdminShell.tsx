@@ -72,7 +72,6 @@ export default function AdminShell({ footer, children }: { footer: ReactNode; ch
             <span className="hp-logo-name">하람마케팅</span>
             <span className="hp-logo-tag">웨딩홀 플랫폼 관리</span>
           </Link>
-          <div className="hp-header-search" />
           <div className="hp-header-end">
             <div className="hp-account" ref={accountRef}>
               <button

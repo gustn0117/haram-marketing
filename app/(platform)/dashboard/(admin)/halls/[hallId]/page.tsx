@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminNotice, DataChip, MoreLink, Panel, firstParam } from "@/components/admin/ui";
-import { dDay, dayShort, todayKst } from "@/lib/platform/calendar";
+import { dDay, dayShort, monthOf, todayKst } from "@/lib/platform/calendar";
 import { requireAdmin } from "@/lib/platform/dal";
-import { listUpcomingSchedule, noticeState, reportState } from "@/lib/platform/data";
+import { listMonthSchedule, noticeState, reportState } from "@/lib/platform/data";
 import { CHANNEL_LABEL, HALL_MENUS, MENU_LABEL, SCHEDULE_KIND_LABEL, STATUS_LABEL, dateLabel, dayMonthLabel, monthLabel } from "@/lib/platform/format";
 import { showsSample } from "@/lib/platform/settings";
 import { readPlatformData } from "@/lib/platform/store";
@@ -25,7 +25,9 @@ export default async function HallSummaryPage({
   if (!hall) notFound();
   const today = todayKst();
   const base = `/dashboard/halls/${hall.id}`;
-  const upcoming = await listUpcomingSchedule(hall.id, 4);
+  const thisMonth = monthOf(today);
+  const monthPlan = await listMonthSchedule(thisMonth, hall.id);
+  const planDone = monthPlan.filter((item) => item.status === "done").length;
   const channels = data.channels.filter((item) => item.hallId === hall.id).sort((a, b) => a.order - b.order);
   const keywords = data.keywords.filter((item) => item.hallId === hall.id);
   const shownKeywords = keywords.filter((item) => item.visible);
@@ -152,22 +154,6 @@ export default async function HallSummaryPage({
           </dl>
         </Panel>
 
-        <Panel title="다가오는 일정" end={<MoreLink href={`${base}/schedule`}>일정 관리</MoreLink>}>
-          {upcoming.length ? (
-            <ul className="ad-mini-list">
-              {upcoming.map((item) => (
-                <li key={item.id}>
-                  <span>{dayShort(item.date)}</span>
-                  <strong>{item.title}</strong>
-                  <span className="ad-chip">{SCHEDULE_KIND_LABEL[item.kind]}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="ad-empty-line">앞으로 잡힌 일정이 없습니다.</p>
-          )}
-        </Panel>
-
         <Panel title={`지금 보이는 공지 ${notices.length}개`} end={<MoreLink href="/dashboard/notices">공지 관리</MoreLink>}>
           {notices.length ? (
             <ul className="ad-mini-list">
@@ -183,7 +169,36 @@ export default async function HallSummaryPage({
           )}
         </Panel>
 
-        <Panel title="하람 메모" tone="private" end={<MoreLink href={`${base}/account#memo`}>고치기</MoreLink>}>
+        <Panel
+          wide
+          title="이번 달 일정"
+          note={`${Number(thisMonth.slice(5, 7))}월 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}`}
+          end={<MoreLink href={`${base}/schedule`}>일정 관리</MoreLink>}
+        >
+          {monthPlan.length ? (
+            <ul className="ad-mini-list ad-plan">
+              {monthPlan.map((item) => {
+                const done = item.status === "done";
+                const state = done ? "완료" : dDay(today, item.date);
+                return (
+                  <li key={item.id} className={`sc-k-${item.kind}${done || item.date < today ? " is-past" : ""}`}>
+                    <span>{dayShort(item.date)}</span>
+                    <strong>
+                      <i className="sc-dot" aria-hidden="true" />
+                      <span className="sr-only">{SCHEDULE_KIND_LABEL[item.kind]} · </span>
+                      {item.title}
+                    </strong>
+                    <span className={state === "오늘" ? "ad-chip is-today" : "ad-chip"}>{state}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="ad-empty-line">이번 달에 잡힌 일정이 없습니다.</p>
+          )}
+        </Panel>
+
+        <Panel wide title="하람 메모" tone="private" end={<MoreLink href={`${base}/account#memo`}>고치기</MoreLink>}>
           <dl className="ad-facts">
             <dt>계약 금액</dt>
             <dd>{hall.fee || "—"}</dd>

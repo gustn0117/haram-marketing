@@ -930,6 +930,39 @@ textarea.hp-input {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ad-cards > .ad-panel.is-wide {
+  grid-column: 1 / -1;
+}
+
+/* 이번 달 일정 — 넓은 화면은 두 단(왼쪽 단 위에서 아래로, 이어서 오른쪽 단), 지난 일정 · 완료는 흐리게 */
+.ad-plan {
+  columns: 2;
+  column-gap: 40px;
+}
+.ad-plan li {
+  break-inside: avoid;
+  border-bottom: 1px solid var(--hp-line);
+}
+.ad-plan li + li {
+  border-top: 0;
+}
+.ad-plan .sc-dot {
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+.ad-plan li.is-past > span:first-child,
+.ad-plan li.is-past strong {
+  color: var(--hp-mute);
+  font-weight: 500;
+}
+.ad-plan li.is-past .sc-dot {
+  opacity: 0.45;
+}
+.ad-chip.is-today {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
 .ad-empty-line {
   font-size: 14px;
   color: var(--hp-mute);
@@ -1239,6 +1272,9 @@ textarea.hp-input {
 @media (max-width: 900px) {
   .ad-cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-plan {
+    columns: 1;
   }
   .ad-grid.is-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

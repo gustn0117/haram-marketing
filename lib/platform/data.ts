@@ -249,15 +249,6 @@ export const getMonthSchedule = cache(async (hallId: string, month: string) =>
   (await readAllSchedule()).filter((item) => item.hallId === hallId && item.date.startsWith(month)).sort(byWhen),
 );
 
-/** 오늘부터 다가오는 예정 일정 */
-export const getUpcomingSchedule = cache(async (hallId: string, limit: number) => {
-  const today = todayKst();
-  return (await readAllSchedule())
-    .filter((item) => item.hallId === hallId && item.date >= today && item.status === "planned")
-    .sort(byWhen)
-    .slice(0, limit);
-});
-
 /** 하람 계정 전용 — 모든 웨딩홀의 한 달 일정 (hallId 를 주면 그 웨딩홀만). 부르기 전에 requireAdmin() */
 export async function listMonthSchedule(month: string, hallId?: string) {
   return (await readAllSchedule())
@@ -270,11 +261,6 @@ export async function listUpcomingAll(days: number) {
   const today = todayKst();
   const until = new Date(Date.parse(`${today}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
   return (await readAllSchedule()).filter((item) => item.status === "planned" && item.date >= today && item.date <= until).sort(byWhen);
-}
-
-/** 하람 계정 전용 — 웨딩홀 한 곳의 다가오는 일정 (상세 화면). 부르기 전에 requireAdmin() */
-export async function listUpcomingSchedule(hallId: string, limit: number) {
-  return getUpcomingSchedule(hallId, limit);
 }
 
 /** 하람 계정 전용 — 일정 하나 (고치기). 부르기 전에 requireAdmin() */
