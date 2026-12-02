@@ -270,6 +270,18 @@ export const getMonthSchedule = cache(async (hallId: string, month: string) =>
   (await readAllSchedule()).filter((item) => item.hallId === hallId && item.date.startsWith(month)).sort(byWhen),
 );
 
+/** 상단 노출을 개요에 보여 주는 기간 — 확인한 지 이만큼 지나면 내려감 (순위는 바뀌므로) */
+export const TOP_SHOW_DAYS = 30;
+
+/** 개요의 상단 노출 — 최근 30일 안에 확인한 결과 글, 최근 확인 먼저 3개까지 */
+export const getTopResults = cache(async (hallId: string) => {
+  const since = Date.now() - TOP_SHOW_DAYS * 86_400_000;
+  return (await readAllSchedule())
+    .filter((item) => item.hallId === hallId && item.top.length > 0 && item.link && item.topAt && Date.parse(item.topAt) >= since)
+    .sort((a, b) => (b.topAt ?? "").localeCompare(a.topAt ?? ""))
+    .slice(0, 3);
+});
+
 /** 하람 계정 전용 — 모든 웨딩홀의 한 달 일정 (hallId 를 주면 그 웨딩홀만). 부르기 전에 requireAdmin() */
 export async function listMonthSchedule(month: string, hallId?: string) {
   return (await readAllSchedule())

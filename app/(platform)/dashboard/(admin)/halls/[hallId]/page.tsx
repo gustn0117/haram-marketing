@@ -208,7 +208,8 @@ export default async function HallSummaryPage({
                     <strong>
                       <i className="sc-dot" aria-hidden="true" />
                       <span className="sr-only">{SCHEDULE_KIND_LABEL[item.kind]} · </span>
-                      {item.title}
+                      <span className="ad-plan-text">{item.title}</span>
+                      {item.top.length ? <span className="ad-plan-top">상단 노출</span> : null}
                       {item.link ? (
                         <a href={item.link} target="_blank" rel="noopener noreferrer" className="ad-plan-link">
                           결과 보기

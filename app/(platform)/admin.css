@@ -1011,11 +1011,47 @@ textarea.hp-input {
 .ad-plan-progress {
   margin-bottom: 14px;
 }
+/* 일정 줄 — 제목만 줄여 말줄임, 상단 노출 표시 · 결과 보기는 늘 보이게 */
+.ad-plan strong {
+  display: flex;
+  align-items: center;
+}
+.ad-plan-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ad-plan-link {
+  flex-shrink: 0;
   margin-left: 8px;
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: underline;
+}
+.ad-plan-top {
+  flex-shrink: 0;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #111;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #fff;
+  white-space: nowrap;
+}
+/* 일정 폼 — 상단 노출 줄 (검색어 · 영역 · 순위) */
+.ad-top-head,
+.ad-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px 76px;
+  gap: 8px;
+}
+.ad-top-head {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--hp-mute);
 }
 .ad-logo {
   display: flex;
@@ -1397,6 +1433,21 @@ textarea.hp-input {
   }
   .ad-mini-list li {
     grid-template-columns: 76px minmax(0, 1fr) auto;
+  }
+  /* 일정 줄 — 제목이 한 줄을 다 쓰고, 상단 노출 표시 · 결과 보기는 아랫줄(점 뒤 글자 자리에 맞춤) */
+  .ad-plan li {
+    padding: 8px 0;
+  }
+  .ad-plan strong {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .ad-plan-text {
+    flex: 1 1 calc(100% - 16px);
+  }
+  .ad-plan-text + .ad-plan-top,
+  .ad-plan-text + .ad-plan-link {
+    margin-left: 16px;
   }
   /* 휴대폰: 첫 줄은 아이콘 + 글이 다 쓰고, 둘째 줄에 버튼 — 순서 버튼은 버튼 줄 오른쪽 끝으로 */
   .ad-row {

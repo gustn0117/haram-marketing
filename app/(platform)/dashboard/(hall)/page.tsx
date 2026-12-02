@@ -6,6 +6,7 @@ import { ChannelAdd, ChannelTools, EditBar, KeywordAdd, KeywordEdit, ManagerEdit
 import { MiniTrend } from "@/components/hall/analytics";
 import LineChart from "@/components/hall/LineChart";
 import { LiveProvider, LiveStrip } from "@/components/hall/live";
+import { TopCard } from "@/components/hall/top";
 import {
   Change,
   ChannelIcon,
@@ -37,6 +38,7 @@ import {
   getReports,
   getSettings,
   getHallRecord,
+  getTopResults,
   getTraffic,
   hasNumbers,
   listChannelRecords,
@@ -59,7 +61,8 @@ const KEYWORD_TABS = [
 /** 'YYYY-MM' → '10월' */
 const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
-/* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 요약 배너(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
+/* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 상단 노출(최근 30일 안에 확인한 결과 글, 검은 카드) ·
+   요약 배너(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
    이번 달 진행(월 목표 대비 완료) · 이번 달 마케팅 일정(지난 일정 · 완료 포함, 날짜순, 결과 링크) · 키워드 순위 요약 표 ·
    홈페이지 방문(이전 30일과 비교) · 채널 · 담당 매니저 · 자료 기준 시각.
    하람이 화면 구성에서 끈 메뉴의 구역은 그리지 않고, 숫자가 '연동 전'이면 숫자 대신 '연동 전'만 보여 줍니다. */
@@ -67,7 +70,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const { hallId, preview } = await requireHall();
   const today = todayKst();
   const thisMonth = monthOf(today);
-  const [hall, settings, channels, keywords, reports, freshness, monthPlan, progress, live, notices, phone, query] = await Promise.all([
+  const [hall, settings, channels, keywords, reports, freshness, monthPlan, progress, live, notices, phone, tops, query] = await Promise.all([
     getHall(hallId),
     getSettings(hallId),
     getChannels(hallId),
@@ -79,6 +82,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     getLive(hallId),
     getNotices(hallId),
     getContactPhone(hallId),
+    getTopResults(hallId),
     searchParams,
   ]);
   if (!hall) notFound();
@@ -181,6 +185,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       ) : null}
 
       <LiveStrip />
+
+      {tops.length ? (
+        <section className="hp-tops" aria-label="상단 노출">
+          {tops.map((item) => (
+            <TopCard key={item.id} item={item} tools={edit ? <ScheduleItemTools hall={edit.ref} item={item} back="/dashboard" /> : undefined} />
+          ))}
+        </section>
+      ) : null}
 
       {banners ? (
         <ul className={`hp-banners is-${banners}`} aria-label="요약">
@@ -355,7 +367,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                       {SCHEDULE_KIND_LABEL[item.kind]}
                     </span>
                     <Link href={`/dashboard/schedule#s-${item.id}`} className="hp-plan-title">
-                      {item.title}
+                      {item.top.length ? <span className="hp-plan-top">상단 노출</span> : null}
+                      <span className="hp-plan-text">{item.title}</span>
                     </Link>
                     {item.link ? (
                       <a href={item.link} target="_blank" rel="noopener noreferrer" className="hp-plan-time is-link">

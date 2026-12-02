@@ -59,6 +59,24 @@ export const SURFACE_LABEL: Record<RankSurface, string> = {
   cafe: "카페",
 };
 
+/** 상단 노출을 적는 검색 영역 — 이 순서대로 고르는 칸에 나옴 */
+export const TOP_SURFACES: RankSurface[] = ["integrated", "blog", "cafe", "place"];
+
+/** 일정 하나에 넣는 상단 노출 검색어 줄 수 */
+export const TOP_ROWS = 3;
+
+/** 상단 노출 순위 — '1위' · 순위 없이 넣었으면 '상단' */
+export const topRankLabel = (rank: number | null) => (rank === null ? "상단" : `${rank}위`);
+
+/** 네이버에서 그 검색어의 그 영역 결과를 여는 주소 (휴대폰은 네이버가 모바일 검색으로 넘김) */
+export function naverSearchUrl(keyword: string, surface: RankSurface) {
+  const query = encodeURIComponent(keyword);
+  if (surface === "blog") return `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${query}`;
+  if (surface === "cafe") return `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=${query}`;
+  if (surface === "place") return `https://map.naver.com/p/search/${query}`;
+  return `https://search.naver.com/search.naver?query=${query}`;
+}
+
 export const CHANNEL_LABEL: Record<ChannelKind, string> = {
   homepage: "홈페이지",
   blog: "블로그",

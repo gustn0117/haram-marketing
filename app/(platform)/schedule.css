@@ -326,6 +326,33 @@ a.sc-date:hover {
 .sc-item-link:hover {
   text-decoration: underline;
 }
+/* 상단 노출 — 검색어마다 영역 · 순위 */
+.sc-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--sc-sub);
+}
+.sc-top-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sc-today-bg);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sc-today-fg);
+  white-space: nowrap;
+}
+.sc-top-kw {
+  white-space: nowrap;
+}
+.sc-top-kw b {
+  margin-left: 5px;
+  font-weight: 700;
+  color: var(--sc-text);
+}
 .sc-item-note {
   margin-top: 2px;
   font-size: 13.5px;

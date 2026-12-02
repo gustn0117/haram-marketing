@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { isDay, isTime } from "./calendar";
-import { SCHEDULE_KINDS } from "./format";
+import { SCHEDULE_KINDS, TOP_SURFACES } from "./format";
 import { sampleSchedule } from "./sample";
-import type { ScheduleItem } from "./types";
+import type { ScheduleItem, TopRank } from "./types";
 
 /* 마케팅 일정 저장 — JSON 파일 하나 (문의 저장 lib/inquiries.ts 와 같은 폴더).
    서버(Docker)에서는 DATA_DIR = /app/data 가 persistent-data 볼륨이라 재배포해도 남습니다.
@@ -15,9 +15,32 @@ import type { ScheduleItem } from "./types";
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
 const FILE = path.join(DATA_DIR, "platform-schedule.json");
 
-export type ScheduleInput = Omit<ScheduleItem, "id" | "createdAt" | "updatedAt">;
+/** 저장할 때 넣는 값 — 상단 노출 확인 시각(topAt)은 저장하면서 정함 */
+export type ScheduleInput = Omit<ScheduleItem, "id" | "createdAt" | "updatedAt" | "topAt">;
 
-const isItem = (value: unknown): value is Omit<ScheduleItem, "link"> & { link?: unknown } => {
+/** 나중에 더한 칸 (결과 링크 · 결과 글 제목 · 상단 노출) — 옛 파일에는 없을 수 있음 */
+type StoredItem = Omit<ScheduleItem, "link" | "linkTitle" | "top" | "topAt"> & { link?: unknown; linkTitle?: unknown; top?: unknown; topAt?: unknown };
+
+/** 상단 노출 검색어 — 모양이 맞는 것만, 최대 3개 */
+function topsOf(value: unknown): TopRank[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (row): row is TopRank =>
+        !!row &&
+        typeof row.keyword === "string" &&
+        row.keyword.length > 0 &&
+        row.keyword.length <= 30 &&
+        TOP_SURFACES.includes(row.surface) &&
+        (row.rank === null || (Number.isInteger(row.rank) && row.rank >= 1 && row.rank <= 99)),
+    )
+    .slice(0, 3)
+    .map((row) => ({ keyword: row.keyword, surface: row.surface, rank: row.rank }));
+}
+
+const sameTops = (a: TopRank[], b: TopRank[]) => JSON.stringify(a) === JSON.stringify(b);
+
+const isItem = (value: unknown): value is StoredItem => {
   const item = value as ScheduleItem;
   return (
     !!item &&
@@ -44,9 +67,22 @@ async function load(): Promise<{ ok: boolean; items: ScheduleItem[] }> {
   }
   try {
     const parsed = JSON.parse(raw) as { items?: unknown };
-    // 결과 링크는 나중에 더한 칸 — 없거나 http(s) 주소가 아니면 빈 글자
+    // 나중에 더한 칸 — 결과 링크는 http(s) 주소만, 상단 노출은 검색어가 있을 때만 확인 시각을 둠
     const items = Array.isArray(parsed.items) ? parsed.items.filter(isItem) : [];
-    return { ok: true, items: items.map((item) => ({ ...item, link: typeof item.link === "string" && /^https?:\/\/\S+$/i.test(item.link) ? item.link : "" })) };
+    return {
+      ok: true,
+      items: items.map((item) => {
+        const link = typeof item.link === "string" && /^https?:\/\/\S+$/i.test(item.link) ? item.link : "";
+        const top = topsOf(item.top);
+        return {
+          ...item,
+          link,
+          linkTitle: link && typeof item.linkTitle === "string" ? item.linkTitle.slice(0, 120) : "",
+          top,
+          topAt: top.length && typeof item.topAt === "string" && !Number.isNaN(Date.parse(item.topAt)) ? item.topAt : null,
+        };
+      }),
+    };
   } catch (error) {
     console.error("[schedule] 일정 파일 내용이 깨졌습니다", error);
     return { ok: false, items: [] };
@@ -83,16 +119,18 @@ export async function readSchedule() {
 
 export function addScheduleItem(input: ScheduleInput) {
   const now = new Date().toISOString();
-  const item: ScheduleItem = { ...input, id: randomUUID(), createdAt: now, updatedAt: now };
+  const item: ScheduleItem = { ...input, topAt: input.top.length ? now : null, id: randomUUID(), createdAt: now, updatedAt: now };
   return mutate((items) => ({ items: [...items, item], result: item }));
 }
 
-/** 고친 일정 — 없는 번호면 null */
-export function updateScheduleItem(id: string, input: ScheduleInput) {
+/** 고친 일정 — 없는 번호면 null. 상단 노출 검색어 · 순위가 바뀌었거나 '오늘 다시 확인'(recheck)이면 확인 시각을 지금으로 */
+export function updateScheduleItem(id: string, input: ScheduleInput, recheck = false) {
   return mutate((items) => {
     const found = items.find((item) => item.id === id);
     if (!found) return { items, result: null };
-    const next: ScheduleItem = { ...found, ...input, id, updatedAt: new Date().toISOString() };
+    const now = new Date().toISOString();
+    const topAt = !input.top.length ? null : !recheck && sameTops(found.top, input.top) && found.topAt ? found.topAt : now;
+    const next: ScheduleItem = { ...found, ...input, topAt, id, updatedAt: now };
     return { items: items.map((item) => (item.id === id ? next : item)), result: next };
   });
 }

@@ -2116,6 +2116,255 @@ html:has(.hp) body::after {
   box-shadow: 0 0 0 2px #fff;
 }
 
+/* 개요: 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 · 순위 (components/hall/top.tsx).
+   검은 카드에 순위를 가장 크게. 넓은 화면은 왼쪽 글 · 오른쪽 순위, 좁은 화면은 글 → 순위 → 결과 보기 */
+.hp-tops {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.hp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "main ranks"
+    "go ranks"
+    "tools tools";
+  gap: 0 44px;
+  padding: 30px 30px 30px 34px;
+  border-radius: var(--hp-r-lg);
+  background: var(--hp-dark);
+  color: #fff;
+}
+.hp-top-main {
+  grid-area: main;
+  min-width: 0;
+  padding-top: 2px;
+}
+.hp-top-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.hp-top-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111;
+}
+/* 노출 중 — 초록 점이 천천히 퍼짐 (움직임 줄이기 설정이면 멈춤) */
+.hp-top-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1fa45a;
+  animation: hp-top-live 2.2s ease-out infinite;
+}
+@keyframes hp-top-live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(31, 164, 90, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px rgba(31, 164, 90, 0);
+  }
+}
+.hp-top-title {
+  display: -webkit-box;
+  margin-top: 18px;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: -0.045em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.hp-top-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.hp-top-meta i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hp-top-go {
+  grid-area: go;
+  display: inline-flex;
+  align-items: center;
+  align-self: end;
+  justify-self: start;
+  gap: 4px;
+  padding-top: 26px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.hp-top-go svg {
+  width: 15px;
+  height: 15px;
+}
+.hp-top-go:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hp-top-ranks {
+  grid-area: ranks;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hp-top-ranks.is-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hp-top-ranks.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hp-top-ranks li {
+  display: flex;
+  min-width: 0;
+}
+.hp-top-ranks a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 22px 18px;
+  border-radius: var(--hp-r);
+  background: rgba(255, 255, 255, 0.07);
+  transition: background-color 0.2s;
+}
+.hp-top-ranks a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.hp-top-kw {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.88);
+}
+.hp-top-rank {
+  margin-top: 14px;
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.hp-top-rank small {
+  margin-left: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.hp-top-sf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.hp-top-sf svg {
+  width: 14px;
+  height: 14px;
+}
+/* 미리보기 편집 버튼 — 검은 카드 위라 흰 점선 */
+.hp-top > .ed-actions {
+  grid-area: tools;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.hp-top .ed-btn {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #fff;
+}
+.hp-top .ed-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.hp-top .ed-btn.is-icon.is-on {
+  border-color: #fff;
+  background: #fff;
+  color: #111;
+}
+.hp-top .ed-btn.is-danger {
+  border-color: #ff8b80;
+  color: #ff8b80;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-top-badge i {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .hp-top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "main"
+      "ranks"
+      "go"
+      "tools";
+    padding: 26px 24px;
+  }
+  .hp-top-ranks {
+    margin-top: 22px;
+  }
+  .hp-top-go {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 767px) {
+  .hp-top {
+    padding: 22px 18px 20px;
+    border-radius: var(--hp-r);
+  }
+  .hp-top-title {
+    margin-top: 14px;
+    font-size: 19px;
+  }
+  .hp-top-ranks,
+  .hp-top-ranks.is-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hp-top-ranks.is-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hp-top-ranks a {
+    padding: 16px 16px 14px;
+  }
+  .hp-top-rank {
+    margin-top: 10px;
+    font-size: 46px;
+  }
+  .hp-top-rank small {
+    font-size: 18px;
+  }
+}
+
 /* 개요: 이번 달 일정 — 날짜순 전부, 지난 일정 · 완료는 흐리게 */
 .hp-plan {
   border-top: 1px solid #111;
@@ -2172,13 +2421,31 @@ html:has(.hp) body::after {
   color: var(--hp-sub);
 }
 .hp-plan-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  overflow: hidden;
   font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.035em;
+}
+.hp-plan-text {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 상단 노출 일정 — 지난 일정이어도 검게 */
+.hp-plan-top {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #111;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: #fff;
 }
 /* 줄 전체를 누를 수 있게 — 링크 글자는 제목만 */
 .hp-plan-title::after {
