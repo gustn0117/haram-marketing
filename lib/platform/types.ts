@@ -266,8 +266,8 @@ export type ScheduleStatus = "planned" | "done";
 /** 월 목표를 정하는 일정 종류 (미팅 · 리포트 · 기타는 빼고) */
 export type TargetKind = Extract<ScheduleKind, "blog" | "cafe" | "instagram" | "place" | "homepage" | "shoot">;
 
-/** 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 하나. rank null = 순위 없이 '상단' */
-export type TopRank = { keyword: string; surface: RankSurface; rank: number | null };
+/** 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 하나 (순위 숫자는 마케팅 프로그램 연동 전이라 두지 않음) */
+export type TopKeyword = { keyword: string; surface: RankSurface };
 
 /** 하람이 웨딩홀마다 넣는 마케팅 일정 하나 — 웨딩홀 화면에 그대로 보입니다(내부 메모 칸은 두지 않음) */
 export type ScheduleItem = {
@@ -286,7 +286,7 @@ export type ScheduleItem = {
   /** 결과 글 제목 — 상단 노출을 넣을 때 네이버 블로그 글이면 글 제목을 가져와 둠 (없으면 빈 글자) */
   linkTitle: string;
   /** 상단 노출 검색어 (최대 3개, 없으면 빈 배열) */
-  top: TopRank[];
+  top: TopKeyword[];
   /** 상단 노출을 확인한 ISO 시각 — 검색어를 넣거나 바꿀 때 저장 (없으면 null) */
   topAt: string | null;
   status: ScheduleStatus;

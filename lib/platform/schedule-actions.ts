@@ -9,7 +9,7 @@ import { SCHEDULE_KINDS, TOP_ROWS, TOP_SURFACES } from "./format";
 import { blogPostTitle } from "./link-title";
 import { HALL_PAGE } from "./shared";
 import { addScheduleItem, readSchedule, removeScheduleItem, setScheduleStatus, updateScheduleItem, type ScheduleInput } from "./schedule-store";
-import type { RankSurface, ScheduleKind, ScheduleStatus, TopRank } from "./types";
+import type { RankSurface, ScheduleKind, ScheduleStatus, TopKeyword } from "./types";
 
 /* 마케팅 일정 저장 · 완료 표시 · 지우기 — 하람 계정만 (처리마다 requireAdmin 으로 다시 확인).
    저장하면 /dashboard 아래 화면을 새로 그리고 일정 화면으로 돌아갑니다. JS 없이 폼만으로도 동작합니다. */
@@ -25,7 +25,7 @@ export type ScheduleFormValues = {
   link: string;
   status: string;
   /** 상단 노출 줄 (늘 3줄, 빈 줄은 저장하지 않음) */
-  top: { keyword: string; surface: string; rank: string }[];
+  top: { keyword: string; surface: string }[];
 };
 
 export type ScheduleFormState = { error: string; values: ScheduleFormValues | null };
@@ -33,20 +33,15 @@ export type ScheduleFormState = { error: string; values: ScheduleFormValues | nu
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
 
 /** 상단 노출 줄 — 검색어가 있는 줄만. 틀린 줄이 있으면 안내 글 */
-function topsFrom(rows: ScheduleFormValues["top"]): { tops: TopRank[]; error: string } {
-  const tops: TopRank[] = [];
+function topsFrom(rows: ScheduleFormValues["top"]): { tops: TopKeyword[]; error: string } {
+  const tops: TopKeyword[] = [];
   for (const row of rows) {
-    if (!row.keyword) {
-      if (row.rank) return { tops, error: "상단 노출 검색어를 입력해 주세요." };
-      continue;
-    }
+    if (!row.keyword) continue;
     if (row.keyword.length > 30) return { tops, error: "상단 노출 검색어는 30자까지 쓸 수 있습니다." };
     if (!TOP_SURFACES.includes(row.surface as RankSurface)) return { tops, error: "상단 노출 영역을 골라 주세요." };
-    const rank = row.rank ? Number(row.rank) : null;
-    if (rank !== null && !(Number.isInteger(rank) && rank >= 1 && rank <= 99)) return { tops, error: "상단 노출 순위는 1 ~ 99 사이 숫자로 넣어 주세요." };
     // 같은 검색어 · 영역을 두 번 넣으면 처음 것만
     if (!tops.some((item) => item.keyword === row.keyword && item.surface === row.surface)) {
-      tops.push({ keyword: row.keyword, surface: row.surface as RankSurface, rank });
+      tops.push({ keyword: row.keyword, surface: row.surface as RankSurface });
     }
   }
   return { tops, error: "" };
@@ -96,7 +91,6 @@ export async function saveSchedule(_previous: ScheduleFormState, formData: FormD
     top: Array.from({ length: TOP_ROWS }, (_, i) => ({
       keyword: field(formData, `top_kw_${i}`).replace(/\s+/g, " "),
       surface: field(formData, `top_sf_${i}`) || "integrated",
-      rank: field(formData, `top_rk_${i}`).replace(/위$/, "").trim(),
     })),
   };
   // 'https://' 를 빼고 넣어도 받아 줌

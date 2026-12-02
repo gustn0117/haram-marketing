@@ -1,60 +1,63 @@
 import type { ReactNode } from "react";
-import { todayKst } from "@/lib/platform/calendar";
 import { SCHEDULE_KIND_LABEL, SURFACE_LABEL, dayMonthLabel, naverSearchUrl } from "@/lib/platform/format";
 import type { ScheduleItem } from "@/lib/platform/types";
-import { IconOut } from "./icons";
+import { IconOut, IconSearch } from "./icons";
+import { StatusChip } from "./ui";
 
-/* 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 · 순위.
-   개요 맨 위 검은 카드: 왼쪽 글(제목 · 종류 · 날짜 · 결과 보기), 오른쪽 검색어마다 큰 순위(누르면 그 검색 결과를 새 창으로).
-   좁은 화면은 제목 → 순위 → 결과 보기 차례로 쌓임.
-   스타일: app/(platform)/hall.css (.hp-top) */
-
-/** ISO 시각 → 한국 날짜 '12월 2일' */
-const checkedDay = (iso: string) => dayMonthLabel(todayKst(Date.parse(iso)));
+/* 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어.
+   개요 맨 위 옅은 그레이지 카드. 왼쪽은 검색 화면 그림(첫 검색어가 든 검색창 · 맨 위에 이 글 · 아래 흐린 줄, 누르면 실제 네이버 검색 결과),
+   오른쪽은 '상단 노출' · 순위(마케팅 프로그램 연동 전) · 검색어마다 네이버 검색 결과 링크 · 결과 보기.
+   순위 숫자는 마케팅 프로그램을 연동한 뒤에 붙이므로 지금은 '연동 전'만 보여 줍니다.
+   좁은 화면은 제목 → 검색 화면 그림 → 검색어 → 결과 보기 차례. 스타일: app/(platform)/hall.css (.hp-top) */
 
 export function TopCard({ item, tools }: { item: ScheduleItem; tools?: ReactNode }) {
+  const [first] = item.top;
   return (
     <article className="hp-top">
-      <div className="hp-top-main">
-        <p className="hp-top-label">
-          <span className="hp-top-badge">
-            <i aria-hidden="true" />
-            상단 노출
-          </span>
-          {item.topAt ? <span>{checkedDay(item.topAt)} 확인</span> : null}
-        </p>
-        <h2 className="hp-top-title">{item.linkTitle || item.title}</h2>
-        <p className="hp-top-meta">
-          {SCHEDULE_KIND_LABEL[item.kind]}
-          <i aria-hidden="true" />
-          {dayMonthLabel(item.date)}
+      <div className="hp-top-head">
+        <h2>상단 노출</h2>
+        <p className="hp-top-state">
+          순위
+          <StatusChip status="planned" />
         </p>
       </div>
-      <ul className={`hp-top-ranks is-${item.top.length}`} aria-label="상단 노출 검색어">
+      <a href={naverSearchUrl(first.keyword, first.surface)} target="_blank" rel="noopener noreferrer" className="hp-top-shot">
+        <span className="hp-top-bar">
+          <IconSearch />
+          {first.keyword}
+        </span>
+        <span className="hp-top-row is-ours">
+          <strong>{item.linkTitle || item.title}</strong>
+          <small>
+            {SCHEDULE_KIND_LABEL[item.kind]} · {dayMonthLabel(item.date)}
+          </small>
+        </span>
+        <span className="hp-top-row is-ghost" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+        <span className="hp-top-row is-ghost" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+        <span className="sr-only">
+          네이버 {SURFACE_LABEL[first.surface]}에서 {first.keyword} 검색 결과 보기 (새 창)
+        </span>
+      </a>
+      <ul className="hp-top-keys" aria-label="상단 노출 검색어">
         {item.top.map((row) => (
           <li key={`${row.surface}-${row.keyword}`}>
             <a href={naverSearchUrl(row.keyword, row.surface)} target="_blank" rel="noopener noreferrer">
-              <span className="hp-top-kw">{row.keyword}</span>
-              <strong className="hp-top-rank">
-                {row.rank === null ? (
-                  "상단"
-                ) : (
-                  <>
-                    {row.rank}
-                    <small>위</small>
-                  </>
-                )}
-              </strong>
-              <span className="hp-top-sf">
-                네이버 {SURFACE_LABEL[row.surface]}
-                <IconOut />
-              </span>
-              <span className="sr-only">(새 창에서 검색 결과 보기)</span>
+              <IconSearch />
+              <strong>{row.keyword}</strong>
+              <span>네이버 {SURFACE_LABEL[row.surface]}</span>
+              <IconOut />
+              <span className="sr-only">(새 창)</span>
             </a>
           </li>
         ))}
       </ul>
-      <a href={item.link} target="_blank" rel="noopener noreferrer" className="hp-top-go">
+      <a href={item.link} target="_blank" rel="noopener noreferrer" className="hp-btn is-dark hp-top-go">
         결과 보기
         <IconOut />
         <span className="sr-only">(새 창)</span>

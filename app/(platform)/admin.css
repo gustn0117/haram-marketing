@@ -1041,11 +1041,11 @@ textarea.hp-input {
   color: #fff;
   white-space: nowrap;
 }
-/* 일정 폼 — 상단 노출 줄 (검색어 · 영역 · 순위) */
+/* 일정 폼 — 상단 노출 줄 (검색어 · 영역) */
 .ad-top-head,
 .ad-top-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px 76px;
+  grid-template-columns: minmax(0, 1fr) 140px;
   gap: 8px;
 }
 .ad-top-head {

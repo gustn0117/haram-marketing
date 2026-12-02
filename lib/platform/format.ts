@@ -65,9 +65,6 @@ export const TOP_SURFACES: RankSurface[] = ["integrated", "blog", "cafe", "place
 /** 일정 하나에 넣는 상단 노출 검색어 줄 수 */
 export const TOP_ROWS = 3;
 
-/** 상단 노출 순위 — '1위' · 순위 없이 넣었으면 '상단' */
-export const topRankLabel = (rank: number | null) => (rank === null ? "상단" : `${rank}위`);
-
 /** 네이버에서 그 검색어의 그 영역 결과를 여는 주소 (휴대폰은 네이버가 모바일 검색으로 넘김) */
 export function naverSearchUrl(keyword: string, surface: RankSurface) {
   const query = encodeURIComponent(keyword);

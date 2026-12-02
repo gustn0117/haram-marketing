@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { WEEKDAYS, dayTitle, groupByDay, monthTitle, monthWeeks, shiftMonth, weekdayOf } from "@/lib/platform/calendar";
-import { SCHEDULE_KIND_LABEL, SCHEDULE_STATUS_LABEL, SURFACE_LABEL, topRankLabel } from "@/lib/platform/format";
+import { SCHEDULE_KIND_LABEL, SCHEDULE_STATUS_LABEL, SURFACE_LABEL } from "@/lib/platform/format";
 import type { ScheduleItem } from "@/lib/platform/types";
 import { IconOut } from "@/components/hall/icons";
 
@@ -183,9 +183,7 @@ export function ScheduleAgenda({
                       {item.top.map((row) => (
                         <span key={`${row.surface}-${row.keyword}`} className="sc-top-kw">
                           {row.keyword}
-                          <b>
-                            {SURFACE_LABEL[row.surface]} {topRankLabel(row.rank)}
-                          </b>
+                          <b>{SURFACE_LABEL[row.surface]}</b>
                         </span>
                       ))}
                     </p>

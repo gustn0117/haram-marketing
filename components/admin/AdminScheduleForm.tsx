@@ -13,7 +13,7 @@ const initialState: ScheduleFormState = { error: "", values: null };
 const topRows = (item: ScheduleItem | null): ScheduleFormValues["top"] =>
   Array.from({ length: TOP_ROWS }, (_, i) => {
     const row = item?.top[i];
-    return row ? { keyword: row.keyword, surface: row.surface, rank: row.rank === null ? "" : String(row.rank) } : { keyword: "", surface: "integrated", rank: "" };
+    return row ? { keyword: row.keyword, surface: row.surface } : { keyword: "", surface: "integrated" };
   });
 
 /* 하람 화면 — 일정 넣기 · 고치기 칸. 확인과 저장은 서버(lib/platform/schedule-actions.ts)가 하고,
@@ -151,7 +151,6 @@ export default function AdminScheduleForm({
           <div className="ad-top-head" aria-hidden="true">
             <span>검색어</span>
             <span>영역</span>
-            <span>순위</span>
           </div>
           {values.top.map((row, i) => (
             <div key={i} className="ad-top-row">
@@ -170,16 +169,6 @@ export default function AdminScheduleForm({
                   </option>
                 ))}
               </select>
-              <input
-                className="hp-input"
-                name={`top_rk_${i}`}
-                defaultValue={row.rank}
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={2}
-                autoComplete="off"
-                aria-label={`상단 노출 순위 ${i + 1}`}
-              />
             </div>
           ))}
           {item?.topAt ? (

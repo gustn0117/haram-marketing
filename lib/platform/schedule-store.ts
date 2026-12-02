@@ -5,7 +5,7 @@ import path from "node:path";
 import { isDay, isTime } from "./calendar";
 import { SCHEDULE_KINDS, TOP_SURFACES } from "./format";
 import { sampleSchedule } from "./sample";
-import type { ScheduleItem, TopRank } from "./types";
+import type { ScheduleItem, TopKeyword } from "./types";
 
 /* 마케팅 일정 저장 — JSON 파일 하나 (문의 저장 lib/inquiries.ts 와 같은 폴더).
    서버(Docker)에서는 DATA_DIR = /app/data 가 persistent-data 볼륨이라 재배포해도 남습니다.
@@ -21,24 +21,16 @@ export type ScheduleInput = Omit<ScheduleItem, "id" | "createdAt" | "updatedAt" 
 /** 나중에 더한 칸 (결과 링크 · 결과 글 제목 · 상단 노출) — 옛 파일에는 없을 수 있음 */
 type StoredItem = Omit<ScheduleItem, "link" | "linkTitle" | "top" | "topAt"> & { link?: unknown; linkTitle?: unknown; top?: unknown; topAt?: unknown };
 
-/** 상단 노출 검색어 — 모양이 맞는 것만, 최대 3개 */
-function topsOf(value: unknown): TopRank[] {
+/** 상단 노출 검색어 — 모양이 맞는 것만, 최대 3개 (예전에 넣은 순위 숫자는 버림) */
+function topsOf(value: unknown): TopKeyword[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter(
-      (row): row is TopRank =>
-        !!row &&
-        typeof row.keyword === "string" &&
-        row.keyword.length > 0 &&
-        row.keyword.length <= 30 &&
-        TOP_SURFACES.includes(row.surface) &&
-        (row.rank === null || (Number.isInteger(row.rank) && row.rank >= 1 && row.rank <= 99)),
-    )
+    .filter((row): row is TopKeyword => !!row && typeof row.keyword === "string" && row.keyword.length > 0 && row.keyword.length <= 30 && TOP_SURFACES.includes(row.surface))
     .slice(0, 3)
-    .map((row) => ({ keyword: row.keyword, surface: row.surface, rank: row.rank }));
+    .map((row) => ({ keyword: row.keyword, surface: row.surface }));
 }
 
-const sameTops = (a: TopRank[], b: TopRank[]) => JSON.stringify(a) === JSON.stringify(b);
+const sameTops = (a: TopKeyword[], b: TopKeyword[]) => JSON.stringify(a) === JSON.stringify(b);
 
 const isItem = (value: unknown): value is StoredItem => {
   const item = value as ScheduleItem;
