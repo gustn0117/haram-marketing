@@ -6,7 +6,14 @@ const hostPattern = new URL(siteUrl).host.replace(/\./g, "\\.");
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  experimental: {
+    // 웨딩홀 플랫폼 — 하람이 리포트 PDF(25MB까지) · 로고를 Server Action 으로 올림.
+    // proxy.ts 가 /dashboard 요청 본문을 한 번 담아 두므로 그 한도도 같이 올림 (기본 1MB · 10MB)
+    serverActions: { bodySizeLimit: "30mb" },
+    proxyClientMaxBodySize: "30mb",
+  },
   images: {
+    qualities: [75],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
     ],

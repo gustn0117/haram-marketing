@@ -4,7 +4,7 @@
    위: 샘플 안내 띠 · 작은 링크 줄 · 로고 + 검색 + 계정 · 가운데 메뉴(아래 1px 검은 선)
    좁은 화면(767px 이하): 위 막대가 붙어 있고 메뉴는 아래 탭바로.
    변동은 한국식 — 오름 빨강 ▲ · 내림 파랑 ▼ (화살표와 읽기용 글자 함께). 상태색(수집 중 초록 · 확인 중 주황)은 상태에만.
-   하람 관리자 화면은 platform.css(어두운 틀) 그대로.
+   하람 관리 화면도 이 흰 바탕을 그대로 쓰고, 관리용 조각만 admin.css 에 더합니다.
    ───────────────────────────────────────────────────────────── */
 
 /* 사이트 전체의 어두운 바탕 · 잡티 · 비네트를 이 화면에서는 끔 */
@@ -287,8 +287,8 @@ html:has(.hp) body::after {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #111;
   color: #fff;
@@ -297,13 +297,13 @@ html:has(.hp) body::after {
   line-height: 1;
 }
 .hp-avatar.is-lg {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   font-size: 18px;
 }
 .hp-avatar.is-xl {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   font-size: 27px;
 }
 .hp-account-menu {
@@ -522,6 +522,55 @@ html:has(.hp) body::after {
 }
 .hp-input[aria-invalid="true"] {
   border-color: var(--hp-up);
+}
+.hp-pending.is-top {
+  margin: 28px 0 20px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--hp-fill);
+  font-size: 14px;
+  color: #444;
+}
+.hp-form-done {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hp-ok);
+}
+.hp-form-done:empty {
+  display: none;
+}
+.hp-btn-note {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--hp-mute);
+}
+/* 순위 자료 연결 전 — 개요의 확인할 키워드 */
+.hp-kw-plain {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.hp-kw-plain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--hp-line);
+  border-radius: 12px;
+}
+.hp-kw-plain strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+.hp-kw-plain span {
+  font-size: 12.5px;
+  color: var(--hp-sub);
+}
+.hp-kw-plain small {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  color: var(--hp-mute);
 }
 .hp-pending {
   margin-top: 14px;
@@ -930,6 +979,87 @@ html:has(.hp) body::after {
   background: #e39200;
 }
 
+/* ── 하람의 '고객 화면으로 보기' 띠 ── */
+.hp-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 10px var(--hp-gutter);
+  background: #111;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #e9e9e9;
+  text-align: center;
+}
+.hp-preview strong {
+  margin-right: 10px;
+  font-weight: 700;
+  color: #fff;
+}
+.hp-preview button {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hp-preview button:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.hp-preview button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ── 하람 공지 (개요 맨 위) ── */
+.hp-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.hp-notices li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--hp-bone);
+}
+.hp-notice-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #111;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #fff;
+}
+.hp-notices p {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #222;
+  overflow-wrap: anywhere;
+}
+.hp-notice-date {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #6b675e;
+}
+
 /* ── 개요: 인사 · 요약 배너 · 바로가기 ── */
 .hp-hello {
   display: flex;
@@ -963,6 +1093,12 @@ html:has(.hp) body::after {
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr;
   gap: 16px;
+}
+.hp-banners.is-2 {
+  grid-template-columns: 1.3fr 1fr;
+}
+.hp-banners.is-1 {
+  grid-template-columns: minmax(0, 1fr);
 }
 .hp-banners > li {
   display: flex;
@@ -1092,8 +1228,8 @@ html:has(.hp) body::after {
   right: 16px;
   bottom: 14px;
   z-index: -1;
-  width: 118px;
-  height: 118px;
+  width: 128px;
+  height: 128px;
 }
 .hp-dots {
   display: flex;
@@ -1155,8 +1291,8 @@ html:has(.hp) body::after {
   background: var(--hp-fill);
 }
 .hp-pill-icon img {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
 }
 .hp-pill-icon svg {
   width: 19px;
@@ -1433,8 +1569,8 @@ html:has(.hp) body::after {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 80px;
+  height: 80px;
   border-radius: 20px;
   background: var(--hp-fill);
 }
@@ -1807,6 +1943,22 @@ html:has(.hp) body::after {
   font-size: 14.5px;
   color: var(--hp-sub);
 }
+.hp-report-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 12px;
+}
+.hp-report-facts dt {
+  font-size: 12.5px;
+  color: var(--hp-mute);
+}
+.hp-report-facts dd {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ── 로그인 ── */
 .hp-header.is-simple {
@@ -2088,6 +2240,12 @@ html:has(.hp) body::after {
   }
   .hp-banners > li:first-child {
     grid-column: 1 / -1;
+  }
+  .hp-banners.is-2 > li:first-child {
+    grid-column: auto;
+  }
+  .hp-banners.is-1 {
+    grid-template-columns: minmax(0, 1fr);
   }
   .hp-grid-2,
   .hp-ch-grid {
@@ -2380,8 +2538,8 @@ html:has(.hp) body::after {
     border-radius: 16px;
   }
   .hp-ch-icon img {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
   }
   .hp-ch-head .hp-status {
     position: absolute;

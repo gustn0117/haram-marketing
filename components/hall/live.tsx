@@ -7,16 +7,20 @@ import type { LiveSnapshot } from "@/lib/platform/types";
 
 /* 실시간 영역 — 처음 값은 서버가 그려 주고(LiveProvider initial), 그 뒤로 5초마다 /api/platform/live 를 다시 읽습니다.
    탭이 안 보이면 멈췄다가 다시 보이면 바로 읽습니다. 시각 · 'N초 전'은 1초마다 다시 셉니다.
+   하람이 화면 구성에서 실시간을 껐거나 숫자가 '연결 전'이면 값이 null 이라 각 조각은 아무것도 그리지 않습니다.
+   live.parts 로 방문 · 순위 확인 중 켜진 부분만 그립니다.
    움직임 줄이기 설정이면 깜빡임 · 숫자 강조를 끕니다(app/(platform)/analytics.css). */
 
 const POLL_MS = 5000;
 
 const LiveContext = createContext<LiveSnapshot | null>(null);
 
-export function LiveProvider({ initial, children }: { initial: LiveSnapshot; children: ReactNode }) {
+export function LiveProvider({ initial, children }: { initial: LiveSnapshot | null; children: ReactNode }) {
   const [live, setLive] = useState(initial);
+  const enabled = initial !== null;
 
   useEffect(() => {
+    if (!enabled) return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
@@ -24,7 +28,7 @@ export function LiveProvider({ initial, children }: { initial: LiveSnapshot; chi
       if (document.visibilityState === "visible") {
         try {
           const response = await fetch("/api/platform/live", { cache: "no-store" });
-          if (response.ok && !stopped) setLive((await response.json()) as LiveSnapshot);
+          if (response.ok && !stopped) setLive((await response.json()) as LiveSnapshot | null);
         } catch {
           // 잠깐 끊겨도 다음 차례에 다시 읽음
         }
@@ -41,25 +45,26 @@ export function LiveProvider({ initial, children }: { initial: LiveSnapshot; chi
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [enabled]);
 
   return <LiveContext.Provider value={live}>{children}</LiveContext.Provider>;
 }
 
+/** 실시간 값 — 꺼져 있으면 null */
 function useLive() {
-  const live = useContext(LiveContext);
-  if (!live) throw new Error("LiveProvider 안에서만 씁니다.");
-  return live;
+  return useContext(LiveContext);
 }
 
 /** 1초마다 바뀌는 지금 시각 — 처음에는 서버 값 시각으로 그려 화면이 어긋나지 않게 */
 function useNow() {
   const live = useLive();
-  const [now, setNow] = useState(() => Date.parse(live.at));
+  const on = live !== null;
+  const [now, setNow] = useState(() => (live ? Date.parse(live.at) : 0));
   useEffect(() => {
+    if (!on) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [on]);
   return now;
 }
 
@@ -115,15 +120,17 @@ export function LiveBadge({ label = "실시간" }: { label?: string }) {
   );
 }
 
-/** 개요 맨 위 한 줄 — 지금 방문 중 · 오늘 방문 · 오늘 페이지뷰 · 순위 확인 */
-export function LiveStrip({ hasHomepage }: { hasHomepage: boolean }) {
+/** 개요 맨 위 한 줄 — 지금 방문 중 · 오늘 방문 · 오늘 페이지뷰 · 순위 확인 (켜진 부분만) */
+export function LiveStrip() {
   const live = useLive();
   const now = useNow();
+  if (!live) return null;
   const last = live.checks[0];
+  const visits = live.parts.visits;
   return (
     <section className="lv-strip" aria-label="실시간 현황">
       <LiveBadge />
-      {hasHomepage ? (
+      {visits ? (
         <>
           <p className="lv-strip-item">
             <span>지금 방문 중</span>
@@ -155,7 +162,7 @@ export function LiveStrip({ hasHomepage }: { hasHomepage: boolean }) {
           </strong>
         </p>
       ) : null}
-      <LiveSource what={hasHomepage ? "방문과 검색 순위를" : "검색 순위를"} />
+      <LiveSource what={visits && live.parts.ranks ? "방문과 검색 순위를" : visits ? "홈페이지 방문을" : "검색 순위를"} />
     </section>
   );
 }
@@ -193,6 +200,7 @@ function MinuteBars({ minutes }: { minutes: number[] }) {
 export function RealtimePanel({ site }: { site: string }) {
   const live = useLive();
   const now = useNow();
+  if (!live?.parts.visits) return null;
   return (
     <section className="lv-panel" aria-labelledby="lv-panel-title">
       <div className="lv-panel-head">
@@ -277,7 +285,7 @@ export function RealtimePanel({ site }: { site: string }) {
 export function RankChecker() {
   const live = useLive();
   const now = useNow();
-  if (!live.checking) return null;
+  if (!live?.checking) return null;
   const started = Date.parse(live.checking.startedAt);
   const progress = Math.min(1, Math.max(0, (now - started) / (live.checking.seconds * 1000)));
   return (
@@ -329,6 +337,7 @@ export function RankChecker() {
 export function CheckedAgo({ keywordId }: { keywordId: string }) {
   const live = useLive();
   const now = useNow();
+  if (!live) return <span className="lv-cell">—</span>;
   if (live.checking?.keywordId === keywordId) {
     return (
       <span className="lv-cell is-checking">
@@ -345,6 +354,6 @@ export function CheckedAgo({ keywordId }: { keywordId: string }) {
 export function LastCheck() {
   const live = useLive();
   const now = useNow();
-  const last = live.checks[0];
+  const last = live?.checks[0];
   return last ? <span className="lv-last">마지막 확인 {ago(last.at, now)}</span> : null;
 }

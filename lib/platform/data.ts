@@ -1,48 +1,243 @@
 import "server-only";
 import { cache } from "react";
-import { SAMPLE_HALLS, sampleChannels, sampleFreshness, sampleKeywords, sampleLive, sampleReports, sampleTraffic } from "./sample";
+import { company } from "@/lib/content";
 import { byWhen, todayKst } from "./calendar";
+import { CHANNEL_METRICS } from "./format";
+import { pendingKeywordRows, sampleKeywordRows, sampleLive, sampleTraffic } from "./sample";
 import { readSchedule } from "./schedule-store";
+import { DEFAULT_SETTINGS } from "./settings";
+import { readPlatformData } from "./store";
+import type { Channel, ChannelRecord, ChannelStatus, Freshness, Hall, HallRecord, KeywordRecord, NoticeRecord, Report, ReportRecord } from "./types";
 
-/* 화면이 부르는 자료 함수 — 지금은 전부 샘플(lib/platform/sample.ts)을 돌려줍니다.
+/* 화면이 부르는 자료 함수.
+   - 하람이 관리 화면에서 넣은 값(웨딩홀 · 채널 · 키워드 · 리포트 · 공지 · 화면 구성): lib/platform/store.ts
+   - 마케팅 일정: lib/platform/schedule-store.ts
+   - 키워드 순위 · 홈페이지 방문 · 실시간 숫자: 화면 구성에서 '샘플 숫자'면 lib/platform/sample.ts, '연결 전'이면 숫자 없음
 
-   웨딩홀 화면에서는 hallId 를 로그인 세션에서 꺼낸 값만 넘깁니다(lib/platform/dal.ts 의 requireHall).
-   주소창 값으로 다른 웨딩홀 자료를 열 수 없게 하기 위해서입니다. 웨딩홀 목록(listHalls)은 하람 계정 전용입니다.
+   웨딩홀 화면에서는 hallId 를 로그인 세션(또는 하람의 '고객 화면으로 보기')에서 꺼낸 값만 넘깁니다(lib/platform/dal.ts).
+   주소창 값으로 다른 웨딩홀 자료를 열 수 없게 하기 위해서입니다. list…Records · listHalls 는 하람 계정 전용입니다.
 
    실제 출처를 붙일 자리
-   - 키워드 순위 · 월 검색량 · 블로그 · 플레이스 숫자: PC 순위 프로그램(ranktracker)이 광고주별로 모은 자료를
-     서버로 동기화해서 읽음. 웨딩홀과 광고주는 Hall.trackerClientId 로 연결
+   - 키워드 순위 · 월 검색량: PC 순위 프로그램(ranktracker)이 광고주별로 모은 자료를 서버로 동기화. 웨딩홀과 광고주는 Hall.trackerClientId
    - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)
-   - 플레이스 조회수: 공식 연동이 없어 하람이 직접 입력
    - 인스타그램 도달 · 반응: Meta 연동
-   - 월간 리포트: 하람이 올린 PDF
-   마케팅 일정은 샘플이 아니라 하람이 넣은 값입니다(lib/platform/schedule-store.ts, 파일 저장).
-   웨딩홀에게 보내지 않는 값: 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP */
+   웨딩홀에게 보내지 않는 값: 비밀번호 해시 · 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP */
 
 /** 방문 분석 기간 (일) */
 export const TRAFFIC_RANGES = [7, 30, 90] as const;
 export type TrafficRange = (typeof TRAFFIC_RANGES)[number];
 
-export const getHall = cache(async (hallId: string) => SAMPLE_HALLS.find((hall) => hall.id === hallId) ?? null);
+const byOrder = (a: { order: number; createdAt: string }, b: { order: number; createdAt: string }) =>
+  a.order - b.order || a.createdAt.localeCompare(b.createdAt);
+
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+/* ── 웨딩홀 ── */
+
+/** 하람만 보는 원본 (비밀번호 해시 · 내부 메모 포함) — 웨딩홀 화면에는 getHall */
+export const getHallRecord = cache(async (hallId: string) => (await readPlatformData()).halls.find((hall) => hall.id === hallId) ?? null);
+
+/** 웨딩홀 화면에 내려도 되는 값만 */
+export function toHall(record: HallRecord): Hall {
+  return {
+    id: record.id,
+    name: record.name,
+    region: record.region,
+    loginId: record.loginId,
+    services: record.services,
+    contractStart: record.contractStart,
+    contractEnd: record.contractEnd,
+    manager: record.manager,
+    managerPhone: record.managerPhone,
+    status: record.status,
+    trackerClientId: record.trackerClientId,
+    logo: record.logo,
+  };
+}
+
+export const getHall = cache(async (hallId: string) => {
+  const record = await getHallRecord(hallId);
+  return record ? toHall(record) : null;
+});
+
+/** 웨딩홀 화면 구성 */
+export const getSettings = cache(async (hallId: string) => (await getHallRecord(hallId))?.settings ?? DEFAULT_SETTINGS);
+
+/** '담당자에게 전화하기' 번호 — 웨딩홀마다 넣은 번호 → 하람 기본 번호 → 회사 대표 번호 */
+export const getContactPhone = cache(async (hallId: string | null) => {
+  const data = await readPlatformData();
+  const hall = hallId ? data.halls.find((item) => item.id === hallId) : null;
+  return hall?.managerPhone || data.admin.phone || company.phone;
+});
 
 /** 하람 계정 전용 — 부르기 전에 requireAdmin() */
 export async function listHalls() {
-  return SAMPLE_HALLS;
+  return (await readPlatformData()).halls;
 }
 
-export const getChannels = cache(async (hallId: string) => sampleChannels(hallId));
+/* ── 채널 ── */
 
-export const getKeywords = cache(async (hallId: string) => sampleKeywords(hallId));
+/** 하람 계정 전용 — 웨딩홀 한 곳의 채널 원본 (순서대로) */
+export async function listChannelRecords(hallId: string) {
+  return (await readPlatformData()).channels.filter((item) => item.hallId === hallId).sort(byOrder);
+}
 
+/** 숫자가 비었을 때 칸에 쓰는 말 */
+const emptyNote = (status: ChannelStatus) => (status === "pending" ? "확인 중" : status === "planned" ? "연동 후" : "입력 전");
+
+function toChannel(record: ChannelRecord, homepage: { visits: number; pageviews: number } | null): Channel {
+  const base = { id: record.id, kind: record.kind, label: record.label, url: record.url, status: record.status };
+  if (record.kind === "homepage") {
+    return {
+      ...base,
+      metrics: CHANNEL_METRICS.homepage.map((metric, i) => ({
+        label: metric.label,
+        value: homepage ? (i === 0 ? homepage.visits : homepage.pageviews) : null,
+        unit: metric.unit,
+        note: homepage ? undefined : record.status === "pending" ? "확인 중" : "연결 전",
+      })),
+      updatedAt: homepage ? minutesAgo(4) : null,
+    };
+  }
+  return {
+    ...base,
+    metrics: CHANNEL_METRICS[record.kind].map((metric) => {
+      const value = record.values[metric.key] ?? null;
+      return { label: metric.label, value, unit: metric.unit, note: value === null ? emptyNote(record.status) : undefined };
+    }),
+    updatedAt: record.updatedAt,
+  };
+}
+
+/** 웨딩홀 화면의 채널 — 홈페이지 방문 숫자는 '샘플 숫자'일 때만 */
+export const getChannels = cache(async (hallId: string) => {
+  const [records, settings] = await Promise.all([listChannelRecords(hallId), getSettings(hallId)]);
+  const sample = settings.trafficData === "sample" ? sampleTraffic(hallId, 30) : null;
+  const homepage = sample ? { visits: sample.totalVisits, pageviews: sample.pageviews } : null;
+  return records.map((record) => toChannel(record, record.status === "pending" ? null : homepage));
+});
+
+/* ── 키워드 ── */
+
+/** 하람 계정 전용 — 웨딩홀 한 곳의 키워드 원본 (숨긴 것 포함, 순서대로) */
+export async function listKeywordRecords(hallId: string) {
+  return (await readPlatformData()).keywords.filter((item) => item.hallId === hallId).sort(byOrder);
+}
+
+/** 웨딩홀 화면의 키워드 — '보이기'만, 순위는 '샘플 숫자'면 샘플 · '연결 전'이면 없음 */
+export const getKeywords = cache(async (hallId: string) => {
+  const [records, settings] = await Promise.all([listKeywordRecords(hallId), getSettings(hallId)]);
+  const shown: KeywordRecord[] = records.filter((item) => item.visible);
+  return settings.rankData === "sample" ? sampleKeywordRows(hallId, shown) : pendingKeywordRows(shown);
+});
+
+/* ── 홈페이지 방문 ── */
+
+/** 기간 분석 (어제까지) — 화면 구성이 '샘플 숫자'일 때만 부릅니다 */
 export const getTraffic = cache(async (hallId: string, days: TrafficRange) => sampleTraffic(hallId, days));
 
-export const getReports = cache(async (hallId: string) => sampleReports(hallId));
+/* ── 월간 리포트 ── */
 
-export const getFreshness = cache(async (hallId: string) => sampleFreshness(hallId));
+/** 하람 계정 전용 — 웨딩홀 한 곳의 리포트 원본 (최근 달부터) */
+export async function listReportRecords(hallId: string) {
+  return (await readPlatformData()).reports
+    .filter((item) => item.hallId === hallId)
+    .sort((a, b) => b.month.localeCompare(a.month) || b.publishAt.localeCompare(a.publishAt));
+}
 
-/** 실시간 — 지금 방문 중 · 오늘 방문 · 최근 방문 · 순위 확인. 화면은 5초마다 /api/platform/live 로 다시 받습니다
-   (실제 출처: 방문 수집기의 방문 기록 · PC 순위 프로그램의 확인 시각) */
-export const getLive = cache(async (hallId: string) => sampleLive(hallId));
+/** 리포트가 웨딩홀 화면에 어떻게 보이는지 — 공개일이 지났으면 ready, 아니면 '준비 중'으로 보이거나(preparing) 숨김(hidden) */
+export function reportState(report: ReportRecord, today = todayKst()) {
+  return report.publishAt <= today ? "ready" : report.showBefore ? "preparing" : "hidden";
+}
+
+/** 웨딩홀 화면의 리포트 — 공개됐거나 '준비 중'으로 보이는 것만 */
+export const getReports = cache(async (hallId: string): Promise<Report[]> => {
+  const today = todayKst();
+  return (await listReportRecords(hallId)).flatMap((record) => {
+    const state = reportState(record, today);
+    if (state === "hidden") return [];
+    return [
+      {
+        id: record.id,
+        month: record.month,
+        status: state,
+        publishAt: record.publishAt,
+        summary: record.summary,
+        highlights: state === "ready" ? record.highlights : [],
+        file:
+          state === "ready" && record.file
+            ? { name: record.file.name, size: record.file.size, href: `/api/platform/files/reports/${record.file.stored}` }
+            : null,
+        link: state === "ready" ? record.link : "",
+      },
+    ];
+  });
+});
+
+/** 하람 계정 전용 — 리포트 하나 */
+export async function getReportRecord(id: string) {
+  return (await readPlatformData()).reports.find((item) => item.id === id) ?? null;
+}
+
+/* ── 공지 ── */
+
+/** 공지가 지금 보이는지 */
+export const noticeState = (notice: NoticeRecord, today = todayKst()) =>
+  notice.from > today ? "scheduled" : notice.until && notice.until < today ? "ended" : "active";
+
+/** 웨딩홀 화면의 공지 — 오늘 보이는 것만 (모든 웨딩홀 공지 + 이 웨딩홀 공지) */
+export const getNotices = cache(async (hallId: string) => {
+  const today = todayKst();
+  return (await readPlatformData()).notices
+    .filter((item) => (item.hallId === null || item.hallId === hallId) && noticeState(item, today) === "active")
+    .sort((a, b) => b.from.localeCompare(a.from) || b.createdAt.localeCompare(a.createdAt))
+    .map((item) => ({ id: item.id, text: item.text, from: item.from, until: item.until }));
+});
+
+/** 하람 계정 전용 — 모든 공지 */
+export async function listNotices() {
+  return [...(await readPlatformData()).notices].sort((a, b) => b.from.localeCompare(a.from) || b.createdAt.localeCompare(a.createdAt));
+}
+
+/* ── 실시간 ── */
+
+/** 실시간 — 화면 구성에서 실시간을 켜고, 방문 · 순위 숫자가 '샘플 숫자'인 부분만. 보여 줄 게 없으면 null.
+   화면은 5초마다 /api/platform/live 로 다시 받습니다 (실제 출처: 방문 수집기의 방문 기록 · PC 순위 프로그램의 확인 시각) */
+export const getLive = cache(async (hallId: string) => {
+  const settings = await getSettings(hallId);
+  if (!settings.live) return null;
+  const [channels, keywords] = await Promise.all([getChannels(hallId), getKeywords(hallId)]);
+  const parts = {
+    visits: settings.menus.traffic && settings.trafficData === "sample" && channels.some((item) => item.kind === "homepage" && item.status !== "pending"),
+    ranks: settings.menus.keywords && settings.rankData === "sample" && keywords.length > 0,
+  };
+  if (!parts.visits && !parts.ranks) return null;
+  return sampleLive(hallId, parts.ranks ? keywords : [], parts);
+});
+
+/* ── 자료 기준 시각 ── */
+
+export const getFreshness = cache(async (hallId: string): Promise<Freshness[]> => {
+  const [settings, channels, live] = await Promise.all([getSettings(hallId), getChannels(hallId), getLive(hallId)]);
+  const rows: Freshness[] = [];
+  if (settings.menus.keywords) {
+    rows.push({
+      label: "키워드 순위",
+      source: "PC 순위 프로그램",
+      at: settings.rankData === "sample" ? (live?.checks[0]?.at ?? minutesAgo(3 * 60 + 12)) : null,
+    });
+  }
+  const find = (kind: Channel["kind"]) => channels.find((item) => item.kind === kind);
+  const homepage = find("homepage");
+  if (homepage) rows.push({ label: "홈페이지 방문", source: "하람 방문 수집", at: homepage.updatedAt ? (live?.visits[0]?.at ?? homepage.updatedAt) : null });
+  const blog = find("blog");
+  if (blog) rows.push({ label: "블로그 숫자", source: "네이버 블로그", at: blog.updatedAt });
+  const place = find("place");
+  if (place) rows.push({ label: "플레이스 리뷰", source: "네이버 플레이스", at: place.updatedAt });
+  const instagram = find("instagram");
+  if (instagram) rows.push({ label: "인스타그램", source: instagram.status === "planned" ? "Meta 연동 전" : "인스타그램", at: instagram.updatedAt });
+  return rows;
+});
 
 /* ── 마케팅 일정 ── */
 
@@ -68,6 +263,13 @@ export async function listMonthSchedule(month: string, hallId?: string) {
   return (await readAllSchedule())
     .filter((item) => item.date.startsWith(month) && (!hallId || item.hallId === hallId))
     .sort(byWhen);
+}
+
+/** 하람 계정 전용 — 모든 웨딩홀의 다가오는 예정 일정. 부르기 전에 requireAdmin() */
+export async function listUpcomingAll(days: number) {
+  const today = todayKst();
+  const until = new Date(Date.parse(`${today}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+  return (await readAllSchedule()).filter((item) => item.status === "planned" && item.date >= today && item.date <= until).sort(byWhen);
 }
 
 /** 하람 계정 전용 — 웨딩홀 한 곳의 다가오는 일정 (상세 화면). 부르기 전에 requireAdmin() */

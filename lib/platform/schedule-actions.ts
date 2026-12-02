@@ -27,13 +27,15 @@ export type ScheduleFormState = { error: string; values: ScheduleFormValues | nu
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
 
-/** 처리 뒤 돌아갈 일정 화면 — 보던 달과 웨딩홀 거르기를 그대로 */
+/** 처리 뒤 돌아갈 일정 화면 — 전체 일정(/dashboard/calendar) 또는 웨딩홀 한 곳의 일정 탭. 보던 달과 웨딩홀 거르기를 그대로 */
 function backTo(formData: FormData, month: string, notice: string) {
+  const base = field(formData, "back");
+  const path = /^\/dashboard(\/[a-z0-9-]+){1,3}$/.test(base) ? base : "/dashboard/calendar";
   const params = new URLSearchParams({ m: month });
   const hall = field(formData, "viewHall");
   if (/^[a-z0-9-]{1,40}$/.test(hall)) params.set("hall", hall);
   params.set("notice", notice);
-  return `/dashboard/schedule?${params}`;
+  return `${path}?${params}`;
 }
 
 const viewMonth = (formData: FormData) => {

@@ -1,26 +1,30 @@
 import "server-only";
 import { num } from "./format";
 import { isDay, shiftMonth } from "./calendar";
+import { DEFAULT_SETTINGS } from "./settings";
 import type {
-  Channel,
-  ChannelKind,
+  ChannelRecord,
   DayValue,
-  Freshness,
   Hall,
+  KeywordRecord,
   KeywordRow,
   LiveSnapshot,
+  PlatformData,
   RankPoint,
   RankSurface,
-  Report,
+  ReportRecord,
   ScheduleItem,
   ScheduleKind,
   Traffic,
 } from "./types";
 
-/* 샘플 자료 — 틀 단계에서 화면을 채우는 값입니다. 숫자는 실제 수치가 아닙니다.
+/* 샘플 자료 — 숫자는 실제 수치가 아닙니다.
+   1) 처음 값(seedData): 저장 파일(platform-data.json)이 아직 없을 때 쓰는 웨딩홀 · 채널 · 키워드 · 리포트.
+      하람이 관리 화면에서 처음 저장하면 이 값이 파일에 들어가고, 그 뒤로는 파일 값을 씁니다.
+   2) 샘플 숫자: 화면 구성에서 '샘플 숫자'로 둔 웨딩홀의 키워드 순위 · 홈페이지 방문 · 실시간.
    (아르떼벨라는 실제 웨딩홀이라 이름 · 로고 · 채널 주소는 실제 값이고, 숫자만 샘플입니다.)
-   날짜는 오늘(한국 시간)을 기준으로 만들어 언제 열어도 최근 기간처럼 보입니다.
-   숫자는 웨딩홀마다 고정된 난수로 만들어 새로고침해도 바뀌지 않습니다. */
+   날짜는 오늘(한국 시간)을 기준으로 만들어 언제 열어도 최근 기간처럼 보이고,
+   숫자는 웨딩홀 · 키워드마다 고정된 난수로 만들어 새로고침해도 바뀌지 않습니다. */
 
 export const SAMPLE_HALLS: Hall[] = [
   {
@@ -71,7 +75,7 @@ export const SAMPLE_HALLS: Hall[] = [
     manager: "하람 담당자",
     status: "active",
     trackerClientId: null,
-    logo: "/images/platform/halls/artebella.png",
+    logo: "/images/platform/halls/artebella",
   },
 ];
 
@@ -259,223 +263,217 @@ function rankHistory(seedText: string, current: number, change: number): RankPoi
   }));
 }
 
-export function sampleKeywords(hallId: string): KeywordRow[] {
-  return (KEYWORDS[hallId] ?? []).map((seed, i) => {
-    const primary = seed.primary ?? "integrated";
-    const current = seed.ranks[primary];
+/** 순위 확인 영역 순서 */
+const SURFACE_ORDER: RankSurface[] = ["integrated", "blog", "place", "cafe"];
+
+/** 키워드 하나의 샘플 순위 — 처음 값(KEYWORDS)에 있으면 그 값, 하람이 새로 넣은 키워드는 고정 난수 */
+function sampleSeed(hallId: string, keyword: string) {
+  const found = KEYWORDS[hallId]?.find((seed) => seed.keyword === keyword);
+  const random = seeded(`kw:${hallId}:${keyword}`);
+  const ranks = Object.fromEntries(
+    SURFACE_ORDER.map((surface) => {
+      const roll = random();
+      const value = 1 + Math.floor(random() * 24);
+      const own = found?.ranks[surface];
+      return [surface, own !== undefined ? own : roll < 0.08 ? null : value];
+    }),
+  ) as Record<RankSurface, number | null>;
+  const change = found ? found.change : Math.round((random() - 0.5) * 6);
+  return { ranks, change };
+}
+
+/** 하람이 정한 키워드 → 웨딩홀 화면 행 (순위는 샘플) */
+export function sampleKeywordRows(hallId: string, records: KeywordRecord[]): KeywordRow[] {
+  return records.map((record) => {
+    const surfaces = record.surfaces.length ? record.surfaces : (["integrated"] as RankSurface[]);
+    const primary = surfaces.includes(record.primary) ? record.primary : surfaces[0];
+    const seed = sampleSeed(hallId, record.keyword);
+    const ranks: KeywordRow["ranks"] = {};
+    for (const surface of SURFACE_ORDER) if (surfaces.includes(surface)) ranks[surface] = seed.ranks[surface];
+    const current = ranks[primary];
     return {
-      id: `kw-${i + 1}`,
-      keyword: seed.keyword,
-      monthlySearches: seed.searches,
-      ranks: seed.ranks,
+      id: record.id,
+      keyword: record.keyword,
+      monthlySearches: record.monthlySearches,
+      ranks,
       change7d: seed.change,
       primary,
-      history: typeof current === "number" ? rankHistory(`rank:${hallId}:${seed.keyword}`, current, seed.change) : [],
+      history: typeof current === "number" ? rankHistory(`rank:${hallId}:${record.keyword}`, current, seed.change) : [],
     };
   });
 }
 
-/* ── 등록한 채널 ── */
-
-export function sampleChannels(hallId: string): Channel[] {
-  const visits = sampleTraffic(hallId, 30);
-  const homepage = (id: string, url: string, label = "웨딩홀 홈페이지"): Channel => ({
-    id,
-    kind: "homepage",
-    label,
-    url,
-    status: "collecting",
-    metrics: [
-      { label: "최근 30일 방문", value: visits.totalVisits, unit: "회" },
-      { label: "페이지뷰", value: visits.pageviews, unit: "회" },
-    ],
-    updatedAt: minutesAgo(4),
-  });
-
-  if (hallId === "hall-1") {
-    return [
-      homepage("ch-1-home", "https://hall.example.com"),
-      {
-        id: "ch-1-blog",
-        kind: "blog",
-        label: "네이버 블로그",
-        url: "https://blog.naver.com/sample_hall",
-        status: "collecting",
-        metrics: [
-          { label: "어제 방문자", value: 312, unit: "명" },
-          { label: "이웃", value: 1284, unit: "명" },
-          { label: "최근 30일 발행", value: 12, unit: "건" },
-        ],
-        updatedAt: minutesAgo(9 * 60 + 10),
-      },
-      {
-        id: "ch-1-place",
-        kind: "place",
-        label: "네이버 플레이스",
-        url: "https://map.naver.com/p/entry/place/sample",
-        status: "collecting",
-        metrics: [
-          { label: "방문자 리뷰", value: 1204, unit: "개" },
-          { label: "블로그 리뷰", value: 386, unit: "개" },
-          { label: "조회수", value: null, note: "직접 입력" },
-        ],
-        updatedAt: minutesAgo(6 * 60 + 5),
-      },
-      {
-        id: "ch-1-insta",
-        kind: "instagram",
-        label: "인스타그램",
-        url: "https://www.instagram.com/sample_hall",
-        status: "planned",
-        metrics: [
-          { label: "게시물 도달", value: null, note: "연동 후" },
-          { label: "반응", value: null, note: "연동 후" },
-        ],
-        updatedAt: null,
-      },
-    ];
-  }
-
-  if (hallId === "hall-2") {
-    return [
-      homepage("ch-2-home", "https://convention.example.com"),
-      {
-        id: "ch-2-blog",
-        kind: "blog",
-        label: "네이버 블로그",
-        url: "https://blog.naver.com/sample_convention",
-        status: "collecting",
-        metrics: [
-          { label: "어제 방문자", value: 147, unit: "명" },
-          { label: "이웃", value: 516, unit: "명" },
-          { label: "최근 30일 발행", value: 8, unit: "건" },
-        ],
-        updatedAt: minutesAgo(9 * 60 + 10),
-      },
-      {
-        id: "ch-2-place",
-        kind: "place",
-        label: "네이버 플레이스",
-        url: "https://map.naver.com/p/entry/place/sample2",
-        status: "pending",
-        metrics: [
-          { label: "방문자 리뷰", value: null, note: "확인 중" },
-          { label: "블로그 리뷰", value: null, note: "확인 중" },
-        ],
-        updatedAt: null,
-      },
-    ];
-  }
-
-  if (hallId === "hall-artebella") {
-    return [
-      homepage("ch-ab-home", "https://artebella.co.kr", "아르떼벨라 홈페이지"),
-      {
-        id: "ch-ab-blog",
-        kind: "blog",
-        label: "네이버 블로그",
-        url: "https://blog.naver.com/ysho5858998",
-        status: "collecting",
-        metrics: [
-          { label: "어제 방문자", value: 268, unit: "명" },
-          { label: "이웃", value: 2140, unit: "명" },
-          { label: "최근 30일 발행", value: 14, unit: "건" },
-        ],
-        updatedAt: minutesAgo(8 * 60 + 40),
-      },
-      {
-        id: "ch-ab-place",
-        kind: "place",
-        label: "네이버 플레이스",
-        url: "https://naver.me/FVFetj0k",
-        status: "collecting",
-        metrics: [
-          { label: "방문자 리뷰", value: 932, unit: "개" },
-          { label: "블로그 리뷰", value: 518, unit: "개" },
-          { label: "조회수", value: null, note: "직접 입력" },
-        ],
-        updatedAt: minutesAgo(5 * 60 + 20),
-      },
-      {
-        id: "ch-ab-insta",
-        kind: "instagram",
-        label: "인스타그램",
-        url: "https://www.instagram.com/artebella_wedding",
-        status: "planned",
-        metrics: [
-          { label: "게시물 도달", value: null, note: "연동 후" },
-          { label: "반응", value: null, note: "연동 후" },
-        ],
-        updatedAt: null,
-      },
-    ];
-  }
-
-  if (hallId === "hall-3") {
-    return [
-      {
-        id: "ch-3-insta",
-        kind: "instagram",
-        label: "인스타그램",
-        url: "https://www.instagram.com/sample_garden",
-        status: "planned",
-        metrics: [
-          { label: "게시물 도달", value: null, note: "연동 후" },
-          { label: "반응", value: null, note: "연동 후" },
-        ],
-        updatedAt: null,
-      },
-    ];
-  }
-
-  return [];
+/** 순위 자료가 '연결 전'일 때 — 키워드와 영역만, 숫자 없음 */
+export function pendingKeywordRows(records: KeywordRecord[]): KeywordRow[] {
+  return records.map((record) => ({
+    id: record.id,
+    keyword: record.keyword,
+    monthlySearches: record.monthlySearches,
+    ranks: {},
+    change7d: null,
+    primary: record.surfaces.includes(record.primary) ? record.primary : (record.surfaces[0] ?? "integrated"),
+    history: [],
+  }));
 }
 
-/* ── 자료 기준 시각 ── */
+/* ── 처음 값 — 저장 파일이 아직 없을 때 ── */
 
-const FRESHNESS: Record<ChannelKind, Omit<Freshness, "at"> & { minutes: number | null }> = {
-  homepage: { label: "홈페이지 방문", source: "하람 방문 수집", minutes: 4 },
-  blog: { label: "블로그 숫자", source: "네이버 블로그", minutes: 9 * 60 + 10 },
-  place: { label: "플레이스 리뷰", source: "네이버 플레이스", minutes: 6 * 60 + 5 },
-  instagram: { label: "인스타그램", source: "Meta 연동 전", minutes: null },
+type ChannelSeed = Omit<ChannelRecord, "hallId" | "order" | "createdAt" | "from"> & { minutes: number | null };
+
+const CHANNEL_SEEDS: Record<string, ChannelSeed[]> = {
+  "hall-1": [
+    { id: "ch-1-home", kind: "homepage", label: "웨딩홀 홈페이지", url: "https://hall.example.com", status: "collecting", values: {}, updatedAt: null, minutes: null },
+    {
+      id: "ch-1-blog",
+      kind: "blog",
+      label: "네이버 블로그",
+      url: "https://blog.naver.com/sample_hall",
+      status: "collecting",
+      values: { yesterday: 312, neighbors: 1284, posts30: 12 },
+      updatedAt: null,
+      minutes: 9 * 60 + 10,
+    },
+    {
+      id: "ch-1-place",
+      kind: "place",
+      label: "네이버 플레이스",
+      url: "https://map.naver.com/p/entry/place/sample",
+      status: "collecting",
+      values: { visitorReviews: 1204, blogReviews: 386, views: null },
+      updatedAt: null,
+      minutes: 6 * 60 + 5,
+    },
+    { id: "ch-1-insta", kind: "instagram", label: "인스타그램", url: "https://www.instagram.com/sample_hall", status: "planned", values: {}, updatedAt: null, minutes: null },
+  ],
+  "hall-2": [
+    { id: "ch-2-home", kind: "homepage", label: "웨딩홀 홈페이지", url: "https://convention.example.com", status: "collecting", values: {}, updatedAt: null, minutes: null },
+    {
+      id: "ch-2-blog",
+      kind: "blog",
+      label: "네이버 블로그",
+      url: "https://blog.naver.com/sample_convention",
+      status: "collecting",
+      values: { yesterday: 147, neighbors: 516, posts30: 8 },
+      updatedAt: null,
+      minutes: 9 * 60 + 10,
+    },
+    { id: "ch-2-place", kind: "place", label: "네이버 플레이스", url: "https://map.naver.com/p/entry/place/sample2", status: "pending", values: {}, updatedAt: null, minutes: null },
+  ],
+  "hall-3": [
+    { id: "ch-3-insta", kind: "instagram", label: "인스타그램", url: "https://www.instagram.com/sample_garden", status: "planned", values: {}, updatedAt: null, minutes: null },
+  ],
+  "hall-artebella": [
+    { id: "ch-ab-home", kind: "homepage", label: "아르떼벨라 홈페이지", url: "https://artebella.co.kr", status: "collecting", values: {}, updatedAt: null, minutes: null },
+    {
+      id: "ch-ab-blog",
+      kind: "blog",
+      label: "네이버 블로그",
+      url: "https://blog.naver.com/ysho5858998",
+      status: "collecting",
+      values: { yesterday: 268, neighbors: 2140, posts30: 14 },
+      updatedAt: null,
+      minutes: 8 * 60 + 40,
+    },
+    {
+      id: "ch-ab-place",
+      kind: "place",
+      label: "네이버 플레이스",
+      url: "https://naver.me/FVFetj0k",
+      status: "collecting",
+      values: { visitorReviews: 932, blogReviews: 518, views: null },
+      updatedAt: null,
+      minutes: 5 * 60 + 20,
+    },
+    { id: "ch-ab-insta", kind: "instagram", label: "인스타그램", url: "https://www.instagram.com/artebella_wedding", status: "planned", values: {}, updatedAt: null, minutes: null },
+  ],
 };
 
-export function sampleFreshness(hallId: string): Freshness[] {
-  const kinds = new Set(sampleChannels(hallId).map((channel) => channel.kind));
-  const live = sampleLive(hallId);
-  const rows: Freshness[] = [{ label: "키워드 순위", source: "PC 순위 프로그램", at: live.checks[0]?.at ?? minutesAgo(3 * 60 + 12) }];
-  for (const kind of ["homepage", "blog", "place", "instagram"] as const) {
-    if (!kinds.has(kind)) continue;
-    const { minutes, ...row } = FRESHNESS[kind];
-    const at = kind === "homepage" ? (live.visits[0]?.at ?? minutesAgo(minutes ?? 4)) : minutes === null ? null : minutesAgo(minutes);
-    rows.push({ ...row, at });
-  }
-  return rows;
+function seedChannels(): ChannelRecord[] {
+  return SAMPLE_HALLS.flatMap((hall) =>
+    (CHANNEL_SEEDS[hall.id] ?? []).map(({ minutes, ...seed }, order) => ({
+      ...seed,
+      hallId: hall.id,
+      updatedAt: minutes === null ? null : minutesAgo(minutes),
+      from: "admin" as const,
+      order,
+      createdAt: `${hall.contractStart}T00:00:00.000Z`,
+    })),
+  );
 }
 
-/* ── 월간 리포트 ── */
+function seedKeywords(): KeywordRecord[] {
+  return SAMPLE_HALLS.flatMap((hall) =>
+    (KEYWORDS[hall.id] ?? []).map((seed, order) => ({
+      id: `kw-${hall.id.replace(/^hall-/, "")}-${order + 1}`,
+      hallId: hall.id,
+      keyword: seed.keyword,
+      surfaces: SURFACE_ORDER.filter((surface) => seed.ranks[surface] !== undefined),
+      primary: seed.primary ?? "integrated",
+      monthlySearches: seed.searches,
+      visible: true,
+      order,
+      createdAt: `${hall.contractStart}T00:00:00.000Z`,
+    })),
+  );
+}
 
-export function sampleReports(hallId: string): Report[] {
-  const hall = SAMPLE_HALLS.find((item) => item.id === hallId);
-  if (!hall) return [];
-  const random = seeded(`reports:${hallId}`);
-  const [year, month] = kstDay(0).split("-").map(Number);
-  const first = hall.contractStart.slice(0, 7);
-  const last = hall.contractEnd?.slice(0, 7) ?? "9999-12";
-  const reports: Report[] = [];
-  for (let i = 0; i < 6; i++) {
-    const value = new Date(Date.UTC(year, month - 1 - i, 1)).toISOString().slice(0, 7);
-    if (value < first || value > last) continue;
-    if (i === 0) {
-      if (hall.status === "active") reports.push({ month: value, status: "preparing", summary: "이번 달 리포트는 다음 달 초에 올립니다." });
-      continue;
+/** 지난 다섯 달은 다음 달 2일에 공개한 리포트, 이번 달은 다음 달 2일 공개 예정('준비 중'으로 보임) */
+function seedReports(): ReportRecord[] {
+  const reports: ReportRecord[] = [];
+  const month = kstDay(0).slice(0, 7);
+  for (const hall of SAMPLE_HALLS) {
+    const random = seeded(`reports:${hall.id}`);
+    const first = hall.contractStart.slice(0, 7);
+    const last = hall.contractEnd?.slice(0, 7) ?? "9999-12";
+    for (let i = 0; i < 6; i++) {
+      const value = shiftMonth(month, -i);
+      if (value < first || value > last) continue;
+      const stamp = `${kstDay(0)}T00:00:00.000Z`;
+      const base = { id: `rp-${hall.id}-${value}`, hallId: hall.id, month: value, publishAt: `${shiftMonth(value, 1)}-02`, file: null, link: "", createdAt: stamp, updatedAt: stamp };
+      if (i === 0) {
+        if (hall.status === "active") reports.push({ ...base, showBefore: true, summary: "이번 달 리포트는 다음 달 초에 올립니다.", highlights: [] });
+        continue;
+      }
+      const visits = Math.round((TRAFFIC_PROFILE[hall.id]?.base ?? 40) * 30 * (0.9 + random() * 0.3));
+      const top10 = 2 + Math.floor(random() * 5);
+      const posts = 6 + Math.floor(random() * 8);
+      reports.push({
+        ...base,
+        showBefore: true,
+        summary: "방문 수 · 키워드 순위 · 발행한 글을 정리했습니다.",
+        highlights: [
+          { label: "홈페이지 방문", value: `${num(visits)}회` },
+          { label: "10위 안 키워드", value: `${top10}개` },
+          { label: "블로그 발행", value: `${posts}건` },
+        ],
+      });
     }
-    const visits = Math.round((TRAFFIC_PROFILE[hallId]?.base ?? 40) * 30 * (0.9 + random() * 0.3));
-    const top10 = 2 + Math.floor(random() * 5);
-    const posts = 6 + Math.floor(random() * 8);
-    reports.push({ month: value, status: "ready", summary: `홈페이지 방문 ${num(visits)}회, 10위 안 키워드 ${top10}개, 블로그 발행 ${posts}건` });
   }
   return reports;
+}
+
+/** 저장 파일이 없을 때의 전부 — 웨딩홀 비밀번호는 샘플 1234(passwordHash null), 하람 비밀번호는 환경변수 */
+export function seedData(): PlatformData {
+  const now = new Date().toISOString();
+  return structuredClone({
+    admin: { passwordHash: null, sessionVersion: 0, phone: "", defaults: DEFAULT_SETTINGS, lastLoginAt: null },
+    halls: SAMPLE_HALLS.map((hall) => ({
+      ...hall,
+      managerPhone: "",
+      passwordHash: null,
+      sessionVersion: 0,
+      fee: "",
+      memo: hall.id === "hall-artebella" ? "계약 서비스 · 기간은 임시 값입니다. 확인한 뒤 고쳐 주세요." : "",
+      settings: DEFAULT_SETTINGS,
+      createdAt: `${hall.contractStart}T00:00:00.000Z`,
+      updatedAt: now,
+      lastLoginAt: null,
+    })),
+    channels: seedChannels(),
+    keywords: seedKeywords(),
+    reports: seedReports(),
+    notices: [],
+  });
 }
 
 /* ── 마케팅 일정 — 일정 파일이 아직 없을 때 처음 보여 줄 샘플 ──
@@ -596,14 +594,15 @@ function sessionsAt(hallId: string, minute: number): LiveSession[] {
 const pagesSoFar = (session: LiveSession, now: number) =>
   Math.min(session.pages, 1 + Math.floor(((now - session.start) / session.duration) * session.pages));
 
-export function sampleLive(hallId: string, now = Date.now()): LiveSnapshot {
+/** 실시간 샘플 — parts 로 방문 · 순위 확인 중 보여 줄 것만 채움. keywords 는 웨딩홀 화면에 보이는 키워드(순서대로 돌며 확인) */
+export function sampleLive(hallId: string, keywords: KeywordRow[], parts: LiveSnapshot["parts"], now = Date.now()): LiveSnapshot {
   const minute = Math.floor(now / MINUTE);
   const todayStart = Math.floor((Math.floor((now + KST) / DAY) * DAY - KST) / MINUTE);
   let todayVisits = 0;
   let todayPageviews = 0;
   const minutes: number[] = [];
   const recent: LiveSession[] = [];
-  for (let m = Math.min(todayStart, minute - 29); m <= minute; m++) {
+  for (let m = parts.visits ? Math.min(todayStart, minute - 29) : minute + 1; m <= minute; m++) {
     const sessions = sessionsAt(hallId, m).filter((session) => session.start <= now);
     if (m >= todayStart) {
       todayVisits += sessions.length;
@@ -616,11 +615,10 @@ export function sampleLive(hallId: string, now = Date.now()): LiveSnapshot {
   }
   const online = recent.filter((session) => session.start > now - 15 * MINUTE && session.start + session.duration > now);
 
-  const keywords = sampleKeywords(hallId);
   const checks: LiveSnapshot["checks"] = [];
   const checkedAt: LiveSnapshot["checkedAt"] = {};
   let checking: LiveSnapshot["checking"] = null;
-  if (keywords.length) {
+  if (parts.ranks && keywords.length) {
     const count = keywords.length;
     const slot = Math.floor(now / 1000 / CHECK_SECONDS);
     const current = keywords[slot % count];
@@ -643,6 +641,7 @@ export function sampleLive(hallId: string, now = Date.now()): LiveSnapshot {
 
   return {
     at: new Date(now).toISOString(),
+    parts,
     online: online.length,
     devices: DEVICES.map(([label]) => ({ label, value: online.filter((session) => session.device === label).length })),
     todayVisits,

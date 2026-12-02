@@ -112,3 +112,11 @@ export function removeScheduleItem(id: string) {
     result: items.find((item) => item.id === id) ?? null,
   }));
 }
+
+/** 웨딩홀을 지울 때 — 그 웨딩홀 일정 전부. 지운 개수 */
+export function removeHallSchedule(hallId: string) {
+  return mutate((items) => ({
+    items: items.filter((item) => item.hallId !== hallId),
+    result: items.filter((item) => item.hallId === hallId).length,
+  }));
+}

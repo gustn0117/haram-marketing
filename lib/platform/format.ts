@@ -1,6 +1,6 @@
 /* 웨딩홀 플랫폼 — 숫자 · 날짜 · 이름표 (서버와 화면 어디서든 써도 되는 값만) */
 
-import type { ChannelKind, ChannelStatus, RankSurface, ScheduleKind, ScheduleStatus } from "./types";
+import type { ChannelKind, ChannelStatus, DataMode, HallMenu, RankSurface, ScheduleKind, ScheduleStatus } from "./types";
 
 export const num = (value: number) => value.toLocaleString("ko-KR");
 
@@ -92,3 +92,90 @@ export const SCHEDULE_STATUS_LABEL: Record<ScheduleStatus, string> = {
   planned: "예정",
   done: "완료",
 };
+
+/** 채널 종류마다 보여 주는 숫자 — 홈페이지는 방문 자료에서 계산, 나머지는 하람이 직접 넣음 */
+export const CHANNEL_METRICS: Record<ChannelKind, { key: string; label: string; unit: string }[]> = {
+  homepage: [
+    { key: "visits30", label: "최근 30일 방문", unit: "회" },
+    { key: "pageviews30", label: "페이지뷰", unit: "회" },
+  ],
+  blog: [
+    { key: "yesterday", label: "어제 방문자", unit: "명" },
+    { key: "neighbors", label: "이웃", unit: "명" },
+    { key: "posts30", label: "최근 30일 발행", unit: "건" },
+  ],
+  place: [
+    { key: "visitorReviews", label: "방문자 리뷰", unit: "개" },
+    { key: "blogReviews", label: "블로그 리뷰", unit: "개" },
+    { key: "views", label: "조회수", unit: "회" },
+  ],
+  instagram: [
+    { key: "followers", label: "팔로워", unit: "명" },
+    { key: "reach", label: "게시물 도달", unit: "회" },
+    { key: "reactions", label: "반응", unit: "회" },
+  ],
+};
+
+export const CHANNEL_KINDS = Object.keys(CHANNEL_LABEL) as ChannelKind[];
+
+/** 채널 등록할 때 기본 이름 */
+export const CHANNEL_DEFAULT_NAME: Record<ChannelKind, string> = {
+  homepage: "웨딩홀 홈페이지",
+  blog: "네이버 블로그",
+  place: "네이버 플레이스",
+  instagram: "인스타그램",
+};
+
+/** 채널 상태 설명 — 하람 화면에서 고를 때 */
+export const STATUS_HELP: Record<ChannelStatus, string> = {
+  collecting: "숫자를 모으고 있음",
+  pending: "웨딩홀이 등록해 하람이 확인할 차례",
+  manual: "하람이 숫자를 직접 넣음",
+  planned: "연동하기 전 (숫자 칸에 ‘연동 후’)",
+};
+
+export const CHANNEL_STATUSES = Object.keys(STATUS_LABEL) as ChannelStatus[];
+
+/** 순위를 확인하는 영역 — 하람 화면에서 고르는 순서 (카페는 자료를 붙일 때 추가) */
+export const RANK_SURFACES: RankSurface[] = ["integrated", "blog", "place"];
+
+/** 웨딩홀 화면 메뉴 이름 */
+export const MENU_LABEL: Record<HallMenu, string> = {
+  schedule: "마케팅 일정",
+  keywords: "키워드 순위",
+  traffic: "방문 분석",
+  channels: "채널 관리",
+  reports: "월간 리포트",
+};
+
+export const HALL_MENUS = Object.keys(MENU_LABEL) as HallMenu[];
+
+export const DATA_MODE_LABEL: Record<DataMode, string> = {
+  sample: "샘플 숫자",
+  pending: "연결 전",
+};
+
+/** 계약 서비스 고르는 칸 (그 밖의 서비스는 직접 입력) */
+export const SERVICE_OPTIONS = [
+  "인스타그램 관리 대행",
+  "블로그 관리 대행",
+  "블로그·카페 포스팅",
+  "플레이스 마케팅",
+  "홈페이지 제작",
+  "랜딩페이지 제작",
+  "CRM·ERP 관리 프로그램",
+  "웨딩박람회 플랫폼 제작",
+  "멤버십 프로그램 제작",
+];
+
+/** 파일 크기 — '2.4MB' · '820KB' */
+export function sizeLabel(bytes: number) {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))}KB`;
+}
+
+/** 'YYYY-MM-DD' → '12월 5일' */
+export function dayMonthLabel(day: string) {
+  const [, month, date] = day.split("-");
+  return `${Number(month)}월 ${Number(date)}일`;
+}

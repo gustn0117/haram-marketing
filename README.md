@@ -40,59 +40,57 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
 - 비용: `lib/client-details.ts` 의 `CLIENT_PRICES`는 `lib/quote-data.ts`(견적서 data.ts 사본)에서 가져옵니다. 아래 '웹 견적서'의 갱신 방법을 따릅니다.
   - 금액은 서버 컴포넌트에서만 그려서 브라우저 JS 파일에는 들어가지 않습니다.
 
-## 웨딩홀 플랫폼 (`/login` · `/dashboard`) — 틀
+## 웨딩홀 플랫폼 (`/login` · `/dashboard`)
 
-계약한 웨딩홀마다 하람이 아이디와 비밀번호를 발급하고, 웨딩홀이 로그인해서 등록한 홈페이지 · 블로그 · 플레이스 · 인스타그램의 숫자와 키워드 순위를 보는 화면입니다. 지금은 **틀만** 있고 숫자는 모두 샘플입니다(화면 위에 '샘플 데이터' 안내).
+계약한 웨딩홀마다 하람이 아이디와 비밀번호를 발급하고, 웨딩홀이 로그인해서 마케팅 일정 · 키워드 순위 · 홈페이지 방문 · 채널 숫자 · 월간 리포트를 보는 화면입니다.
+웨딩홀이 보는 것은 하람이 관리 화면에서 하나하나 정합니다. 키워드 순위 · 홈페이지 방문 · 실시간 숫자는 아직 샘플이고(화면 구성에서 '연결 전'으로 숨길 수 있음), 나머지는 하람이 넣은 실제 값입니다.
 
-- 로그인: `/login` (홈페이지 머리말의 **로그인**, 모바일은 메뉴 안). 가입 화면은 없습니다.
-  - 샘플 웨딩홀 계정: `sample` / `1234`(샘플 웨딩홀), `sample2` / `1234`(샘플 컨벤션). `sample3`은 계약 종료라 로그인이 막힙니다.
-  - 아르떼벨라 계정: `artebella` / `1234` — 실제 웨딩홀(동탄)이라 이름 · 로고(`public/images/platform/halls/artebella.png`, artebella.cloud 로고의 엠블럼) · 채널 주소는 실제 값이고, 숫자와 계약 서비스 · 기간은 샘플입니다.
-  - 하람 계정: `haram` / 문의 관리(`/admin`)와 같은 `ADMIN_PASSWORD`(없으면 `1234`)
-- 웨딩홀 화면: 개요 `/dashboard`(키워드 카드 순서 `?kw=moved`) · 키워드 순위 `/dashboard/keywords`(`?view=top10|up|down` · `?sort=search|change` · 검색 `?q=` · 그래프 키워드 `?k=`) · 방문 분석 `/dashboard/traffic`(기간 `?range=7|30|90`) · 채널 관리 `/dashboard/channels` · 월간 리포트 `/dashboard/reports`
-- 하람 화면: 웨딩홀 계정 `/dashboard/halls` · 웨딩홀 상세 `/dashboard/halls/<웨딩홀>` · 마케팅 일정 `/dashboard/schedule`
-- 마케팅 일정 (`/dashboard/schedule`, 계정에 따라 화면이 다름)
-  - 하람 계정: 웨딩홀마다 일정을 넣고, 고치고, 완료로 표시하고, 지웁니다. 달력에서 날짜를 누르면 넣기 칸이 그 날짜로 채워지고, 일정을 누르면 고치기 칸이 열립니다. 웨딩홀별로 거를 수 있습니다(`?hall=`).
-  - 웨딩홀 계정: 자기 웨딩홀 일정을 달력과 날짜별 목록으로 봅니다(보기만, 종류 거르기 `?kind=`). 개요에는 '다가오는 일정'으로 완료 안 된 일정 5개가 나옵니다.
-  - 종류는 블로그 · 카페 · 인스타그램 · 플레이스 · 홈페이지 · 촬영 · 미팅 · 리포트 · 기타, 상태는 예정 · 완료입니다. 설명은 웨딩홀 화면에 그대로 보이므로 내부 메모는 적지 않습니다.
-  - 저장: `DATA_DIR/platform-schedule.json` (서버는 `/app/data` = persistent-data 볼륨이라 재배포해도 남음, 로컬은 `data/`). 파일이 없으면 샘플 일정을 보여 주고, 하람이 처음 저장할 때 샘플과 함께 파일로 만듭니다.
-  - 파일: 저장 `lib/platform/schedule-store.ts` · 저장 처리 `lib/platform/schedule-actions.ts`(하람 계정만) · 날짜 계산 `lib/platform/calendar.ts` · 달력 · 목록 `components/schedule/Calendar.tsx` · 화면 `app/(platform)/dashboard/schedule/` · 스타일 `app/(platform)/schedule.css`
-- 분석 화면 · 실시간
-  - 키워드 순위는 순위 추적 도구처럼 구성했습니다. 순서는 다음과 같습니다.
-    - 순위 자동 확인(지금 확인 중 · 다음 확인 · 최근 확인)
-    - 핵심 숫자(평균 순위 · 10위 안 · 10위 안 검색량 · 7일 변동)
-    - 고른 키워드 추이와 순위 분포 추이
-    - 정렬되는 표(추이선 · 30일 최고 · 마지막 확인)
-    - 최근 14일 순위 이력
-  - 방문 분석은 맨 위에 어두운 실시간 패널이 있습니다(지금 방문 중 · 오늘 방문 · 최근 30분 분당 막대 · 최근 방문 기록). 그 아래 기간 분석은 이전 같은 기간과 비교합니다(핵심 숫자 · 점선 비교 그래프 · 유입 경로 · 많이 본 페이지 · 요일 · 시간대 · 기기).
-  - 하루 방문 추이는 어제까지이고, 오늘은 실시간 영역에서 지금까지 숫자로 보여 줍니다.
-  - 실시간 값은 `/api/platform/live`(로그인한 웨딩홀 자기 자료만, 하람 계정 · 비로그인은 401)를 화면이 5초마다 다시 읽습니다. 탭이 안 보이면 멈춥니다.
-    - 지금 값은 분마다 고정된 샘플(`lib/platform/sample.ts`의 `sampleLive`)입니다.
-    - 실제로는 방문 수집기의 방문 기록과 PC 순위 프로그램의 확인 시각으로 바꿉니다(`lib/platform/data.ts`의 `getLive`).
-  - `proxy.ts`가 `/api/platform` 응답에도 `private, no-store`를 붙입니다. 사이트 전체 'no-cache' 헤더보다 우선합니다.
-  - 파일: 실시간 `components/hall/live.tsx` · 분석 조각 `components/hall/analytics.tsx` · 순위 분포 그래프 `components/hall/RankDistribution.tsx` · 순위 통계 `lib/platform/keyword-stats.ts` · 스타일 `app/(platform)/analytics.css`
+- 로그인: `/login` (홈페이지 머리말의 **로그인**, 모바일은 메뉴 안). 가입 화면은 없습니다. 같은 아이디로 8번 틀리면 10분 동안 막습니다.
+  - 샘플 웨딩홀: `sample` / `1234`(샘플 웨딩홀), `sample2` / `1234`(샘플 컨벤션), `sample3`은 로그인 중지.
+  - 아르떼벨라: `artebella` / `1234` — 실제 웨딩홀(동탄)이라 이름 · 로고 · 채널 주소는 실제 값이고, 계약 서비스 · 기간은 임시 값입니다(하람 메모에 표시).
+  - 하람 계정: `haram`. 관리 화면 **설정**에서 비밀번호를 바꾸기 전에는 서버 환경변수 `ADMIN_PASSWORD`(없으면 `1234`). 설정에서 바꾸면 그 값이 우선합니다(잊으면 서버의 `platform-data.json` 에서 `admin.passwordHash` 를 `null` 로).
+  - 비밀번호를 바꾸지 않은 샘플 웨딩홀은 `1234`, 하람이 정하거나 바꾼 비밀번호는 scrypt 해시로만 저장합니다.
+- 웨딩홀 화면 (`app/(platform)/dashboard/(hall)/`): 개요 `/dashboard` · 마케팅 일정 `/dashboard/schedule` · 키워드 순위 `/dashboard/keywords` · 방문 분석 `/dashboard/traffic` · 채널 관리 `/dashboard/channels` · 월간 리포트 `/dashboard/reports`
+  - 메뉴 · 숫자 자료 · 실시간 · 월 검색량 · 링크 등록은 하람이 웨딩홀마다 정한 **화면 구성**대로 보입니다. 끈 메뉴는 주소로 들어와도 개요로 돌아갑니다.
+  - 샘플 숫자가 하나라도 보이면 맨 위에 '샘플 화면' 안내가 나오고, 모두 '연결 전'이면 안내 없이 '연결 전'으로 표시합니다.
+  - 공지는 개요 맨 위, 리포트는 공개일부터(공개 전에는 하람이 고르면 '준비 중'으로), 채널 관리의 링크 등록은 '확인 중'으로 들어갑니다.
+- 하람 관리 화면 (`app/(platform)/dashboard/(admin)/`) — 웨딩홀 화면과 같은 흰 바탕
+  - 웨딩홀 `/dashboard/halls`: 확인할 일(웨딩홀이 등록한 링크 · 7일 안 공개할 리포트), 웨딩홀 카드(로그인 상태 · 마지막 로그인 · 숫자 자료), 웨딩홀 추가 `/dashboard/halls/new`
+  - 웨딩홀 한 곳 `/dashboard/halls/<웨딩홀>` — 탭: 요약 · 계정 · 계약 `/account` · 화면 구성 `/screen` · 채널 `/channels` · 키워드 `/keywords` · 리포트 `/reports` · 일정 `/schedule`
+    - 계정 · 계약: 이름 · 지역 · 계약 서비스 · 기간 · 담당자(전화) · 순위 프로그램 광고주 번호, 로고 올리기, 아이디 · 비밀번호 바꾸기(바꾸면 그 전 로그인은 끊김), 로그인 중지 · 다시 열기, 모든 기기에서 로그아웃, 하람만 보는 칸(계약 금액 · 내부 메모), 웨딩홀 지우기(자료 · 파일 · 일정까지)
+    - 채널: 넣기 · 고치기 · 순서 · 확인 완료 · 지우기, 블로그 · 플레이스 · 인스타그램 숫자 직접 입력(홈페이지 숫자는 방문 자료에서 계산)
+    - 키워드: 여러 개 한 번에 넣기, 줄마다 이름 · 확인 영역 · 대표 영역 · 월 검색량 · 보이기 · 순서 · 지우기
+    - 리포트: 대상 달 · 공개일 · 공개 전 '준비 중' 표시 · 요약 · 핵심 숫자 4개 · PDF(25MB까지) 또는 링크, 지금 공개
+  - 전체 일정 `/dashboard/calendar` · 공지 `/dashboard/notices`(모든 웨딩홀 또는 한 곳, 기간) · 설정 `/dashboard/settings`(하람 비밀번호 · '담당자에게 전화하기' 기본 번호 · 새 웨딩홀 기본 화면 구성)
+  - **고객 화면으로 보기**: 그 웨딩홀이 로그인했을 때의 화면을 그대로 엽니다(쿠키 `hm_view`, 위에 미리보기 띠). 미리보기에서는 웨딩홀 쪽 저장을 하지 않습니다.
+- 저장 (`DATA_DIR` — 서버는 `/app/data` = persistent-data 볼륨이라 재배포해도 남음, 로컬은 `data/`)
+  - `platform-data.json`: 하람 계정 · 웨딩홀 계정 · 화면 구성 · 채널 · 키워드 · 리포트 · 공지 (`lib/platform/store.ts`). 파일이 없으면 샘플 처음 값(`lib/platform/sample.ts` 의 `seedData`)을 보여 주고, 처음 저장할 때 파일로 만듭니다. 파일이 깨졌으면 덮어쓰지 않고 저장을 막습니다.
+  - `platform-schedule.json`: 마케팅 일정 (`lib/platform/schedule-store.ts`)
+  - `platform-files/`: 리포트 PDF · 로고(올릴 때 32 ~ 192px 일곱 크기로 줄임). `/api/platform/files/<reports|logos>/<이름>` 으로 내려주고, PDF는 하람 또는 공개된 자기 리포트의 웨딩홀만 받습니다.
+  - 업로드 한도: `next.config.ts` 의 `serverActions.bodySizeLimit` · `proxyClientMaxBodySize` 30MB
+- 마케팅 일정: 하람이 웨딩홀마다 넣고(웨딩홀 탭의 '일정' 또는 '전체 일정'), 웨딩홀은 자기 일정을 달력과 목록으로 봅니다(보기만). 설명은 웨딩홀 화면에 그대로 보이므로 내부 메모는 적지 않습니다.
+- 분석 화면 · 실시간 ('샘플 숫자'일 때)
+  - 키워드 순위: 순위 자동 확인 · 핵심 숫자 · 고른 키워드 추이 · 순위 분포 · 정렬되는 표 · 최근 14일 순위 이력
+  - 방문 분석: 맨 위 실시간 패널, 그 아래 기간 분석(이전 같은 기간과 비교, 어제까지)
+  - 실시간 값은 `/api/platform/live`(웨딩홀 계정 또는 미리보기 중인 하람 계정, 그 밖은 401)를 화면이 5초마다 다시 읽습니다. 화면 구성에서 실시간을 끄면 null 입니다.
+  - `proxy.ts` 가 `/api/platform` 응답에 `private, no-store` 를 붙입니다(사이트 전체 'no-cache' 헤더보다 우선).
 - 디자인
-  - 로그인 · 웨딩홀 화면은 흰 바탕 플랫폼입니다(참고: wedipedia.co.kr). 흰 바탕에 검은 글자, 굵은 제목, 둥근 카드를 씁니다.
-  - 넓은 화면의 위쪽 구성: 샘플 안내 띠, 작은 링크 줄, 로고 + 키워드 검색 + 계정 창, 가운데 메뉴.
-  - 좁은 화면(767px 이하)에서는 위 막대가 붙어 있고, 메뉴는 아래 탭바로 바뀝니다.
-  - 변동 표시는 한국식입니다. 오르면 빨간 ▲, 내리면 파란 ▼이고, 화살표와 읽기용 글자를 함께 둡니다.
-  - 로고는 haramevent.kr 의 하람 HR 로고를 검은색으로 바꾼 것입니다(`public/images/platform/haram-mark.svg`).
-  - 채널 아이콘은 홈페이지 서비스 3D 그림을 작게 줄인 사본(`public/images/platform/`)입니다.
-  - 하람 관리자 화면은 어두운 관리 틀 그대로입니다.
+  - 흰 바탕 플랫폼(참고: wedipedia.co.kr) — 흰 바탕 · 검은 글자 · 굵은 제목 · 둥근 카드. 좁은 화면(767px 이하)은 메뉴가 아래 탭바로.
+  - 변동 표시는 한국식(오름 빨간 ▲ · 내림 파란 ▼, 읽기용 글자 함께).
+  - 로고는 haramevent.kr 의 하람 HR 로고를 검은색으로(`public/images/platform/haram-mark.svg`).
+  - 3D 아이콘(채널 · 리포트)은 `scripts/platform-art.py` 가 홈페이지 서비스 그림 무손실 원본에서 표시 크기별(1x · 2x · 3x)로 선명하게 줄여 둔 파일(`public/images/platform/art/`)을 씁니다. 크기를 새로 쓰면 스크립트의 크기 목록에 넣고 다시 만드세요.
 - 잠금
-  - `proxy.ts`가 로그인 쿠키(`hm_platform`)가 없는 `/dashboard` 요청을 `/login?next=<주소>`로 보냅니다.
-  - 각 페이지가 `lib/platform/dal.ts`의 `requireHall` · `requireAdmin`으로 서명 · 계정 · 역할을 다시 확인합니다. 웨딩홀 자료 함수에는 로그인 세션의 웨딩홀만 넘기므로, 주소창을 바꿔도 다른 웨딩홀 자료는 열리지 않습니다.
-  - 세션: `lib/platform/session.ts` — 서버가 서명한 쿠키, 12시간. 서명 비밀 값은 서버 환경변수 `PLATFORM_SESSION_SECRET`입니다. 없으면 서버를 켤 때마다 새로 만들어서, 재시작하면 모두 다시 로그인합니다.
-- 파일: 자료 모양 `lib/platform/types.ts` · 자료 함수 `lib/platform/data.ts` · 샘플 `lib/platform/sample.ts` · 계정 `lib/platform/accounts.ts` · 로그인/로그아웃 `lib/platform/actions.ts` · 화면 `app/(platform)/`
-  - 웨딩홀 화면 · 로그인: 틀 `components/hall/HallShell.tsx` · 아래 `components/hall/HallFooter.tsx` · 조각 `components/hall/ui.tsx` · 그래프 `components/hall/LineChart.tsx` · 스타일 `app/(platform)/hall.css`
-  - 하람 관리자 화면: 틀 `components/platform/PlatformShell.tsx` · 조각 `components/platform/ui.tsx` · 스타일 `app/(platform)/platform.css`
-- 아직 연결하지 않은 것 (화면에도 '아직 연결하지 않았습니다'로 표시)
-  - 계정 발급 · 비밀번호 재발급 · 로그인 중지, 링크 등록 저장, 리포트 PDF 받기: 계정과 채널을 저장할 DB가 필요합니다. 비밀번호는 해시로만 보관하고 로그인 시도 횟수 제한을 함께 붙입니다.
-  - 실제 숫자: `lib/platform/data.ts`의 함수만 바꾸면 화면은 그대로입니다.
-    - 키워드 순위 · 월 검색량 · 블로그 · 플레이스 리뷰: PC 순위 프로그램(ranktracker)이 광고주별로 모은 자료를 서버로 동기화 (`Hall.trackerClientId`로 웨딩홀과 광고주 연결)
-    - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)
-    - 플레이스 조회수: 공식 연동이 없어 직접 입력
-    - 인스타그램 도달 · 반응: Meta 연동
-  - 웨딩홀에게 보내지 않는 값: 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP
+  - `proxy.ts` 가 로그인 쿠키(`hm_platform`)가 없는 `/dashboard` 요청을 `/login?next=<주소>`로 보냅니다.
+  - 각 레이아웃 · 페이지 · 저장 처리가 `lib/platform/dal.ts` 의 `requireHall` · `requireAdmin` 으로 다시 확인합니다. 웨딩홀 자료 함수에는 로그인 세션(또는 하람의 미리보기)의 웨딩홀만 넘기므로 주소를 바꿔도 다른 웨딩홀 자료는 열리지 않습니다.
+  - 세션: `lib/platform/session.ts` — 서버가 서명한 쿠키(12시간, 계정의 세션 번호 포함). 서명 비밀 값은 서버 환경변수 `PLATFORM_SESSION_SECRET` 이고, 없으면 서버를 켤 때마다 새로 만들어서 재시작하면 모두 다시 로그인합니다.
+- 파일: 자료 모양 `lib/platform/types.ts` · 저장 `lib/platform/store.ts` · 화면용 자료 `lib/platform/data.ts` · 샘플 · 처음 값 `lib/platform/sample.ts` · 화면 구성 기본값 `lib/platform/settings.ts` · 계정 `lib/platform/accounts.ts` · 비밀번호 `lib/platform/password.ts` · 올린 파일 `lib/platform/files.ts` · 하람 저장 처리 `lib/platform/admin-actions.ts` · 웨딩홀 링크 등록 `lib/platform/hall-actions.ts`
+  - 웨딩홀 화면: 틀 `components/hall/HallShell.tsx` · 조각 `components/hall/ui.tsx` · 실시간 `components/hall/live.tsx` · 스타일 `app/(platform)/hall.css` · `analytics.css` · `schedule.css`
+  - 하람 관리 화면: 틀 `components/admin/AdminShell.tsx` · 조각 `components/admin/ui.tsx` · 폼 `components/admin/AdminForm.tsx` · 일정 `components/admin/AdminSchedule.tsx` · 스타일 `app/(platform)/admin.css`
+- 아직 연결하지 않은 것: 실제 숫자 — `lib/platform/data.ts` 의 함수만 바꾸면 화면은 그대로입니다.
+  - 키워드 순위 · 월 검색량: PC 순위 프로그램(ranktracker)이 광고주별로 모은 자료를 서버로 동기화 (`Hall.trackerClientId` 로 웨딩홀과 광고주 연결)
+  - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)
+  - 인스타그램 도달 · 반응: Meta 연동
+  - 웨딩홀에게 보내지 않는 값: 비밀번호 해시 · 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP
 
 ## 웹 견적서 (`/quote`)
 

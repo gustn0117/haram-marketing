@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────
    마케팅 일정 — 달력 · 날짜별 목록 (components/schedule/Calendar.tsx)
-   웨딩홀 화면(.hp, 흰 바탕)과 하람 화면(.pf, 어두운 바탕)이 같이 씁니다. 바탕마다 다른 값은 아래 변수로.
+   웨딩홀 화면과 하람 관리 화면(둘 다 .hp, 흰 바탕)이 같이 씁니다. 색은 아래 변수로.
    종류 색은 점 · 옅은 바탕에만 쓰고 글자는 늘 본문 색. 종류 이름을 함께 두어 색만으로 구분하지 않습니다.
    한국 달력처럼 일요일 빨강 · 토요일 파랑, 오늘은 동그라미.
    ───────────────────────────────────────────────────────────── */
@@ -22,25 +22,8 @@
   --sc-chip-mix: 12%;
   --sc-badge: #f0f0f0;
 }
-.pf {
-  --sc-line: rgba(236, 236, 234, 0.1);
-  --sc-rule: rgba(236, 236, 234, 0.34);
-  --sc-text: var(--color-paper);
-  --sc-sub: var(--color-muted);
-  --sc-mute: var(--pf-dim);
-  --sc-out: #55544f;
-  --sc-sun: #f0a39b;
-  --sc-sat: #a3bdf2;
-  --sc-today-bg: var(--color-gold);
-  --sc-today-fg: var(--color-ink);
-  --sc-hover: rgba(236, 236, 234, 0.06);
-  --sc-target: rgba(236, 236, 234, 0.05);
-  --sc-chip-base: #1b1b20;
-  --sc-chip-mix: 26%;
-  --sc-badge: rgba(236, 236, 234, 0.08);
-}
 
-/* 종류 색 (흰 바탕 / 어두운 바탕) */
+/* 종류 색 */
 .sc-k-blog { --k: #16a34a; }
 .sc-k-cafe { --k: #0e7490; }
 .sc-k-instagram { --k: #db2777; }
@@ -50,15 +33,6 @@
 .sc-k-meeting { --k: #b45309; }
 .sc-k-report { --k: #111; }
 .sc-k-etc { --k: #8a8a8a; }
-.pf .sc-k-blog { --k: #4ade80; }
-.pf .sc-k-cafe { --k: #22d3ee; }
-.pf .sc-k-instagram { --k: #f472b6; }
-.pf .sc-k-place { --k: #60a5fa; }
-.pf .sc-k-homepage { --k: #a78bfa; }
-.pf .sc-k-shoot { --k: #fb923c; }
-.pf .sc-k-meeting { --k: #fbbf24; }
-.pf .sc-k-report { --k: #e7e5e4; }
-.pf .sc-k-etc { --k: #a8a29e; }
 
 .sc-dot {
   display: inline-block;
@@ -98,9 +72,6 @@
   color: var(--sc-text);
   transition: border-color 0.2s;
 }
-.pf .sc-month-btn {
-  border-color: var(--pf-line-strong);
-}
 .sc-month-btn:hover {
   border-color: var(--sc-text);
 }
@@ -124,10 +95,6 @@
   font-weight: 600;
   color: var(--sc-text);
   transform: translateY(calc(-50% - 8px));
-}
-.pf .sc-month-today {
-  border-color: var(--pf-line-strong);
-  border-radius: 0;
 }
 .sc-month-today:hover {
   border-color: var(--sc-text);
@@ -364,9 +331,6 @@ a.sc-date:hover {
   font-weight: 600;
   color: var(--sc-sub);
   white-space: nowrap;
-}
-.pf .sc-state {
-  border-color: var(--pf-line-strong);
 }
 .sc-state.is-done {
   border-color: transparent;

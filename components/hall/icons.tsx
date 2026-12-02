@@ -120,3 +120,45 @@ export const IconClose = (props: IconProps) => (
     <path d="m6 6 12 12M18 6 6 18" />
   </Base>
 );
+
+/** 하람 관리 — 웨딩홀 목록 (건물) */
+export const IconHalls = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M4 20V8.5L12 4l8 4.5V20M2.5 20h19M9 20v-5h6v5M8 10.5h.01M12 10.5h.01M16 10.5h.01" />
+  </Base>
+);
+
+/** 공지 — 확성기 */
+export const IconNotice = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1zM17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11" />
+  </Base>
+);
+
+/** 설정 — 조절 막대 */
+export const IconSliders = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />
+  </Base>
+);
+
+/** 고객 화면으로 보기 — 눈 */
+export const IconEye = (props: IconProps) => (
+  <Base {...props}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Base>
+);
+
+/** 순서 위로 · 아래로 */
+export const IconUp = (props: IconProps) => (
+  <Base {...props}>
+    <path d="m6 14.5 6-6 6 6" />
+  </Base>
+);
+
+export const IconDown = (props: IconProps) => (
+  <Base {...props}>
+    <path d="m6 9.5 6 6 6-6" />
+  </Base>
+);

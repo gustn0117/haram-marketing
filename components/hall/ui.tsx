@@ -1,20 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CHANNEL_LABEL, STATUS_LABEL, displayUrl, num, timeAgo } from "@/lib/platform/format";
-import type { Channel, ChannelKind, ChannelStatus, Freshness, KeywordRow, RankSurface } from "@/lib/platform/types";
+import type { Channel, ChannelStatus, Freshness, KeywordRow, RankSurface } from "@/lib/platform/types";
+import { ChannelIcon } from "./art";
 import { IconChevron, IconOut } from "./icons";
 
 /* 웨딩홀 플랫폼(웨딩홀 화면) 조각 — 서버에서 그립니다. 스타일: app/(platform)/hall.css */
 
-/** 채널 종류별 3D 아이콘 — 홈페이지 서비스 그림(public/images/service-art)을 작게 줄인 사본 */
-export const CHANNEL_ICON: Record<ChannelKind, string> = {
-  homepage: "/images/platform/channel-homepage.webp",
-  blog: "/images/platform/channel-blog.webp",
-  place: "/images/platform/channel-place.webp",
-  instagram: "/images/platform/channel-instagram.webp",
-};
-export const REPORT_ICON = "/images/platform/report.webp";
+export { ChannelIcon, HallLogo, ReportArt } from "./art";
 
 /** 순위를 보여 주는 검색 영역 (카페는 자료를 붙일 때 추가) */
 export const SURFACES = ["integrated", "blog", "place"] as const satisfies readonly RankSurface[];
@@ -201,10 +194,6 @@ export function StatusChip({ status }: { status: ChannelStatus }) {
   );
 }
 
-export function ChannelIcon({ kind, size }: { kind: ChannelKind; size: number }) {
-  return <Image src={CHANNEL_ICON[kind]} alt="" width={size} height={size} />;
-}
-
 /** 새 창 링크 — 등록한 채널 주소 */
 function OutLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
   return (
@@ -222,7 +211,7 @@ export function ChannelCard({ channel }: { channel: Channel }) {
     <article className="hp-ch">
       <div className="hp-ch-head">
         <span className="hp-ch-icon">
-          <ChannelIcon kind={channel.kind} size={58} />
+          <ChannelIcon kind={channel.kind} size={64} />
         </span>
         <div className="hp-ch-name">
           <span className="hp-tag is-dark">{CHANNEL_LABEL[channel.kind]}</span>
@@ -262,7 +251,7 @@ export function ChannelTile({ channel }: { channel: Channel }) {
     <article className="hp-tile">
       <div className="hp-tile-top">
         <span className="hp-ch-icon is-sm">
-          <ChannelIcon kind={channel.kind} size={46} />
+          <ChannelIcon kind={channel.kind} size={48} />
         </span>
         <StatusChip status={channel.status} />
       </div>
