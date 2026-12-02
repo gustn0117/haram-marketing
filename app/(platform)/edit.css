@@ -102,6 +102,10 @@
 .hp-section-head .ed-bar {
   flex-wrap: nowrap;
 }
+/* 구역 머리 — 편집 버튼은 오른쪽 끝('전체 보기' 링크 바로 앞) */
+.hp-section-head > .ed-bar {
+  margin-left: auto;
+}
 
 /* 줄 · 카드 안 작은 버튼 묶음 — 줄 전체 링크(개요 일정 제목) 위로 */
 .ed-actions {
