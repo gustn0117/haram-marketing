@@ -152,9 +152,13 @@ export default async function HallChannelsPage({
                     <span className="hp-tag is-dark">{CHANNEL_LABEL[channel.kind]}</span>
                     <strong>{channel.label}</strong>
                     {channel.from === "hall" ? <span className="hp-tag is-line">웨딩홀 등록</span> : null}
+                    <span className={statusClass(channel.status)}>
+                      <i aria-hidden="true" />
+                      {STATUS_LABEL[channel.status]}
+                    </span>
                   </p>
                   <a href={channel.url} target="_blank" rel="noopener noreferrer" className="ad-row-link">
-                    {displayUrl(channel.url)}
+                    <span className="ad-row-url">{displayUrl(channel.url)}</span>
                     <IconOut />
                     <span className="sr-only">(새 창)</span>
                   </a>
@@ -170,10 +174,6 @@ export default async function HallChannelsPage({
                     {channel.kind !== "homepage" ? ` · ${channel.updatedAt ? `갱신 ${timeAgo(channel.updatedAt)}` : "아직 숫자 없음"}` : ""}
                   </p>
                 </div>
-                <span className={statusClass(channel.status)}>
-                  <i aria-hidden="true" />
-                  {STATUS_LABEL[channel.status]}
-                </span>
                 <div className="ad-row-actions">
                   {channel.status === "pending" ? (
                     <form action={approveChannel}>
