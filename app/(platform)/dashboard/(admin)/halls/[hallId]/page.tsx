@@ -5,8 +5,8 @@ import { AdminNotice, DataChip, MoreLink, Panel, firstParam } from "@/components
 import { dDay, dayShort, monthOf, todayKst } from "@/lib/platform/calendar";
 import { requireAdmin } from "@/lib/platform/dal";
 import { listMonthSchedule, noticeState, reportState } from "@/lib/platform/data";
-import { CHANNEL_LABEL, HALL_MENUS, MENU_LABEL, SCHEDULE_KIND_LABEL, STATUS_LABEL, dateLabel, dayMonthLabel, monthLabel } from "@/lib/platform/format";
-import { showsSample } from "@/lib/platform/settings";
+import { CHANNEL_LABEL, HALL_MENUS, MENU_LABEL, SCHEDULE_KIND_LABEL, STATUS_LABEL, dateLabel, dayMonthLabel, displayUrl, monthLabel } from "@/lib/platform/format";
+import { showsSample, shownStatus } from "@/lib/platform/settings";
 import { readPlatformData } from "@/lib/platform/store";
 
 export const metadata: Metadata = { title: "웨딩홀 요약" };
@@ -45,19 +45,15 @@ export default async function HallSummaryPage({
         <ol className="ad-steps" aria-label="다음에 할 일">
           <li>
             <Link href={`${base}/channels`}>채널 넣기</Link>
-            <span>홈페이지 · 블로그 · 플레이스 · 인스타그램 주소</span>
           </li>
           <li>
             <Link href={`${base}/keywords`}>키워드 넣기</Link>
-            <span>순위를 확인할 검색어</span>
           </li>
           <li>
-            <Link href={`${base}/screen`}>화면 구성 확인</Link>
-            <span>보일 메뉴와 숫자 자료</span>
+            <Link href={`${base}/screen`}>화면 구성</Link>
           </li>
           <li>
             <Link href={`${base}/schedule`}>일정 넣기</Link>
-            <span>이번 달 마케팅 일정</span>
           </li>
         </ol>
       ) : null}
@@ -81,6 +77,16 @@ export default async function HallSummaryPage({
               {hall.manager || "—"}
               {hall.managerPhone ? ` · ${hall.managerPhone}` : ""}
             </dd>
+            <dt>CRM · ERP</dt>
+            <dd>
+              {hall.crmUrl ? (
+                <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer">
+                  {displayUrl(hall.crmUrl)}
+                </a>
+              ) : (
+                "—"
+              )}
+            </dd>
           </dl>
         </Panel>
 
@@ -92,29 +98,33 @@ export default async function HallSummaryPage({
             <dd className="ad-chip-row">
               <DataChip label="순위" mode={hall.settings.rankData} />
               <DataChip label="방문" mode={hall.settings.trafficData} />
+              <DataChip label="채널" mode={hall.settings.channelData} />
             </dd>
             <dt>실시간</dt>
             <dd>{hall.settings.live ? "켬" : "끔"}</dd>
             <dt>링크 등록</dt>
             <dd>{hall.settings.linkRequests ? "웨딩홀이 등록할 수 있음" : "하람만 등록"}</dd>
             <dt>샘플 안내 띠</dt>
-            <dd>{showsSample(hall.settings) ? "보임 (샘플 숫자가 있음)" : "안 보임"}</dd>
+            <dd>{showsSample(hall.settings) ? "보임" : "안 보임"}</dd>
           </dl>
         </Panel>
 
         <Panel title={`채널 ${channels.length}개`} end={<MoreLink href={`${base}/channels`}>관리</MoreLink>}>
           {channels.length ? (
             <ul className="ad-mini-list">
-              {channels.map((channel) => (
-                <li key={channel.id}>
-                  <span>{CHANNEL_LABEL[channel.kind]}</span>
-                  <strong>{channel.label}</strong>
-                  <span className={channel.status === "pending" ? "hp-status is-pending" : channel.status === "collecting" ? "hp-status is-collecting" : "hp-status"}>
-                    <i aria-hidden="true" />
-                    {STATUS_LABEL[channel.status]}
-                  </span>
-                </li>
-              ))}
+              {channels.map((channel) => {
+                const status = shownStatus(hall.settings, channel);
+                return (
+                  <li key={channel.id}>
+                    <span>{CHANNEL_LABEL[channel.kind]}</span>
+                    <strong>{channel.label}</strong>
+                    <span className={status === "pending" ? "hp-status is-pending" : status === "collecting" ? "hp-status is-collecting" : "hp-status"}>
+                      <i aria-hidden="true" />
+                      {STATUS_LABEL[status]}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="ad-empty-line">아직 넣은 채널이 없습니다.</p>
@@ -132,7 +142,7 @@ export default async function HallSummaryPage({
                 ))}
                 {keywords.length > 12 ? <span className="is-more">+{keywords.length - 12}</span> : null}
               </p>
-              <p className="ad-hint">웨딩홀 화면에 보이는 키워드 {shownKeywords.length}개 (흐린 것은 숨김)</p>
+              <p className="ad-hint">보이는 키워드 {shownKeywords.length}개</p>
             </>
           ) : (
             <p className="ad-empty-line">아직 넣은 키워드가 없습니다.</p>
@@ -172,7 +182,7 @@ export default async function HallSummaryPage({
         <Panel
           wide
           title="이번 달 일정"
-          note={`${Number(thisMonth.slice(5, 7))}월 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}`}
+          note={monthPlan.length ? `${Number(thisMonth.slice(5, 7))}월 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}` : undefined}
           end={<MoreLink href={`${base}/schedule`}>일정 관리</MoreLink>}
         >
           {monthPlan.length ? (
@@ -194,7 +204,7 @@ export default async function HallSummaryPage({
               })}
             </ul>
           ) : (
-            <p className="ad-empty-line">이번 달에 잡힌 일정이 없습니다.</p>
+            <p className="ad-empty-line">이번 달 일정이 없습니다.</p>
           )}
         </Panel>
 

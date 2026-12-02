@@ -40,7 +40,7 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
 
   return (
     <>
-      <PageTitle title="마케팅 일정" count={`${monthTitle(month)} ${items.length}개`} aside="하람 담당자가 넣은 일정입니다." />
+      <PageTitle title="마케팅 일정" count={`${monthTitle(month)} ${items.length}개`} />
 
       {kinds.length > 1 ? (
         <div className="hp-filter">
@@ -96,7 +96,7 @@ export default async function HallSchedule({ hallId, query }: { hallId: string; 
           <ScheduleAgenda items={shown} today={today} />
         ) : (
           <EmptyState>
-            {kind ? `이 달에는 ${SCHEDULE_KIND_LABEL[kind]} 일정이 없습니다.` : "이 달에는 아직 잡힌 일정이 없습니다. 일정은 하람 담당자가 넣습니다."}
+            {kind ? `이 달에는 ${SCHEDULE_KIND_LABEL[kind]} 일정이 없습니다.` : "이 달에는 일정이 없습니다."}
           </EmptyState>
         )}
       </section>

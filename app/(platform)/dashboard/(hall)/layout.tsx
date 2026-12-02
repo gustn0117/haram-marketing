@@ -24,11 +24,12 @@ export default async function HallLayout({ children }: { children: ReactNode }) 
             : "",
         manager: hall.manager,
         logo: hall.logo,
+        crmUrl: hall.crmUrl,
       }
     : { name: "웨딩홀", region: "", loginId: "", services: [], contract: "", manager: "" };
 
   return (
-    <HallShell hall={summary} phone={phone} menus={settings.menus} sample={showsSample(settings)} preview={preview} footer={<HallFooter signedIn />}>
+    <HallShell hall={summary} phone={phone} menus={settings.menus} sample={showsSample(settings)} preview={preview} footer={<HallFooter />}>
       {children}
     </HallShell>
   );

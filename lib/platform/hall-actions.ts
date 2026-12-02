@@ -23,7 +23,7 @@ export async function requestLink(_previous: LinkState, formData: FormData): Pro
     const parsed = new URL(url);
     if (!/^https?:$/.test(parsed.protocol) || !parsed.hostname.includes(".") || url.length > 300) throw new Error("bad");
   } catch {
-    return { error: "주소를 확인해 주세요. 예: https://blog.naver.com/아이디", done: "", seq: 0 };
+    return { error: "주소를 확인해 주세요.", done: "", seq: 0 };
   }
 
   let result: string | undefined;
@@ -51,10 +51,10 @@ export async function requestLink(_previous: LinkState, formData: FormData): Pro
     });
   } catch (error) {
     console.error("[platform] 링크를 저장하지 못했습니다", error);
-    return { error: "저장하지 못했습니다. 잠시 뒤 다시 해 주세요.", done: "", seq: 0 };
+    return { error: "저장하지 못했습니다.", done: "", seq: 0 };
   }
-  if (result === "closed") return { error: "지금은 링크 등록을 받지 않습니다. 하람 담당자에게 알려 주세요.", done: "", seq: 0 };
+  if (result === "closed") return { error: "지금은 링크 등록을 받지 않습니다.", done: "", seq: 0 };
   if (result === "duplicate") return { error: "이미 등록한 주소입니다.", done: "", seq: 0 };
   revalidatePath("/dashboard", "layout");
-  return { error: "", done: "등록했습니다. 하람 담당자가 확인한 뒤 숫자를 모읍니다.", seq: Date.now() };
+  return { error: "", done: "등록했습니다.", seq: Date.now() };
 }

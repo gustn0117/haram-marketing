@@ -111,13 +111,13 @@ export default function AdminScheduleForm({
           <label className="ad-label" htmlFor="s-title">
             제목
           </label>
-          <input id="s-title" className="hp-input" name="title" defaultValue={values.title} maxLength={60} required placeholder="예: 홀 투어 후기 글" />
+          <input id="s-title" className="hp-input" name="title" defaultValue={values.title} maxLength={60} required />
         </div>
         <div className="ad-field is-wide">
           <label className="ad-label" htmlFor="s-note">
             웨딩홀에 보이는 설명 (선택)
           </label>
-          <textarea id="s-note" className="hp-input" name="note" defaultValue={values.note} maxLength={300} rows={3} placeholder="예: 그랜드홀 · 채플홀, 3시간 정도 걸립니다." />
+          <textarea id="s-note" className="hp-input" name="note" defaultValue={values.note} maxLength={300} rows={3} />
         </div>
       </div>
       <p className="ad-error" role="alert" aria-live="assertive">

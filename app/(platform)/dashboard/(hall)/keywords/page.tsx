@@ -44,7 +44,7 @@ const squash = (text: string) => text.replace(/\s+/g, "").toLowerCase();
 
 /* 키워드 순위 — 순위 추적 도구처럼: 실시간 확인 · 핵심 숫자 · 고른 키워드 추이(?k) · 순위 분포 · 정렬되는 표(?sort) ·
    보기 거르기(?view) · 검색(?q) · 최근 14일 순위 이력. 모두 대표 검색 영역 기준.
-   하람이 순위 숫자를 '연결 전'으로 두면 확인할 키워드 목록만, 월 검색량을 끄면 검색량 칸을 뺍니다. */
+   하람이 순위 숫자를 '연동 전'으로 두면 확인할 키워드 목록만, 월 검색량을 끄면 검색량 칸을 뺍니다. */
 export default async function KeywordsPage({ searchParams }: { searchParams: Promise<Query> }) {
   const { hallId } = await requireHall("keywords");
   const [keywords, live, settings, query] = await Promise.all([getKeywords(hallId), getLive(hallId), getSettings(hallId), searchParams]);
@@ -54,7 +54,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
     return (
       <>
         <PageTitle title="키워드 순위" count="키워드 0개" />
-        <EmptyState>확인하는 키워드가 없습니다. 하람 담당자가 키워드를 등록하면 여기에 순위가 나옵니다.</EmptyState>
+        <EmptyState>확인하는 키워드가 없습니다.</EmptyState>
       </>
     );
   }
@@ -62,10 +62,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   if (settings.rankData === "pending") {
     return (
       <>
-        <PageTitle title="키워드 순위" count={`키워드 ${keywords.length}개`} aside="순위 자료 연결 준비 중" />
-        <p className="hp-pending is-top">
-          하람이 순위를 확인할 키워드입니다. 순위 자료를 연결하면 키워드마다 지금 순위, 7일 변동, 30일 추이가 이 화면에 나옵니다.
-        </p>
+        <PageTitle title="키워드 순위" count={`키워드 ${keywords.length}개`} aside="연동 전" />
         <div className="an-card is-flush">
           <div className="an-table-wrap" role="region" aria-label="확인할 키워드" tabIndex={0}>
             <table className="an-table">
@@ -89,7 +86,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
                     <th scope="row">{row.keyword}</th>
                     <td>{SURFACE_LABEL[row.primary]}</td>
                     {volume ? <td className="is-num">{row.monthlySearches === null ? "—" : num(row.monthlySearches)}</td> : null}
-                    <td className="is-num an-mute">연결 전</td>
+                    <td className="is-num an-mute">연동 전</td>
                   </tr>
                 ))}
               </tbody>
@@ -155,7 +152,6 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
           value={stats.avg === null ? "—" : stats.avg.toFixed(1)}
           unit={stats.avg === null ? undefined : "위"}
           delta={<Change value={stats.avgChange} kind="rank" against="7일 전" />}
-          note="순위 밖은 빼고 계산"
           trend={stats.daily.map((item) => item.avg)}
           invert
         />
@@ -194,7 +190,6 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
               </span>
             </span>
           }
-          note="오른 · 내린 · 그대로인 키워드"
         />
       </dl>
 
@@ -202,7 +197,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
         <AnalyticsCard
           id="rank-chart"
           title={selected.keyword}
-          note={`${surface} · 최근 30일 · 위로 갈수록 상위`}
+          note={`${surface} · 최근 30일`}
           className="is-detail"
           end={
             <p className="an-now">
@@ -219,14 +214,14 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
             height={232}
           />
         </AnalyticsCard>
-        <AnalyticsCard title="순위 분포 추이" note="최근 30일 · 구간별 키워드 수">
+        <AnalyticsCard title="순위 분포 추이" note="최근 30일">
           <RankDistribution days={stats.daily.map((item) => ({ day: item.day, counts: item.counts }))} total={keywords.length} height={232} />
         </AnalyticsCard>
       </div>
 
       <AnalyticsCard
         title="키워드 목록"
-        note={`${rows.length}개 · 키워드를 누르면 위 그래프가 그 키워드로 바뀝니다.`}
+        note={`${rows.length}개`}
         className="is-table"
         end={
           <Form action="/dashboard/keywords" className="an-search" role="search">
@@ -369,16 +364,12 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
                 </li>
               ))}
             </ul>
-            <p className="hp-legend">
-              순위 밖은 확인한 범위 안에 없다는 뜻이고, —는 확인하지 않는 영역입니다. 7일 변동 · 30일 최고 · 추이는 대표 검색 영역 기준으로,
-              오르면 빨간 ▲, 내리면 파란 ▼입니다.
-            </p>
           </>
         )}
       </AnalyticsCard>
 
       {rows.length ? (
-        <AnalyticsCard title="순위 이력" note="최근 14일 · 대표 검색 영역 · 진할수록 상위">
+        <AnalyticsCard title="순위 이력" note="최근 14일">
           <div className="an-table-wrap" role="region" aria-label="최근 14일 순위 이력 표" tabIndex={0}>
             <table className="an-heat">
               <caption className="sr-only">키워드별 최근 14일 순위</caption>

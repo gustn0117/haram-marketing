@@ -70,7 +70,7 @@ export const STATUS_LABEL: Record<ChannelStatus, string> = {
   collecting: "수집 중",
   pending: "확인 중",
   manual: "직접 입력",
-  planned: "연동 예정",
+  planned: "연동 전",
 };
 
 /** 마케팅 일정 종류 — 이 순서대로 거르기 · 고르는 칸에 나옴 */
@@ -93,7 +93,7 @@ export const SCHEDULE_STATUS_LABEL: Record<ScheduleStatus, string> = {
   done: "완료",
 };
 
-/** 채널 종류마다 보여 주는 숫자 — 홈페이지는 방문 자료에서 계산, 나머지는 하람이 직접 넣음 */
+/** 채널 종류마다 보여 주는 숫자 — 홈페이지는 방문 자료에서 계산, 나머지는 하람이 넣은 값(연동하면 마케팅 프로그램) */
 export const CHANNEL_METRICS: Record<ChannelKind, { key: string; label: string; unit: string }[]> = {
   homepage: [
     { key: "visits30", label: "최근 30일 방문", unit: "회" },
@@ -126,14 +126,6 @@ export const CHANNEL_DEFAULT_NAME: Record<ChannelKind, string> = {
   instagram: "인스타그램",
 };
 
-/** 채널 상태 설명 — 하람 화면에서 고를 때 */
-export const STATUS_HELP: Record<ChannelStatus, string> = {
-  collecting: "숫자를 모으고 있음",
-  pending: "웨딩홀이 등록해 하람이 확인할 차례",
-  manual: "하람이 숫자를 직접 넣음",
-  planned: "연동하기 전 (숫자 칸에 ‘연동 후’)",
-};
-
 export const CHANNEL_STATUSES = Object.keys(STATUS_LABEL) as ChannelStatus[];
 
 /** 순위를 확인하는 영역 — 하람 화면에서 고르는 순서 (카페는 자료를 붙일 때 추가) */
@@ -152,7 +144,7 @@ export const HALL_MENUS = Object.keys(MENU_LABEL) as HallMenu[];
 
 export const DATA_MODE_LABEL: Record<DataMode, string> = {
   sample: "샘플 숫자",
-  pending: "연결 전",
+  pending: "연동 전",
 };
 
 /** 계약 서비스 고르는 칸 (그 밖의 서비스는 직접 입력) */

@@ -103,6 +103,16 @@ export const IconOut = (props: IconProps) => (
   </Base>
 );
 
+/** CRM · ERP — 업무 프로그램 (네 칸) */
+export const IconApps = (props: IconProps) => (
+  <Base {...props}>
+    <rect x="4.5" y="4.5" width="6" height="6" rx="1.5" />
+    <rect x="13.5" y="4.5" width="6" height="6" rx="1.5" />
+    <rect x="4.5" y="13.5" width="6" height="6" rx="1.5" />
+    <rect x="13.5" y="13.5" width="6" height="6" rx="1.5" />
+  </Base>
+);
+
 export const IconChevron = (props: IconProps) => (
   <Base {...props}>
     <path d="m9.5 6 6 6-6 6" />

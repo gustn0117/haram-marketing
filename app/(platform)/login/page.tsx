@@ -47,12 +47,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <PageTitle title="로그인" home={{ href: "/", label: "하람마케팅" }} />
           <div className="hp-login">
             <h2>웨딩홀 로그인</h2>
-            <p className="hp-login-lead">하람마케팅과 계약한 웨딩홀 전용입니다. 담당자에게 받은 아이디와 비밀번호를 입력해 주세요.</p>
             <LoginForm next={safeDashboardPath(next) ?? ""} />
-            <p className="hp-divider">계정 안내</p>
-            <p className="hp-login-help">
-              계정은 하람마케팅이 계약한 웨딩홀마다 발급합니다. 아이디나 비밀번호를 모르면 담당자에게 연락해 주세요.
-            </p>
+            <p className="hp-divider">계정 문의</p>
             <a href={tel} className="hp-btn is-line is-block is-lg">
               <IconPhone />
               담당자에게 전화하기

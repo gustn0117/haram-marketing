@@ -5,20 +5,22 @@ import { byWhen, todayKst } from "./calendar";
 import { CHANNEL_METRICS } from "./format";
 import { pendingKeywordRows, sampleKeywordRows, sampleLive, sampleTraffic } from "./sample";
 import { readSchedule } from "./schedule-store";
-import { DEFAULT_SETTINGS } from "./settings";
+import { DEFAULT_SETTINGS, channelNumbersOn, shownStatus } from "./settings";
 import { readPlatformData } from "./store";
-import type { Channel, ChannelRecord, ChannelStatus, Freshness, Hall, HallRecord, KeywordRecord, NoticeRecord, Report, ReportRecord } from "./types";
+import type { Channel, ChannelRecord, Freshness, Hall, HallRecord, HallSettings, KeywordRecord, NoticeRecord, Report, ReportRecord } from "./types";
 
 /* 화면이 부르는 자료 함수.
    - 하람이 관리 화면에서 넣은 값(웨딩홀 · 채널 · 키워드 · 리포트 · 공지 · 화면 구성): lib/platform/store.ts
    - 마케팅 일정: lib/platform/schedule-store.ts
-   - 키워드 순위 · 홈페이지 방문 · 실시간 숫자: 화면 구성에서 '샘플 숫자'면 lib/platform/sample.ts, '연결 전'이면 숫자 없음
+   - 키워드 순위 · 홈페이지 방문 · 실시간 숫자: 화면 구성에서 '샘플 숫자'면 lib/platform/sample.ts, '연동 전'이면 숫자 없음
+   - 블로그 · 플레이스 · 인스타그램 숫자: 화면 구성의 '채널 숫자'가 샘플일 때만 하람이 넣은 값, '연동 전'이면 숫자 없음
 
    웨딩홀 화면에서는 hallId 를 로그인 세션(또는 하람의 '고객 화면으로 보기')에서 꺼낸 값만 넘깁니다(lib/platform/dal.ts).
    주소창 값으로 다른 웨딩홀 자료를 열 수 없게 하기 위해서입니다. list…Records · listHalls 는 하람 계정 전용입니다.
 
-   실제 출처를 붙일 자리
-   - 키워드 순위 · 월 검색량: PC 순위 프로그램(ranktracker)이 광고주별로 모은 자료를 서버로 동기화. 웨딩홀과 광고주는 Hall.trackerClientId
+   실제 출처를 붙일 자리 (마케팅 프로그램 연동)
+   - 키워드 순위 · 월 검색량 · 블로그 · 플레이스 숫자: 마케팅 프로그램(PC 순위 프로그램 ranktracker)이 광고주별로 모은 자료를 서버로 동기화.
+     웨딩홀과 광고주는 Hall.trackerClientId
    - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)
    - 인스타그램 도달 · 반응: Meta 연동
    웨딩홀에게 보내지 않는 값: 비밀번호 해시 · 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP */
@@ -52,6 +54,7 @@ export function toHall(record: HallRecord): Hall {
     status: record.status,
     trackerClientId: record.trackerClientId,
     logo: record.logo,
+    crmUrl: record.crmUrl,
   };
 }
 
@@ -82,11 +85,14 @@ export async function listChannelRecords(hallId: string) {
   return (await readPlatformData()).channels.filter((item) => item.hallId === hallId).sort(byOrder);
 }
 
-/** 숫자가 비었을 때 칸에 쓰는 말 */
-const emptyNote = (status: ChannelStatus) => (status === "pending" ? "확인 중" : status === "planned" ? "연동 후" : "입력 전");
-
-function toChannel(record: ChannelRecord, homepage: { visits: number; pageviews: number } | null): Channel {
-  const base = { id: record.id, kind: record.kind, label: record.label, url: record.url, status: record.status };
+/** 채널 하나를 웨딩홀 화면 모양으로 — 확인 중 · 연동 전이면 숫자 없이 그 말만 */
+function toChannel(record: ChannelRecord, settings: HallSettings, homepage: { visits: number; pageviews: number } | null): Channel {
+  const status = shownStatus(settings, record);
+  const base = { id: record.id, kind: record.kind, label: record.label, url: record.url, status };
+  if (status === "pending" || status === "planned") {
+    const note = status === "pending" ? "확인 중" : "연동 전";
+    return { ...base, metrics: CHANNEL_METRICS[record.kind].map((metric) => ({ label: metric.label, value: null, unit: metric.unit, note })), updatedAt: null };
+  }
   if (record.kind === "homepage") {
     return {
       ...base,
@@ -94,7 +100,7 @@ function toChannel(record: ChannelRecord, homepage: { visits: number; pageviews:
         label: metric.label,
         value: homepage ? (i === 0 ? homepage.visits : homepage.pageviews) : null,
         unit: metric.unit,
-        note: homepage ? undefined : record.status === "pending" ? "확인 중" : "연결 전",
+        note: homepage ? undefined : "연동 전",
       })),
       updatedAt: homepage ? minutesAgo(4) : null,
     };
@@ -103,18 +109,21 @@ function toChannel(record: ChannelRecord, homepage: { visits: number; pageviews:
     ...base,
     metrics: CHANNEL_METRICS[record.kind].map((metric) => {
       const value = record.values[metric.key] ?? null;
-      return { label: metric.label, value, unit: metric.unit, note: value === null ? emptyNote(record.status) : undefined };
+      return { label: metric.label, value, unit: metric.unit, note: value === null ? "입력 전" : undefined };
     }),
     updatedAt: record.updatedAt,
   };
 }
 
-/** 웨딩홀 화면의 채널 — 홈페이지 방문 숫자는 '샘플 숫자'일 때만 */
+/** 숫자를 보여 주는 채널인지 (확인 중 · 연동 전이 아님) */
+export const hasNumbers = (channel: Pick<Channel, "status">) => channel.status !== "pending" && channel.status !== "planned";
+
+/** 웨딩홀 화면의 채널 — 홈페이지 숫자는 '홈페이지 방문', 나머지는 '채널 숫자'가 샘플일 때만 */
 export const getChannels = cache(async (hallId: string) => {
   const [records, settings] = await Promise.all([listChannelRecords(hallId), getSettings(hallId)]);
-  const sample = settings.trafficData === "sample" ? sampleTraffic(hallId, 30) : null;
+  const sample = channelNumbersOn(settings, "homepage") ? sampleTraffic(hallId, 30) : null;
   const homepage = sample ? { visits: sample.totalVisits, pageviews: sample.pageviews } : null;
-  return records.map((record) => toChannel(record, record.status === "pending" ? null : homepage));
+  return records.map((record) => toChannel(record, settings, homepage));
 });
 
 /* ── 키워드 ── */
@@ -124,7 +133,7 @@ export async function listKeywordRecords(hallId: string) {
   return (await readPlatformData()).keywords.filter((item) => item.hallId === hallId).sort(byOrder);
 }
 
-/** 웨딩홀 화면의 키워드 — '보이기'만, 순위는 '샘플 숫자'면 샘플 · '연결 전'이면 없음 */
+/** 웨딩홀 화면의 키워드 — '보이기'만, 순위는 '샘플 숫자'면 샘플 · '연동 전'이면 없음 */
 export const getKeywords = cache(async (hallId: string) => {
   const [records, settings] = await Promise.all([listKeywordRecords(hallId), getSettings(hallId)]);
   const shown: KeywordRecord[] = records.filter((item) => item.visible);
@@ -208,7 +217,7 @@ export const getLive = cache(async (hallId: string) => {
   if (!settings.live) return null;
   const [channels, keywords] = await Promise.all([getChannels(hallId), getKeywords(hallId)]);
   const parts = {
-    visits: settings.menus.traffic && settings.trafficData === "sample" && channels.some((item) => item.kind === "homepage" && item.status !== "pending"),
+    visits: settings.menus.traffic && settings.trafficData === "sample" && channels.some((item) => item.kind === "homepage" && hasNumbers(item)),
     ranks: settings.menus.keywords && settings.rankData === "sample" && keywords.length > 0,
   };
   if (!parts.visits && !parts.ranks) return null;
@@ -223,7 +232,7 @@ export const getFreshness = cache(async (hallId: string): Promise<Freshness[]> =
   if (settings.menus.keywords) {
     rows.push({
       label: "키워드 순위",
-      source: "PC 순위 프로그램",
+      source: "마케팅 프로그램",
       at: settings.rankData === "sample" ? (live?.checks[0]?.at ?? minutesAgo(3 * 60 + 12)) : null,
     });
   }
@@ -235,7 +244,7 @@ export const getFreshness = cache(async (hallId: string): Promise<Freshness[]> =
   const place = find("place");
   if (place) rows.push({ label: "플레이스 리뷰", source: "네이버 플레이스", at: place.updatedAt });
   const instagram = find("instagram");
-  if (instagram) rows.push({ label: "인스타그램", source: instagram.status === "planned" ? "Meta 연동 전" : "인스타그램", at: instagram.updatedAt });
+  if (instagram) rows.push({ label: "인스타그램", source: "인스타그램", at: instagram.updatedAt });
   return rows;
 });
 

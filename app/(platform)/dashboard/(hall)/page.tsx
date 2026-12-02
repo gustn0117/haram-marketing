@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconChevron, IconOut, IconPhone, IconPlus } from "@/components/hall/icons";
+import { IconApps, IconChevron, IconOut, IconPhone, IconPlus } from "@/components/hall/icons";
 import { MiniTrend } from "@/components/hall/analytics";
 import LineChart from "@/components/hall/LineChart";
 import { LiveProvider, LiveStrip } from "@/components/hall/live";
@@ -16,6 +16,7 @@ import {
   ReportArt,
   Section,
   Sparkline,
+  StatusChip,
   rankKey,
 } from "@/components/hall/ui";
 import { dDay, dayShort, monthOf, todayKst } from "@/lib/platform/calendar";
@@ -32,6 +33,7 @@ import {
   getReports,
   getSettings,
   getTraffic,
+  hasNumbers,
 } from "@/lib/platform/data";
 import { CHANNEL_LABEL, SCHEDULE_KIND_LABEL, SURFACE_LABEL, dayMonthLabel, displayUrl, num, percentChange, timeAgo } from "@/lib/platform/format";
 import { keywordStats } from "@/lib/platform/keyword-stats";
@@ -49,7 +51,7 @@ const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
 /* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 요약 배너(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
    이번 달 마케팅 일정(지난 일정 · 완료 포함, 날짜순) · 키워드 순위 요약 표 · 홈페이지 방문(이전 30일과 비교) · 채널 · 자료 기준 시각.
-   하람이 화면 구성에서 끈 메뉴의 구역은 그리지 않고, 숫자가 '연결 전'이면 숫자 대신 연결 전 안내를 보여 줍니다. */
+   하람이 화면 구성에서 끈 메뉴의 구역은 그리지 않고, 숫자가 '연동 전'이면 숫자 대신 '연동 전'만 보여 줍니다. */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ kw?: string | string[] }> }) {
   const { hallId } = await requireHall();
   const today = todayKst();
@@ -72,7 +74,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const { menus } = settings;
   const ranksOn = settings.rankData === "sample";
   const homepage = channels.find((item) => item.kind === "homepage");
-  const visitsOn = settings.trafficData === "sample" && homepage !== undefined && homepage.status !== "pending";
+  const visitsOn = settings.trafficData === "sample" && homepage !== undefined && hasNumbers(homepage);
   const traffic = menus.traffic && visitsOn ? await getTraffic(hallId, 30) : null;
   const linkForm = menus.channels && settings.linkRequests;
 
@@ -174,8 +176,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               ) : homepage ? (
                 <Link href="/dashboard/traffic" className="hp-banner is-dark">
                   <span className="hp-banner-label">홈페이지 방문</span>
-                  <strong className="hp-banner-value is-text">방문 자료 연결 전</strong>
-                  <span className="hp-banner-sub">{displayUrl(homepage.url)} 방문 수를 모으기 시작하면 여기에 나옵니다.</span>
+                  <strong className="hp-banner-value is-text">{homepage.status === "pending" ? "확인 중" : "연동 전"}</strong>
+                  <span className="hp-banner-sub">{displayUrl(homepage.url)}</span>
                   <span className="hp-banner-go">
                     방문 분석 보기
                     <IconChevron />
@@ -185,7 +187,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 <Link href={linkForm ? "/dashboard/channels#channel-form" : "/dashboard/traffic"} className="hp-banner is-dark">
                   <span className="hp-banner-label">홈페이지 방문</span>
                   <strong className="hp-banner-value is-text">등록한 홈페이지가 없습니다</strong>
-                  <span className="hp-banner-sub">홈페이지 주소를 등록하면 방문 수를 모읍니다.</span>
                   <span className="hp-banner-go">
                     {linkForm ? "링크 등록하기" : "방문 분석 보기"}
                     <IconChevron />
@@ -219,11 +220,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               ) : (
                 <Link href="/dashboard/keywords" className="hp-banner is-bone">
                   <span className="hp-banner-label">키워드 순위</span>
-                  <strong className="hp-banner-value">
-                    {keywords.length}
-                    <small>개 확인 예정</small>
-                  </strong>
-                  <span className="hp-banner-sub">순위 자료를 연결하면 키워드마다 순위가 나옵니다.</span>
+                  <strong className="hp-banner-value is-text">연동 전</strong>
+                  <span className="hp-banner-sub">키워드 {keywords.length}개</span>
                   <span className="hp-banner-go">
                     키워드 보기
                     <IconChevron />
@@ -246,7 +244,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 )}
                 {preparing ? (
                   <span className="hp-banner-sub">
-                    {monthOnly(preparing.month)} 리포트는 {dayMonthLabel(preparing.publishAt)}에 올립니다.
+                    {monthOnly(preparing.month)} 리포트 {dayMonthLabel(preparing.publishAt)} 공개 예정
                   </span>
                 ) : null}
                 <span className="hp-banner-go">
@@ -288,6 +286,18 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               </Link>
             </li>
           ) : null}
+          {hall.crmUrl ? (
+            <li>
+              <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer" className="hp-pill">
+                <span className="hp-pill-icon">
+                  <IconApps />
+                </span>
+                CRM · ERP
+                <IconOut className="hp-pill-out" />
+                <span className="sr-only">(새 창)</span>
+              </a>
+            </li>
+          ) : null}
           <li>
             <a href={tel} className="hp-pill">
               <span className="hp-pill-icon">
@@ -302,7 +312,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {menus.schedule ? (
         <Section
           title="이번 달 일정"
-          note={`${monthOnly(thisMonth)} 마케팅 일정 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}`}
+          note={monthPlan.length ? `${monthOnly(thisMonth)} 마케팅 일정 ${monthPlan.length}건${planDone ? ` · 완료 ${planDone}건` : ""}` : undefined}
           more={{ href: "/dashboard/schedule", label: "마케팅 일정" }}
         >
           {monthPlan.length ? (
@@ -335,7 +345,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 </Link>
               }
             >
-              이번 달에 잡힌 일정이 없습니다. 일정은 하람 담당자가 넣습니다.
+              이번 달 일정이 없습니다.
             </EmptyState>
           )}
         </Section>
@@ -344,9 +354,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {menus.keywords ? (
         <Section
           title="키워드 순위"
-          note={ranksOn ? "네이버 검색에서 몇 번째로 나오는지, 대표 검색 영역 기준" : "하람이 순위를 확인할 키워드"}
           end={
-            ranksOn && keywords.length ? (
+            !ranksOn ? (
+              <StatusChip status="planned" />
+            ) : keywords.length ? (
               <nav className="hp-tabs" aria-label="키워드 순서">
                 {KEYWORD_TABS.map((item) => (
                   <Link
@@ -373,7 +384,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                   </li>
                 ))}
               </ul>
-              <p className="hp-pending">순위 자료는 연결 준비 중입니다. 연결하면 키워드마다 순위와 30일 추이가 나옵니다.</p>
             </>
           ) : shown.length ? (
             <>
@@ -459,7 +469,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             <EmptyState>
               {tab === "moved" && keywords.length
                 ? "7일 동안 순위가 바뀐 키워드가 없습니다."
-                : "확인하는 키워드가 없습니다. 하람 담당자가 키워드를 등록하면 여기에 순위가 나옵니다."}
+                : "확인하는 키워드가 없습니다."}
             </EmptyState>
           )}
         </Section>
@@ -468,7 +478,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {traffic && homepage ? (
         <Section
           title="홈페이지 방문"
-          note={`${displayUrl(homepage.url)} · 최근 30일 하루 방문 (어제까지)`}
+          note={`${displayUrl(homepage.url)} · 최근 30일`}
           more={{ href: "/dashboard/traffic", label: "방문 분석" }}
         >
           <div className="hp-card">
@@ -486,7 +496,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       ) : null}
 
       {menus.channels ? (
-        <Section title="내 채널" note="등록한 링크와 채널별 숫자" more={{ href: "/dashboard/channels", label: "채널 관리" }}>
+        <Section title="내 채널" more={{ href: "/dashboard/channels", label: "채널 관리" }}>
           {channels.length ? (
             <ul className="hp-tile-grid">
               {channels.map((channel) => (
@@ -511,8 +521,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </Section>
       ) : null}
 
-      {freshness.length ? (
-        <Section title="자료 기준 시각" note="숫자마다 가져오는 곳과 시각이 다릅니다.">
+      {freshness.some((item) => item.at) ? (
+        <Section title="자료 기준 시각">
           <FreshnessList items={freshness} />
         </Section>
       ) : null}

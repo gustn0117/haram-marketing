@@ -10,7 +10,7 @@ import { readPlatformData } from "@/lib/platform/store";
 
 export const metadata: Metadata = { title: "화면 구성" };
 
-/* 웨딩홀 화면 구성 — 이 웨딩홀이 로그인하면 무엇을 보는지: 메뉴 · 숫자 자료(샘플 · 연결 전) · 실시간 · 월 검색량 · 링크 등록 */
+/* 웨딩홀 화면 구성 — 이 웨딩홀이 로그인하면 무엇을 보는지: 메뉴 · 숫자 자료(샘플 · 연동 전) · 실시간 · 월 검색량 · 링크 등록 */
 export default async function HallScreenPage({
   params,
   searchParams,
@@ -28,7 +28,6 @@ export default async function HallScreenPage({
       <AdminNotice code={query.notice} />
       <Panel
         title="화면 구성"
-        note="저장하면 웨딩홀 화면에 바로 반영됩니다."
         end={
           <form action={startPreview}>
             <input type="hidden" name="id" value={hall.id} />

@@ -1,7 +1,7 @@
 import "server-only";
 import { num } from "./format";
 import { isDay, shiftMonth } from "./calendar";
-import { DEFAULT_SETTINGS } from "./settings";
+import { DEFAULT_SETTINGS, SAMPLE_SETTINGS } from "./settings";
 import type {
   ChannelRecord,
   DayValue,
@@ -38,6 +38,7 @@ export const SAMPLE_HALLS: Hall[] = [
     manager: "하람 담당자",
     status: "active",
     trackerClientId: null,
+    crmUrl: "",
   },
   {
     id: "hall-2",
@@ -50,6 +51,7 @@ export const SAMPLE_HALLS: Hall[] = [
     manager: "하람 담당자",
     status: "active",
     trackerClientId: null,
+    crmUrl: "",
   },
   {
     id: "hall-3",
@@ -62,6 +64,7 @@ export const SAMPLE_HALLS: Hall[] = [
     manager: "하람 담당자",
     status: "paused",
     trackerClientId: null,
+    crmUrl: "",
   },
   {
     // 실제 웨딩홀 — 계약 서비스 · 기간은 임시 값(하람이 확인 후 고침)
@@ -76,6 +79,7 @@ export const SAMPLE_HALLS: Hall[] = [
     status: "active",
     trackerClientId: null,
     logo: "/images/platform/halls/artebella",
+    crmUrl: "https://artebella.cloud",
   },
 ];
 
@@ -362,28 +366,11 @@ const CHANNEL_SEEDS: Record<string, ChannelSeed[]> = {
   "hall-3": [
     { id: "ch-3-insta", kind: "instagram", label: "인스타그램", url: "https://www.instagram.com/sample_garden", status: "planned", values: {}, updatedAt: null, minutes: null },
   ],
+  // 실제 웨딩홀 — 숫자는 마케팅 프로그램을 연동하기 전이라 비워 둠
   "hall-artebella": [
-    { id: "ch-ab-home", kind: "homepage", label: "아르떼벨라 홈페이지", url: "https://artebella.co.kr", status: "collecting", values: {}, updatedAt: null, minutes: null },
-    {
-      id: "ch-ab-blog",
-      kind: "blog",
-      label: "네이버 블로그",
-      url: "https://blog.naver.com/ysho5858998",
-      status: "collecting",
-      values: { yesterday: 268, neighbors: 2140, posts30: 14 },
-      updatedAt: null,
-      minutes: 8 * 60 + 40,
-    },
-    {
-      id: "ch-ab-place",
-      kind: "place",
-      label: "네이버 플레이스",
-      url: "https://naver.me/FVFetj0k",
-      status: "collecting",
-      values: { visitorReviews: 932, blogReviews: 518, views: null },
-      updatedAt: null,
-      minutes: 5 * 60 + 20,
-    },
+    { id: "ch-ab-home", kind: "homepage", label: "아르떼벨라 홈페이지", url: "https://artebella.co.kr", status: "planned", values: {}, updatedAt: null, minutes: null },
+    { id: "ch-ab-blog", kind: "blog", label: "네이버 블로그", url: "https://blog.naver.com/ysho5858998", status: "planned", values: {}, updatedAt: null, minutes: null },
+    { id: "ch-ab-place", kind: "place", label: "네이버 플레이스", url: "https://naver.me/FVFetj0k", status: "planned", values: {}, updatedAt: null, minutes: null },
     { id: "ch-ab-insta", kind: "instagram", label: "인스타그램", url: "https://www.instagram.com/artebella_wedding", status: "planned", values: {}, updatedAt: null, minutes: null },
   ],
 };
@@ -464,7 +451,8 @@ export function seedData(): PlatformData {
       sessionVersion: 0,
       fee: "",
       memo: hall.id === "hall-artebella" ? "계약 서비스 · 기간은 임시 값입니다. 확인한 뒤 고쳐 주세요." : "",
-      settings: DEFAULT_SETTINGS,
+      // 샘플 웨딩홀은 시연용 샘플 숫자, 실제 웨딩홀(아르떼벨라)은 연동 전
+      settings: hall.id === "hall-artebella" ? DEFAULT_SETTINGS : SAMPLE_SETTINGS,
       createdAt: `${hall.contractStart}T00:00:00.000Z`,
       updatedAt: now,
       lastLoginAt: null,

@@ -11,7 +11,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const query = await searchParams;
   return (
     <>
-      <AdminTitle title="전체 일정" lead="모든 웨딩홀의 마케팅 일정을 한 달력에서 넣고 고칩니다. 웨딩홀은 자기 일정만 봅니다." />
+      <AdminTitle title="전체 일정" />
       <AdminSchedule query={query} base="/dashboard/calendar" />
     </>
   );

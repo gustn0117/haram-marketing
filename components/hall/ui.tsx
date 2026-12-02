@@ -239,7 +239,7 @@ export function ChannelCard({ channel }: { channel: Channel }) {
           </div>
         ))}
       </dl>
-      <p className="hp-ch-time">{channel.updatedAt ? `갱신 ${timeAgo(channel.updatedAt)}` : "아직 숫자가 없습니다"}</p>
+      {channel.updatedAt ? <p className="hp-ch-time">갱신 {timeAgo(channel.updatedAt)}</p> : null}
     </article>
   );
 }
@@ -376,14 +376,14 @@ export function FreshnessList({ items }: { items: Freshness[] }) {
         <li key={item.label}>
           <span className="hp-fresh-label">{item.label}</span>
           <span className="hp-fresh-source">{item.source}</span>
-          <span className="hp-fresh-at">{item.at ? timeAgo(item.at) : "연결 전"}</span>
+          <span className="hp-fresh-at">{item.at ? timeAgo(item.at) : "연동 전"}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-/** 비었을 때 — 무엇을 하면 채워지는지 */
+/** 비었을 때 — 지금 상태 한 줄 */
 export function EmptyState({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="hp-empty">

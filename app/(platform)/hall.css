@@ -96,6 +96,9 @@ html:has(.hp) body::after {
   font-weight: 700;
   color: #111;
 }
+.hp-strip strong:last-child {
+  margin-right: 0;
+}
 .hp-util {
   background: #f7f7f7;
 }
@@ -185,8 +188,37 @@ html:has(.hp) body::after {
 .hp-header-end {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   margin-left: auto;
+}
+
+/* 웨딩홀 CRM · ERP 바로가기 — 계정 버튼과 같은 둥근 테두리 */
+.hp-crm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--hp-line-2);
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 0.2s;
+}
+.hp-crm:hover {
+  border-color: #111;
+}
+.hp-crm-icon {
+  width: 18px;
+  height: 18px;
+}
+.hp-crm-out {
+  width: 14px;
+  height: 14px;
+  color: #777;
 }
 
 .hp-account {
@@ -2244,8 +2276,21 @@ html:has(.hp) body::after {
     font-size: 19px;
   }
   .hp-header-end {
-    gap: 2px;
+    gap: 6px;
     margin-right: -6px;
+  }
+  .hp-crm {
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .hp-crm-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .hp-crm-out {
+    display: none;
   }
   .hp-account-btn {
     height: 42px;

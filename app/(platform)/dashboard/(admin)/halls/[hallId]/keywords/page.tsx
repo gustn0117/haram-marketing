@@ -37,7 +37,6 @@ export default async function HallKeywordsPage({
 
       <Panel
         title="키워드 넣기"
-        note="한 줄에 하나씩 (쉼표로 나눠도 됨). 이미 있는 키워드는 건너뜁니다."
         end={
           <p className="ad-chip-row">
             <DataChip label="순위" mode={hall.settings.rankData} />
@@ -64,7 +63,7 @@ export default async function HallKeywordsPage({
                 ))}
               </div>
             </fieldset>
-            <Field label="대표 영역" htmlFor="k-primary" hint="웨딩홀 화면의 순위 · 추이 · 7일 변동 기준">
+            <Field label="대표 영역" htmlFor="k-primary">
               <select id="k-primary" className="hp-input" name="primary" defaultValue="integrated">
                 {RANK_SURFACES.map((surface) => (
                   <option key={surface} value={surface}>
@@ -73,8 +72,8 @@ export default async function HallKeywordsPage({
                 ))}
               </select>
             </Field>
-            <Field label="월 검색량" htmlFor="k-searches" hint="키워드를 하나만 넣을 때 씁니다. 여러 개면 넣은 뒤 줄마다 고칩니다.">
-              <input id="k-searches" className="hp-input" name="monthlySearches" inputMode="numeric" placeholder="예: 7400" autoComplete="off" />
+            <Field label="월 검색량" htmlFor="k-searches">
+              <input id="k-searches" className="hp-input" name="monthlySearches" inputMode="numeric" autoComplete="off" />
             </Field>
           </div>
         </AdminForm>
@@ -82,7 +81,7 @@ export default async function HallKeywordsPage({
 
       <Panel
         title={`키워드 ${keywords.length}개`}
-        note={`웨딩홀 화면에 보이는 키워드 ${visible}개 · 위에 있는 키워드부터 순서대로 보입니다.`}
+        note={`보이는 키워드 ${visible}개`}
         end={
           keywords.length ? (
             <div className="ad-inline-actions">
@@ -201,7 +200,7 @@ export default async function HallKeywordsPage({
             </ul>
           </>
         ) : (
-          <p className="ad-empty-line is-pad">아직 넣은 키워드가 없습니다. 위에서 넣어 주세요.</p>
+          <p className="ad-empty-line is-pad">아직 넣은 키워드가 없습니다.</p>
         )}
       </Panel>
     </>

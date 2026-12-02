@@ -41,7 +41,7 @@ export default async function NoticesPage({
 
   return (
     <>
-      <AdminTitle title="공지" lead="웨딩홀이 로그인하면 첫 화면 맨 위에 보이는 알림입니다. 기간이 끝나면 저절로 내려갑니다." />
+      <AdminTitle title="공지" />
       <AdminNotice code={query.notice} />
 
       <Panel id="notice-form" title={editing ? "공지 고치기" : "공지 올리기"}>
@@ -73,10 +73,10 @@ export default async function NoticesPage({
             <Field label="보이기 시작" htmlFor="n-from" required>
               <input id="n-from" className="hp-input" name="from" type="date" defaultValue={editing?.from ?? today} required />
             </Field>
-            <Field label="내리는 날" htmlFor="n-until" hint="비우면 직접 내릴 때까지">
+            <Field label="내리는 날" htmlFor="n-until">
               <input id="n-until" className="hp-input" name="until" type="date" defaultValue={editing?.until ?? ""} />
             </Field>
-            <Field label="내용" htmlFor="n-text" wide required hint="200자까지. 웨딩홀 화면에 그대로 보입니다.">
+            <Field label="내용" htmlFor="n-text" wide required>
               <textarea
                 id="n-text"
                 className="hp-input"
@@ -85,7 +85,6 @@ export default async function NoticesPage({
                 maxLength={200}
                 required
                 defaultValue={editing?.text ?? ""}
-                placeholder="예: 12월 리포트는 1월 5일에 올립니다."
               />
             </Field>
           </div>

@@ -8,10 +8,10 @@ import { endPreview } from "@/lib/platform/admin-actions";
 import type { HallMenu } from "@/lib/platform/types";
 import { HallLogo } from "./art";
 import HaramMark from "./HaramMark";
-import { IconCalendar, IconChevron, IconDoc, IconHome, IconLink, IconPhone, IconRank, IconVisit } from "./icons";
+import { IconApps, IconCalendar, IconChevron, IconDoc, IconHome, IconLink, IconOut, IconPhone, IconRank, IconVisit } from "./icons";
 
 /* 웨딩홀 화면 틀 — 흰 바탕 플랫폼 (참고: wedipedia.co.kr)
-   넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + 계정 · 가운데 메뉴
+   넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + CRM · ERP + 계정 · 가운데 메뉴
    좁은 화면(767px 이하): 위 로고 · 계정 + 아래 탭바.
    메뉴는 하람이 화면 구성에서 켠 것만(menus), 샘플 안내 띠는 샘플 숫자가 보일 때만(sample).
    하람 계정의 '고객 화면으로 보기'(preview)면 맨 위에 미리보기 띠와 관리 화면으로 돌아가는 버튼.
@@ -27,6 +27,8 @@ export type HallSummary = {
   manager: string;
   /** 웨딩홀 로고(동그란 그림) — 없으면 이름 첫 글자 */
   logo?: string;
+  /** 웨딩홀 CRM · ERP 주소 — 있으면 머리에 'CRM · ERP' 버튼 */
+  crmUrl?: string;
 };
 
 type NavItem = { href: string; label: string; short: string; icon: ComponentType<SVGProps<SVGSVGElement>>; menu?: HallMenu };
@@ -109,7 +111,7 @@ export default function HallShell({
         <div className="hp-preview" role="note">
           <p>
             <strong>고객 화면 미리보기</strong>
-            {hall.name} 웨딩홀이 로그인하면 보는 화면입니다. 여기서는 저장하지 않습니다.
+            {hall.name}
           </p>
           <form action={endPreview}>
             <button type="submit">관리 화면으로 돌아가기</button>
@@ -118,7 +120,7 @@ export default function HallShell({
       ) : null}
       {sample ? (
         <p className="hp-strip" role="note">
-          <strong>샘플 화면</strong>샘플 데이터로 채운 화면입니다. 실제 수치는 자료를 연결한 뒤에 나옵니다.
+          <strong>샘플 화면</strong>
         </p>
       ) : null}
       <div className="hp-util">
@@ -143,6 +145,14 @@ export default function HallShell({
             <span className="hp-logo-tag">웨딩홀 플랫폼</span>
           </Link>
           <div className="hp-header-end">
+            {hall.crmUrl ? (
+              <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer" className="hp-crm">
+                <IconApps className="hp-crm-icon" />
+                CRM · ERP
+                <IconOut className="hp-crm-out" />
+                <span className="sr-only">(새 창)</span>
+              </a>
+            ) : null}
             <div className="hp-account" ref={accountRef}>
               <button
                 ref={accountButton}

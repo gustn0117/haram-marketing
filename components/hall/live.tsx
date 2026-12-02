@@ -7,7 +7,7 @@ import type { LiveSnapshot } from "@/lib/platform/types";
 
 /* 실시간 영역 — 처음 값은 서버가 그려 주고(LiveProvider initial), 그 뒤로 5초마다 /api/platform/live 를 다시 읽습니다.
    탭이 안 보이면 멈췄다가 다시 보이면 바로 읽습니다. 시각 · 'N초 전'은 1초마다 다시 셉니다.
-   하람이 화면 구성에서 실시간을 껐거나 숫자가 '연결 전'이면 값이 null 이라 각 조각은 아무것도 그리지 않습니다.
+   하람이 화면 구성에서 실시간을 껐거나 숫자가 '연동 전'이면 값이 null 이라 각 조각은 아무것도 그리지 않습니다.
    live.parts 로 방문 · 순위 확인 중 켜진 부분만 그립니다.
    움직임 줄이기 설정이면 깜빡임 · 숫자 강조를 끕니다(app/(platform)/analytics.css). */
 
@@ -96,14 +96,11 @@ function Bump({ value, children }: { value: string | number; children: ReactNode
 }
 
 /** 실시간 확인을 누가 하는지 — 하람 자체 구축 서버 · IDC 의 에이전트 */
-function LiveSource({ what, extra }: { what: string; extra?: string }) {
+function LiveSource({ what }: { what: string }) {
   return (
     <p className="lv-source">
       <IconServer />
-      <span>
-        하람 자체 구축 서버 · IDC의 에이전트가 {what} 실시간으로 확인하고 있습니다.
-        {extra ? <span className="lv-source-extra"> {extra}</span> : null}
-      </span>
+      <span>하람 자체 구축 서버 · IDC의 에이전트가 {what} 실시간으로 확인하고 있습니다.</span>
     </p>
   );
 }
@@ -209,7 +206,7 @@ export function RealtimePanel({ site }: { site: string }) {
           <span className="lv-panel-site">{site}</span>
         </h2>
       </div>
-      <LiveSource what="홈페이지 방문을" extra="화면은 5초마다 새로 읽습니다." />
+      <LiveSource what="홈페이지 방문을" />
       <div className="lv-panel-body">
         <div className="lv-now">
           <p className="lv-now-label">지금 방문 중</p>

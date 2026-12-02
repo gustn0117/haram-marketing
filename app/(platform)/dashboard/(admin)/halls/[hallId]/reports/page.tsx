@@ -50,7 +50,6 @@ export default async function HallReportsPage({
       <Panel
         id="report-form"
         title={editing ? `${monthLabel(editing.month)} 리포트 고치기` : "리포트 넣기"}
-        note="공개일부터 웨딩홀 화면 ‘월간 리포트’에 보입니다."
       >
         <AdminForm
           key={editing?.id ?? "new"}
@@ -68,10 +67,10 @@ export default async function HallReportsPage({
           <input type="hidden" name="id" value={editing?.id ?? ""} />
           <input type="hidden" name="hallId" value={hall.id} />
           <div className="ad-grid is-3">
-            <Field label="리포트 달" htmlFor="r-month" required hint="어느 달의 결과인지">
+            <Field label="리포트 달" htmlFor="r-month" required>
               <input id="r-month" className="hp-input" name="month" type="month" defaultValue={editing?.month ?? lastMonth} required />
             </Field>
-            <Field label="공개일" htmlFor="r-publish" required hint="이날부터 웨딩홀 화면에 보입니다.">
+            <Field label="공개일" htmlFor="r-publish" required>
               <input id="r-publish" className="hp-input" name="publishAt" type="date" defaultValue={editing?.publishAt ?? today} required />
             </Field>
             <div className="ad-field">
@@ -81,17 +80,15 @@ export default async function HallReportsPage({
                 <span className="ad-switch-track" aria-hidden="true" />
                 <span className="ad-switch-text">
                   <strong>‘준비 중’으로 보이기</strong>
-                  <small>끄면 공개일까지 숨김</small>
                 </span>
               </label>
             </div>
-            <Field label="요약" htmlFor="r-summary" wide hint="리포트 제목 아래 한두 문장 (400자까지)">
+            <Field label="요약" htmlFor="r-summary" wide>
               <textarea id="r-summary" className="hp-input" name="summary" rows={3} maxLength={400} defaultValue={editing?.summary ?? ""} />
             </Field>
           </div>
           <fieldset className="ad-group">
             <legend>핵심 숫자</legend>
-            <p className="ad-group-note">공개된 리포트 카드에 보입니다. 이름과 값을 둘 다 넣은 칸만 보입니다. 예: 홈페이지 방문 · 4,980회</p>
             <div className="ad-pairs">
               {highlights.map((item, i) => (
                 <div key={i} className="ad-pair">
@@ -107,11 +104,11 @@ export default async function HallReportsPage({
               <Field
                 label="PDF 올리기"
                 htmlFor="r-file"
-                hint={editing?.file ? `지금 파일: ${editing.file.name} (${sizeLabel(editing.file.size)}). 새로 올리면 바뀝니다.` : "25MB까지. 웨딩홀은 ‘PDF 보기’로 엽니다."}
+                hint={editing?.file ? `지금 파일: ${editing.file.name} (${sizeLabel(editing.file.size)})` : undefined}
               >
                 <input id="r-file" className="ad-file" name="file" type="file" accept="application/pdf,.pdf" />
               </Field>
-              <Field label="또는 링크" htmlFor="r-link" hint="구글 드라이브 등. PDF가 있으면 PDF가 먼저 보입니다.">
+              <Field label="또는 링크" htmlFor="r-link">
                 <input id="r-link" className="hp-input" name="link" defaultValue={editing?.link ?? ""} placeholder="https://" inputMode="url" />
               </Field>
             </div>
@@ -125,7 +122,7 @@ export default async function HallReportsPage({
         </AdminForm>
       </Panel>
 
-      <Panel title={`리포트 ${reports.length}개`} note="최근 달부터" flush>
+      <Panel title={`리포트 ${reports.length}개`} flush>
         {reports.length ? (
           <ul className="ad-rows">
             {reports.map((report) => {
@@ -169,7 +166,7 @@ export default async function HallReportsPage({
                     </Link>
                     <form action={deleteReport}>
                       {keep(report)}
-                      <ConfirmSubmit className="hp-btn is-ghost is-sm" message={`${monthLabel(report.month)} 리포트를 지울까요? 올린 PDF도 지워집니다.`}>
+                      <ConfirmSubmit className="hp-btn is-ghost is-sm" message={`${monthLabel(report.month)} 리포트를 지울까요?`}>
                         지우기
                       </ConfirmSubmit>
                     </form>

@@ -17,7 +17,7 @@ export default async function ChannelsPage() {
       <PageTitle
         title="채널 관리"
         count={`등록한 채널 ${channels.length}개`}
-        aside={pending ? `확인 중 ${pending}개 · 하람이 확인하면 숫자를 모읍니다` : undefined}
+        aside={pending ? `확인 중 ${pending}개` : undefined}
       />
       {channels.length ? (
         <ul className="hp-ch-grid">
@@ -28,10 +28,10 @@ export default async function ChannelsPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState>{settings.linkRequests ? "등록한 채널이 없습니다. 아래에서 주소를 등록해 주세요." : "등록한 채널이 없습니다. 채널은 하람 담당자가 등록합니다."}</EmptyState>
+        <EmptyState>등록한 채널이 없습니다.</EmptyState>
       )}
       {settings.linkRequests ? (
-        <Section id="channel-form" title="링크 등록" note="홈페이지, 네이버 블로그, 플레이스, 인스타그램 주소를 등록하면 하람이 확인한 뒤 숫자를 모읍니다.">
+        <Section id="channel-form" title="링크 등록">
           <LinkForm />
         </Section>
       ) : null}

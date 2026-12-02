@@ -60,7 +60,7 @@ export default async function ReportsPage() {
           })}
         </ul>
       ) : (
-        <EmptyState>아직 올린 리포트가 없습니다. 리포트는 하람 담당자가 달마다 올립니다.</EmptyState>
+        <EmptyState>아직 올린 리포트가 없습니다.</EmptyState>
       )}
     </>
   );

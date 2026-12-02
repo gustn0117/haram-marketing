@@ -11,6 +11,7 @@ import { CHANNEL_DEFAULT_NAME, CHANNEL_KINDS, CHANNEL_METRICS, CHANNEL_STATUSES,
 import { hashPassword, passwordProblem, samePlain, verifyPassword } from "./password";
 import { removeHallSchedule } from "./schedule-store";
 import { createSession } from "./session";
+import { newHallSettings } from "./settings";
 import { PREVIEW_COOKIE } from "./shared";
 import { mutate, newId, readPlatformData } from "./store";
 import type { ChannelKind, ChannelStatus, DataMode, HallRecord, HallSettings, PlatformData, RankSurface } from "./types";
@@ -77,6 +78,13 @@ function urlProblem(url: string) {
 /** 'https://' 를 빼고 넣어도 받아 줌 */
 const withScheme = (url: string) => (url && !/^https?:\/\//i.test(url) ? `https://${url}` : url);
 
+/** CRM · ERP 주소 — 비우면 없음 */
+function crmOf(formData: FormData): { url: string; error: string } {
+  const url = withScheme(field(formData, "crmUrl"));
+  if (!url) return { url: "", error: "" };
+  return urlProblem(url) ? { url: "", error: "CRM · ERP 주소를 확인해 주세요." } : { url, error: "" };
+}
+
 /** 숫자 칸 — 쉼표 허용, 빈칸은 null, 틀리면 NaN */
 function numberOf(value: string) {
   if (!value) return null;
@@ -100,13 +108,15 @@ function contractProblem(start: string, end: string) {
   return "";
 }
 
+/** 화면 구성 폼 — 숫자 자료 칸이 없으면(설정의 새 웨딩홀 기본 구성) 연동 전 */
 function settingsOf(formData: FormData): HallSettings {
-  const mode = (name: string): DataMode => (field(formData, name) === "pending" ? "pending" : "sample");
+  const mode = (name: string): DataMode => (field(formData, name) === "sample" ? "sample" : "pending");
   const on = (name: string) => formData.get(name) === "on";
   return {
     menus: Object.fromEntries(HALL_MENUS.map((menu) => [menu, on(`menu_${menu}`)])) as HallSettings["menus"],
     rankData: mode("rankData"),
     trafficData: mode("trafficData"),
+    channelData: mode("channelData"),
     live: on("live"),
     searchVolume: on("searchVolume"),
     linkRequests: on("linkRequests"),
@@ -122,8 +132,9 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
   const password = field(formData, "password");
   const contractStart = field(formData, "contractStart");
   const contractEnd = field(formData, "contractEnd");
+  const crm = crmOf(formData);
   if (!name || name.length > 40) return fail("웨딩홀 이름을 40자 안으로 입력해 주세요.");
-  const problem = passwordProblem(password) || contractProblem(contractStart, contractEnd);
+  const problem = passwordProblem(password) || contractProblem(contractStart, contractEnd) || crm.error;
   if (problem) return fail(problem);
   const passwordHash = await hashPassword(password);
 
@@ -142,13 +153,14 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
         contractEnd: contractEnd || null,
         manager: lines(field(formData, "manager")).slice(0, 20),
         managerPhone: field(formData, "managerPhone").slice(0, 20),
+        crmUrl: crm.url,
         status: "active",
         trackerClientId: null,
         passwordHash,
         sessionVersion: 0,
         fee: lines(field(formData, "fee")).slice(0, 60),
         memo: field(formData, "memo").slice(0, 1000),
-        settings: structuredClone(data.admin.defaults),
+        settings: newHallSettings(data.admin.defaults),
         createdAt: stamp,
         updatedAt: stamp,
         lastLoginAt: null,
@@ -162,7 +174,7 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
   finish(`/dashboard/halls/${result.id}`, "created");
 }
 
-/** 기본 정보 — 이름 · 지역 · 계약 서비스 · 기간 · 담당자 · 순위 프로그램 광고주 번호 */
+/** 기본 정보 — 이름 · 지역 · 계약 서비스 · 기간 · 담당자 · CRM · ERP 주소 · 마케팅 프로그램 광고주 번호 */
 export async function updateHallInfo(_previous: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const id = field(formData, "id");
@@ -170,8 +182,9 @@ export async function updateHallInfo(_previous: FormState, formData: FormData): 
   const contractStart = field(formData, "contractStart");
   const contractEnd = field(formData, "contractEnd");
   const tracker = numberOf(field(formData, "trackerClientId"));
+  const crm = crmOf(formData);
   if (!name || name.length > 40) return fail("웨딩홀 이름을 40자 안으로 입력해 주세요.");
-  const problem = contractProblem(contractStart, contractEnd);
+  const problem = contractProblem(contractStart, contractEnd) || crm.error;
   if (problem) return fail(problem);
   if (Number.isNaN(tracker)) return fail("광고주 번호는 숫자로 넣어 주세요.");
 
@@ -187,6 +200,7 @@ export async function updateHallInfo(_previous: FormState, formData: FormData): 
         contractEnd: contractEnd || null,
         manager: lines(field(formData, "manager")).slice(0, 20),
         managerPhone: field(formData, "managerPhone").slice(0, 20),
+        crmUrl: crm.url,
         trackerClientId: tracker,
         updatedAt: now(),
       });
@@ -402,7 +416,7 @@ export async function saveChannel(_previous: FormState, formData: FormData): Pro
   const hallId = field(formData, "hallId");
   const url = withScheme(field(formData, "url"));
   const label = lines(field(formData, "label"));
-  const status = field(formData, "status") as ChannelStatus;
+  const status = (field(formData, "status") || "planned") as ChannelStatus;
   const urlError = urlProblem(url);
   if (urlError) return fail(urlError);
   if (label.length > 40) return fail("이름은 40자까지 쓸 수 있습니다.");
@@ -479,7 +493,7 @@ export async function approveChannel(formData: FormData) {
     mutate((data) => {
       const channel = data.channels.find((item) => item.id === field(formData, "id"));
       if (!channel) return undefined;
-      channel.status = "collecting";
+      channel.status = "planned";
       return true;
     }),
   );

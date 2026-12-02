@@ -81,7 +81,7 @@ export default async function AdminSchedule({ query, base, fixedHall = null }: {
       <Panel
         id="schedule-form"
         title={editing ? "일정 고치기" : "일정 넣기"}
-        note={editing ? `${nameOf(editing)} · ${editing.date}` : "아래 달력에서 날짜를 누르면 그 날짜로 채워집니다. 설명까지 웨딩홀 화면에 그대로 보입니다."}
+        note={editing ? `${nameOf(editing)} · ${editing.date}` : undefined}
       >
         <AdminScheduleForm
           key={editing?.id ?? `new-${defaultDate}-${defaultHall}`}
@@ -94,7 +94,7 @@ export default async function AdminSchedule({ query, base, fixedHall = null }: {
         />
       </Panel>
 
-      <Panel title={`${monthTitle(month)} 달력`} note={hall ? hall.name : "모든 웨딩홀 · 일정 앞은 웨딩홀 이름"}>
+      <Panel title={`${monthTitle(month)} 달력`} note={hall ? hall.name : "모든 웨딩홀"}>
         <div className="hp-cal ad-cal">
           <MonthNav month={month} thisMonth={thisMonth} href={(target) => href({ m: target })} />
           <MonthCalendar
@@ -108,7 +108,7 @@ export default async function AdminSchedule({ query, base, fixedHall = null }: {
         </div>
       </Panel>
 
-      <Panel title={`${Number(month.slice(5, 7))}월 일정 ${items.length}개`} note="고치기 · 완료 표시 · 지우기">
+      <Panel title={`${Number(month.slice(5, 7))}월 일정 ${items.length}개`}>
         {items.length ? (
           <ScheduleAgenda
             items={items}
@@ -136,7 +136,7 @@ export default async function AdminSchedule({ query, base, fixedHall = null }: {
             )}
           />
         ) : (
-          <p className="ad-empty-line">이 달에는 일정이 없습니다. 위에서 넣어 주세요.</p>
+          <p className="ad-empty-line">이 달에는 일정이 없습니다.</p>
         )}
       </Panel>
     </>

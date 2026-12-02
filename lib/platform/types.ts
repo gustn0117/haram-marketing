@@ -31,18 +31,20 @@ export type Hall = {
   manager: string;
   /** paused = 계약 종료 · 로그인 중지 */
   status: "active" | "paused";
-  /** PC 순위 프로그램(ranktracker)의 광고주 번호 — 연결 전이면 null */
+  /** 마케팅 프로그램(PC 순위 프로그램 ranktracker)의 광고주 번호 — 연동 전이면 null */
   trackerClientId: number | null;
   /** 웨딩홀 로고 — 크기별 파일 이름 앞부분(…-32.webp ~ …-192.webp). 없으면 이름 첫 글자 */
   logo?: string;
   /** '담당자에게 전화하기' 번호 — 비어 있으면 하람 기본 번호 */
   managerPhone?: string;
+  /** 웨딩홀 CRM · ERP 주소 — 웨딩홀 화면 머리 · 바로가기의 'CRM · ERP' (빈 글자면 안 보임) */
+  crmUrl: string;
 };
 
 /** 웨딩홀 화면 메뉴 (개요는 늘 보임) */
 export type HallMenu = "schedule" | "keywords" | "traffic" | "channels" | "reports";
 
-/** 숫자 자료 — sample = 시연용 샘플 숫자 · pending = 연결 전(숫자 없이 '연결 전'으로 표시) */
+/** 숫자 자료 — sample = 시연용 샘플 숫자 · pending = 연동 전(숫자 없이 '연동 전'으로 표시). 마케팅 프로그램을 연동하면 실제 숫자 */
 export type DataMode = "sample" | "pending";
 
 /** 웨딩홀 화면 구성 — 하람이 웨딩홀마다 정합니다 */
@@ -52,6 +54,8 @@ export type HallSettings = {
   rankData: DataMode;
   /** 홈페이지 방문 숫자 */
   trafficData: DataMode;
+  /** 채널 숫자 (블로그 · 플레이스 · 인스타그램) */
+  channelData: DataMode;
   /** 실시간 영역 (지금 방문 · 순위 확인) */
   live: boolean;
   /** 월 검색량 보이기 */
@@ -78,7 +82,7 @@ export type HallRecord = Hall & {
 
 export type ChannelKind = "homepage" | "blog" | "place" | "instagram";
 
-/** collecting = 숫자를 모으는 중 · pending = 등록 뒤 확인 중 · manual = 직접 입력 · planned = 연동 예정 */
+/** collecting = 숫자를 모으는 중 · pending = 등록 뒤 확인 중 · manual = 직접 입력 · planned = 연동 전 */
 export type ChannelStatus = "collecting" | "pending" | "manual" | "planned";
 
 export type Metric = {
@@ -241,7 +245,7 @@ export type AdminRecord = {
 export type Freshness = {
   label: string;
   source: string;
-  /** ISO 시각, 연결 전이면 null */
+  /** ISO 시각, 연동 전이면 null */
   at: string | null;
 };
 

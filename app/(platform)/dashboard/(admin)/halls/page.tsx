@@ -40,7 +40,6 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
     <>
       <AdminTitle
         title="웨딩홀"
-        lead="계약한 웨딩홀마다 계정을 만들고, 웨딩홀이 로그인해서 보는 화면을 하나하나 정합니다."
         actions={
           <Link href="/dashboard/halls/new" className="hp-btn is-dark">
             <IconPlus />
@@ -82,7 +81,7 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
       </dl>
 
       {pendingLinks.length || soonReports.length ? (
-        <Panel title="확인할 일" note="웨딩홀이 등록한 링크와 곧 공개할 리포트" flush>
+        <Panel title="확인할 일" flush>
           <ul className="ad-todo">
             {pendingLinks.map((channel) => (
               <li key={channel.id}>
@@ -197,6 +196,7 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
                 <p className="ad-hall-chips">
                   <DataChip label="순위" mode={hall.settings.rankData} />
                   <DataChip label="방문" mode={hall.settings.trafficData} />
+                  <DataChip label="채널" mode={hall.settings.channelData} />
                   {hall.settings.live ? <span className="ad-chip">실시간 켬</span> : null}
                 </p>
                 <div className="ad-hall-actions">

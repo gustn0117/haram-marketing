@@ -3,9 +3,9 @@ import { company } from "@/lib/content";
 import HaramMark from "./HaramMark";
 import { IconPhone } from "./icons";
 
-/* 웨딩홀 화면 · 로그인 아래 — 회색 링크 줄 · 상담 안내 · 회사 정보 (signedIn: 로그인한 웨딩홀 화면이면 숫자 문의 안내 한 줄 더).
+/* 웨딩홀 화면 · 로그인 아래 — 회색 링크 줄 · 상담 안내 · 회사 정보.
    하람 관리 화면(admin)은 상담 안내 없이 회사 정보만 */
-export default function HallFooter({ signedIn = false, admin = false }: { signedIn?: boolean; admin?: boolean }) {
+export default function HallFooter({ admin = false }: { admin?: boolean }) {
   const tel = `tel:${company.phone.replace(/\D/g, "")}`;
   return (
     <footer className="hp-footer">
@@ -22,7 +22,6 @@ export default function HallFooter({ signedIn = false, admin = false }: { signed
             <div>
               <h2>하람마케팅 상담 안내</h2>
               <p>{company.hours}</p>
-              {signedIn ? <p>숫자가 맞지 않거나 확인할 키워드를 바꾸고 싶으면 담당자에게 알려 주세요.</p> : null}
             </div>
             <div className="hp-footer-cta">
               <IconPhone />

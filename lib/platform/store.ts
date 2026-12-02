@@ -29,6 +29,8 @@ export const FILES_DIR = path.join(DATA_DIR, "platform-files");
 const text = (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback);
 const int = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.round(value) : null);
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
+/** http(s) 주소만 (그 밖의 값은 빈 글자) — 웨딩홀 화면에 링크로 그대로 나가는 값 */
+const webUrl = (value: unknown) => (typeof value === "string" && /^https?:\/\/[^\s]+$/i.test(value) ? value : "");
 
 /* 읽은 값 다듬기 — 빠진 칸은 기본값, 모양이 틀린 기록은 버림 (새 칸을 더해도 옛 파일이 그대로 읽히게) */
 
@@ -54,6 +56,7 @@ function hallOf(raw: Partial<HallRecord>, defaults: AdminRecord["defaults"]): Ha
     contractEnd: typeof raw.contractEnd === "string" && raw.contractEnd ? raw.contractEnd : null,
     manager: text(raw.manager),
     managerPhone: text(raw.managerPhone),
+    crmUrl: webUrl(raw.crmUrl),
     status: raw.status === "paused" ? "paused" : "active",
     trackerClientId: int(raw.trackerClientId),
     logo: typeof raw.logo === "string" && raw.logo ? raw.logo : undefined,

@@ -6,7 +6,7 @@ import LineChart from "@/components/hall/LineChart";
 import { LiveProvider, RealtimePanel } from "@/components/hall/live";
 import { Change, EmptyState, PageTitle } from "@/components/hall/ui";
 import { requireHall } from "@/lib/platform/dal";
-import { TRAFFIC_RANGES, getChannels, getLive, getSettings, getTraffic } from "@/lib/platform/data";
+import { TRAFFIC_RANGES, getChannels, getLive, getSettings, getTraffic, hasNumbers } from "@/lib/platform/data";
 import { dayLabel, displayUrl, num, percentChange } from "@/lib/platform/format";
 
 export const metadata: Metadata = { title: "방문 분석" };
@@ -34,13 +34,13 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
             ) : undefined
           }
         >
-          등록한 홈페이지가 없습니다. 홈페이지 주소를 등록하면 방문 수를 모읍니다.
+          등록한 홈페이지가 없습니다.
         </EmptyState>
       </>
     );
   }
 
-  if (homepage.status === "pending" || settings.trafficData === "pending") {
+  if (!hasNumbers(homepage) || settings.trafficData === "pending") {
     return (
       <>
         <PageTitle
@@ -53,11 +53,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
             </a>
           }
         />
-        <EmptyState>
-          {homepage.status === "pending"
-            ? "등록한 홈페이지 주소를 하람 담당자가 확인하고 있습니다. 확인이 끝나면 방문 수를 모읍니다."
-            : "방문 자료를 연결하는 중입니다. 연결하면 실시간 방문, 하루 방문, 유입 경로, 많이 본 페이지가 여기에 나옵니다."}
-        </EmptyState>
+        <EmptyState>{homepage.status === "pending" ? "확인 중" : "연동 전"}</EmptyState>
       </>
     );
   }
@@ -78,14 +74,13 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
             <span className="sr-only">(새 창)</span>
           </a>
         }
-        aside="실시간 · 기간 분석은 어제까지"
       />
 
       <RealtimePanel site={displayUrl(homepage.url)} />
 
       <div className="an-bar">
         <h2 className="an-bar-title">
-          기간 분석<small>최근 {days}일 · 어제까지</small>
+          기간 분석
         </h2>
         <nav className="an-seg" aria-label="기간">
           {TRAFFIC_RANGES.map((item) => (
@@ -124,7 +119,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
         />
       </dl>
 
-      <AnalyticsCard title="하루 방문" note={`최근 ${days}일 · 점선은 바로 앞 ${days}일`}>
+      <AnalyticsCard title="하루 방문" note={`최근 ${days}일`}>
         <LineChart
           points={traffic.visits}
           compare={traffic.previousSeries}
@@ -137,7 +132,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
       </AnalyticsCard>
 
       <div className="an-grid">
-        <AnalyticsCard title="유입 경로" note={`최근 ${days}일 방문 기준`}>
+        <AnalyticsCard title="유입 경로" note={`최근 ${days}일`}>
           <ShareTable
             caption="유입 경로별 방문"
             head={["경로", "방문"]}
@@ -145,7 +140,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
             unit="회"
           />
         </AnalyticsCard>
-        <AnalyticsCard title="많이 본 페이지" note={`최근 ${days}일 페이지뷰 기준`}>
+        <AnalyticsCard title="많이 본 페이지" note={`최근 ${days}일`}>
           <ShareTable
             caption="페이지별 조회수"
             head={["페이지", "조회수"]}
@@ -166,10 +161,10 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
       </div>
 
       <div className="an-grid is-wide-first">
-        <AnalyticsCard title="요일 · 시간대별 방문" note={`최근 ${days}일 평균 · 진할수록 많음`}>
+        <AnalyticsCard title="요일 · 시간대별 방문" note={`최근 ${days}일 평균`}>
           <HourHeat heat={traffic.heat} />
         </AnalyticsCard>
-        <AnalyticsCard title="기기" note={`최근 ${days}일 방문 기준`}>
+        <AnalyticsCard title="기기" note={`최근 ${days}일`}>
           <DeviceSplit devices={traffic.devices} />
         </AnalyticsCard>
       </div>
