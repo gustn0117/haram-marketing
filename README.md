@@ -46,10 +46,10 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
 웨딩홀이 보는 것은 하람이 관리 화면에서 하나하나 정합니다. 키워드 순위 · 홈페이지 방문 · 실시간 숫자는 아직 샘플이고(화면 구성에서 '연결 전'으로 숨길 수 있음), 나머지는 하람이 넣은 실제 값입니다.
 
 - 로그인: `/login` (홈페이지 머리말의 **로그인**, 모바일은 메뉴 안). 가입 화면은 없습니다. 같은 아이디로 8번 틀리면 10분 동안 막습니다.
-  - 샘플 웨딩홀: `sample` / `1234`(샘플 웨딩홀), `sample2` / `1234`(샘플 컨벤션), `sample3`은 로그인 중지.
-  - 아르떼벨라: `artebella` / `1234` — 실제 웨딩홀(동탄)이라 이름 · 로고 · 채널 주소는 실제 값이고, 계약 서비스 · 기간은 임시 값입니다(하람 메모에 표시).
-  - 하람 계정: `haram`. 관리 화면 **설정**에서 비밀번호를 바꾸기 전에는 서버 환경변수 `ADMIN_PASSWORD`(없으면 `1234`). 설정에서 바꾸면 그 값이 우선합니다(잊으면 서버의 `platform-data.json` 에서 `admin.passwordHash` 를 `null` 로).
-  - 비밀번호를 바꾸지 않은 샘플 웨딩홀은 `1234`, 하람이 정하거나 바꾼 비밀번호는 scrypt 해시로만 저장합니다.
+  - 웨딩홀 계정: 하람이 관리 화면에서 웨딩홀마다 만듭니다. 운영 서버에는 샘플 계정이 없습니다.
+  - 하람 계정: 아이디 · 비밀번호는 관리 화면 **설정**에서 바꿉니다(지금 비밀번호 확인, 바꾸면 다른 기기는 로그아웃). 한 번도 바꾸지 않은 새 설치는 아이디 `haram`, 비밀번호는 서버 환경변수 `ADMIN_PASSWORD`(없으면 `1234`)이니 처음 로그인한 뒤 바로 바꿉니다. 잊으면 서버의 `platform-data.json` 에서 `admin.loginId` 를 지우고 `admin.passwordHash` 를 `null` 로. 홈페이지 문의 관리(`/admin`)도 이 하람 비밀번호로 엽니다.
+  - 하람이 정하거나 바꾼 비밀번호는 scrypt 해시로만 저장합니다.
+  - 점검 · 시연용 서버는 `PLATFORM_SAMPLE_DATA=1` 로 띄우면 자료 파일이 없을 때 샘플 웨딩홀 · 샘플 자료(`lib/platform/sample.ts`)로 시작합니다. 운영 서버에서는 켜지 않습니다.
 - 웨딩홀 화면 (`app/(platform)/dashboard/(hall)/`): 개요 `/dashboard` · 마케팅 일정 `/dashboard/schedule` · 키워드 순위 `/dashboard/keywords` · 방문 분석 `/dashboard/traffic` · 채널 관리 `/dashboard/channels` · 월간 리포트 `/dashboard/reports`
   - 메뉴 · 숫자 자료 · 실시간 · 월 검색량 · 링크 등록은 하람이 웨딩홀마다 정한 **화면 구성**대로 보입니다. 끈 메뉴는 주소로 들어와도 개요로 돌아갑니다.
   - 샘플 숫자가 하나라도 보이면 맨 위에 '샘플 화면' 안내가 나오고, 모두 '연결 전'이면 안내 없이 '연결 전'으로 표시합니다.
@@ -61,10 +61,10 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
     - 채널: 넣기 · 고치기 · 순서 · 확인 완료 · 지우기, 블로그 · 플레이스 · 인스타그램 숫자 직접 입력(홈페이지 숫자는 방문 자료에서 계산)
     - 키워드: 여러 개 한 번에 넣기, 줄마다 이름 · 확인 영역 · 대표 영역 · 월 검색량 · 보이기 · 순서 · 지우기
     - 리포트: 대상 달 · 공개일 · 공개 전 '준비 중' 표시 · 요약 · 핵심 숫자 4개 · PDF(25MB까지) 또는 링크, 지금 공개
-  - 전체 일정 `/dashboard/calendar` · 공지 `/dashboard/notices`(모든 웨딩홀 또는 한 곳, 기간) · 설정 `/dashboard/settings`(하람 비밀번호 · '담당자에게 전화하기' 기본 번호 · 새 웨딩홀 기본 화면 구성)
+  - 전체 일정 `/dashboard/calendar` · 공지 `/dashboard/notices`(모든 웨딩홀 또는 한 곳, 기간) · 설정 `/dashboard/settings`(하람 아이디 · 비밀번호 · '담당자에게 전화하기' 기본 번호 · 새 웨딩홀 기본 화면 구성)
   - **고객 화면으로 보기**: 그 웨딩홀이 로그인했을 때의 화면을 그대로 엽니다(쿠키 `hm_view`, 위에 미리보기 띠). 미리보기에서는 웨딩홀 쪽 저장을 하지 않습니다.
 - 저장 (`DATA_DIR` — 서버는 `/app/data` = persistent-data 볼륨이라 재배포해도 남음, 로컬은 `data/`)
-  - `platform-data.json`: 하람 계정 · 웨딩홀 계정 · 화면 구성 · 채널 · 키워드 · 리포트 · 공지 (`lib/platform/store.ts`). 파일이 없으면 샘플 처음 값(`lib/platform/sample.ts` 의 `seedData`)을 보여 주고, 처음 저장할 때 파일로 만듭니다. 파일이 깨졌으면 덮어쓰지 않고 저장을 막습니다.
+  - `platform-data.json`: 하람 계정 · 웨딩홀 계정 · 화면 구성 · 채널 · 키워드 · 리포트 · 공지 (`lib/platform/store.ts`). 파일이 없으면 하람 계정만 있는 빈 상태로 시작하고(`PLATFORM_SAMPLE_DATA=1` 이면 `lib/platform/sample.ts` 의 `seedData`), 처음 저장할 때 파일로 만듭니다. 파일이 깨졌으면 덮어쓰지 않고 저장을 막습니다.
   - `platform-schedule.json`: 마케팅 일정 (`lib/platform/schedule-store.ts`)
   - `platform-files/`: 리포트 PDF · 로고(올릴 때 32 ~ 192px 일곱 크기로 줄임). `/api/platform/files/<reports|logos>/<이름>` 으로 내려주고, PDF는 하람 또는 공개된 자기 리포트의 웨딩홀만 받습니다.
   - 업로드 한도: `next.config.ts` 의 `serverActions.bodySizeLimit` · `proxyClientMaxBodySize` 30MB

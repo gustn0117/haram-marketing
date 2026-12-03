@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { CHANNEL_KINDS, CHANNEL_STATUSES, RANK_SURFACES, TARGET_KINDS } from "./format";
-import { seedData } from "./sample";
+import { DEFAULT_ADMIN_LOGIN_ID, LOGIN_ID } from "./password";
+import { SAMPLE_DATA, seedData } from "./sample";
 import { withDefaults } from "./settings";
 import type {
   AdminRecord,
@@ -18,7 +19,8 @@ import type {
 
 /* 하람이 관리 화면에서 넣는 값 — JSON 파일 하나(platform-data.json): 하람 계정 · 웨딩홀 계정 · 채널 · 키워드 · 리포트 · 공지.
    마케팅 일정은 따로(lib/platform/schedule-store.ts). 서버(Docker)에서는 DATA_DIR = /app/data 가 persistent-data 볼륨이라
-   재배포해도 남습니다. 파일이 아직 없으면 처음 값(lib/platform/sample.ts 의 seedData)을 보여 주고, 처음 저장할 때 파일을 만듭니다.
+   재배포해도 남습니다. 파일이 아직 없으면 하람 계정만 있는 빈 상태로 시작하고(점검 · 시연용 서버는 PLATFORM_SAMPLE_DATA=1 로
+   lib/platform/sample.ts 의 샘플 웨딩홀 · 자료), 처음 저장할 때 파일을 만듭니다.
    파일이 깨졌으면 덮어쓰지 않고(저장을 막음) 빈 목록을 보여 줍니다 — 이때 하람 로그인은 환경변수 비밀번호로 됩니다. */
 
 export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
@@ -48,6 +50,7 @@ function targetsOf(value: unknown): HallRecord["targets"] {
 
 function adminOf(raw: Partial<AdminRecord> | undefined): AdminRecord {
   return {
+    loginId: typeof raw?.loginId === "string" && LOGIN_ID.test(raw.loginId) ? raw.loginId : DEFAULT_ADMIN_LOGIN_ID,
     passwordHash: typeof raw?.passwordHash === "string" ? raw.passwordHash : null,
     sessionVersion: int(raw?.sessionVersion) ?? 0,
     phone: text(raw?.phone),
@@ -186,7 +189,7 @@ async function load(): Promise<{ ok: boolean; data: PlatformData }> {
   try {
     raw = await fs.readFile(FILE, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { ok: true, data: normalize(seedData()) };
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { ok: true, data: SAMPLE_DATA ? normalize(seedData()) : EMPTY() };
     console.error("[platform] 자료 파일을 읽지 못했습니다", error);
     return { ok: false, data: EMPTY() };
   }

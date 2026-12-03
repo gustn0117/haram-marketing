@@ -4,12 +4,13 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { isDay, isTime } from "./calendar";
 import { SCHEDULE_KINDS, TOP_SURFACES } from "./format";
-import { sampleSchedule } from "./sample";
+import { SAMPLE_DATA, sampleSchedule } from "./sample";
 import type { ScheduleItem, TopKeyword } from "./types";
 
 /* 마케팅 일정 저장 — JSON 파일 하나 (문의 저장 lib/inquiries.ts 와 같은 폴더).
    서버(Docker)에서는 DATA_DIR = /app/data 가 persistent-data 볼륨이라 재배포해도 남습니다.
-   파일이 아직 없으면 샘플 일정(lib/platform/sample.ts)을 보여 주고, 하람이 처음 저장할 때 샘플과 함께 파일을 만듭니다.
+   파일이 아직 없으면 빈 일정으로 시작하고(PLATFORM_SAMPLE_DATA=1 인 점검 · 시연용 서버는 lib/platform/sample.ts 의 샘플 일정),
+   하람이 처음 저장할 때 파일을 만듭니다.
    계정 · 채널을 DB 로 옮길 때 이 파일의 함수만 바꾸면 화면 · 저장 처리(schedule-actions.ts)는 그대로입니다. */
 
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
@@ -53,7 +54,7 @@ async function load(): Promise<{ ok: boolean; items: ScheduleItem[] }> {
   try {
     raw = await fs.readFile(FILE, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { ok: true, items: sampleSchedule() };
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { ok: true, items: SAMPLE_DATA ? sampleSchedule() : [] };
     console.error("[schedule] 일정 파일을 읽지 못했습니다", error);
     return { ok: false, items: [] };
   }

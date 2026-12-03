@@ -1998,20 +1998,6 @@ html:has(.hp) body::after {
   line-height: 1.7;
   color: var(--hp-sub);
 }
-.hp-login-sample {
-  margin-top: 28px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: var(--hp-fill);
-  font-size: 13.5px;
-  text-align: center;
-  color: var(--hp-sub);
-}
-.hp-login-sample strong {
-  font-weight: 700;
-  color: #111;
-}
-
 /* ── 아래 ── */
 .hp-footer-links {
   background: #f5f5f5;

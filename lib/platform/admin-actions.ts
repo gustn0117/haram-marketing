@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_ACCOUNT, ADMIN_LOGIN_ID } from "./accounts";
+import { ADMIN_ACCOUNT, adminPasswordRight } from "./accounts";
 import { isDay, isMonth, todayKst } from "./calendar";
 import { requireAdmin } from "./dal";
 import { LOGO_MAX_BYTES, REPORT_MAX_BYTES, isPdf, removeLogo, removeStored, saveLogo, savePhoto, saveReportFile } from "./files";
 import { CHANNEL_DEFAULT_NAME, CHANNEL_KINDS, CHANNEL_METRICS, CHANNEL_STATUSES, HALL_MENUS, RANK_SURFACES, TARGET_KINDS } from "./format";
-import { hashPassword, passwordProblem, samePlain, verifyPassword } from "./password";
+import { LOGIN_ID, LOGIN_ID_RULE, hashPassword, passwordProblem } from "./password";
 import { removeHallSchedule } from "./schedule-store";
 import { createSession } from "./session";
 import { newHallSettings } from "./settings";
@@ -52,11 +52,9 @@ const findHall = (data: PlatformData, id: string) => data.halls.find((hall) => h
 
 /* ── 값 확인 ── */
 
-const LOGIN_ID = /^[a-z0-9][a-z0-9_-]{2,19}$/;
-
 function loginIdProblem(data: PlatformData, loginId: string, selfId?: string) {
-  if (!LOGIN_ID.test(loginId)) return "아이디는 영어 소문자 · 숫자 · - · _ 로 3 ~ 20자입니다.";
-  if (loginId === ADMIN_LOGIN_ID) return "그 아이디는 하람 계정이 쓰고 있습니다.";
+  if (!LOGIN_ID.test(loginId)) return LOGIN_ID_RULE;
+  if (loginId === data.admin.loginId) return "그 아이디는 하람 계정이 쓰고 있습니다.";
   if (data.halls.some((hall) => hall.id !== selfId && hall.loginId.toLowerCase() === loginId)) return "다른 웨딩홀이 쓰고 있는 아이디입니다.";
   return "";
 }
@@ -927,31 +925,37 @@ export async function deleteNotice(formData: FormData) {
 
 /* ── 하람 계정 · 기본값 ── */
 
-export async function changeAdminPassword(_previous: FormState, formData: FormData): Promise<FormState> {
+/** 하람 계정 — 아이디 · 비밀번호(새 비밀번호 칸이 비면 그대로). 지금 비밀번호가 맞아야 저장 */
+export async function saveAdminAccount(_previous: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
+  const loginId = field(formData, "loginId").toLowerCase();
   const current = field(formData, "current");
   const next = field(formData, "next");
   const again = field(formData, "again");
   const data = await readPlatformData();
-  const right = data.admin.passwordHash
-    ? await verifyPassword(current, data.admin.passwordHash)
-    : samePlain(current, process.env.ADMIN_PASSWORD || "1234");
-  if (!right) return fail("지금 비밀번호가 맞지 않습니다.");
-  const problem = passwordProblem(next);
-  if (problem) return fail(problem);
-  if (next !== again) return fail("새 비밀번호 두 칸이 서로 다릅니다.");
-  const passwordHash = await hashPassword(next);
-  const version = await guarded(() =>
+  if (!(await adminPasswordRight(data.admin, current))) return fail("지금 비밀번호가 맞지 않습니다.");
+  if (!LOGIN_ID.test(loginId)) return fail(LOGIN_ID_RULE);
+  if (next || again) {
+    const problem = passwordProblem(next);
+    if (problem) return fail(problem);
+    if (next !== again) return fail("새 비밀번호 두 칸이 서로 다릅니다.");
+  }
+  if (loginId === data.admin.loginId && !next) return fail("바뀐 내용이 없습니다.");
+  const passwordHash = next ? await hashPassword(next) : null;
+  const result = await guarded(() =>
     mutate((store) => {
-      store.admin.passwordHash = passwordHash;
+      if (store.halls.some((hall) => hall.loginId.toLowerCase() === loginId)) return { error: "웨딩홀이 쓰고 있는 아이디입니다.", version: 0 };
+      store.admin.loginId = loginId;
+      if (passwordHash) store.admin.passwordHash = passwordHash;
       store.admin.sessionVersion += 1;
-      return store.admin.sessionVersion;
+      return { error: "", version: store.admin.sessionVersion };
     }),
   );
-  if (version === "failed" || version === undefined) return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
+  if (result === "failed" || !result) return fail("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
+  if (result.error) return fail(result.error);
   // 다른 기기는 로그아웃, 지금 쓰는 사람은 새 번호로 다시 로그인한 상태로
-  await createSession(ADMIN_ACCOUNT, "admin", version);
-  finish("/dashboard/settings", "admin-password");
+  await createSession(ADMIN_ACCOUNT, "admin", result.version);
+  finish("/dashboard/settings", "admin-account");
 }
 
 export async function saveAdminDefaults(_previous: FormState, formData: FormData): Promise<FormState> {

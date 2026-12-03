@@ -1,7 +1,15 @@
 import "server-only";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
-/* 비밀번호 — scrypt 해시로만 보관합니다('scrypt' · 소금 · 해시를 $로 이음). 화면 · 로그 어디에도 원래 글자를 남기지 않습니다. */
+/* 비밀번호 — scrypt 해시로만 보관합니다('scrypt' · 소금 · 해시를 $로 이음). 화면 · 로그 어디에도 원래 글자를 남기지 않습니다.
+   아이디 규칙도 여기 둡니다(웨딩홀 · 하람 계정 같은 규칙). */
+
+/** 아이디 — 영어 소문자 · 숫자 · - · _ 로 3 ~ 20자 */
+export const LOGIN_ID = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+export const LOGIN_ID_RULE = "아이디는 영어 소문자 · 숫자 · - · _ 로 3 ~ 20자입니다.";
+
+/** 하람 계정 처음 아이디 — 관리 화면 '설정'에서 바꾸면 platform-data.json 의 admin.loginId 를 씀 */
+export const DEFAULT_ADMIN_LOGIN_ID = "haram";
 
 const KEY_LENGTH = 32;
 

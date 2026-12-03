@@ -239,6 +239,8 @@ export type NoticeRecord = {
 
 /** 하람 계정 · 기본값 */
 export type AdminRecord = {
+  /** 하람 계정 아이디 — '설정'에서 바꿈 (저장 전에는 haram) */
+  loginId: string;
   /** scrypt 해시. null = 서버 환경변수 ADMIN_PASSWORD (없으면 1234) */
   passwordHash: string | null;
   sessionVersion: number;

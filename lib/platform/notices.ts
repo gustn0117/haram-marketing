@@ -40,7 +40,7 @@ export const NOTICE: Record<string, [string, "done" | "fail"]> = {
   "notice-saved": ["공지를 저장했습니다.", "done"],
   "notice-ended": ["공지를 내렸습니다.", "done"],
   "notice-deleted": ["공지를 지웠습니다.", "done"],
-  "admin-password": ["하람 계정 비밀번호를 바꿨습니다.", "done"],
+  "admin-account": ["하람 계정을 저장했습니다.", "done"],
   defaults: ["기본값을 저장했습니다.", "done"],
   added: ["일정을 넣었습니다.", "done"],
   updated: ["일정을 고쳤습니다.", "done"],

@@ -1,6 +1,7 @@
 import "server-only";
 import { num } from "./format";
 import { isDay, shiftMonth } from "./calendar";
+import { DEFAULT_ADMIN_LOGIN_ID } from "./password";
 import { DEFAULT_SETTINGS, SAMPLE_SETTINGS } from "./settings";
 import type {
   ChannelRecord,
@@ -19,8 +20,9 @@ import type {
 } from "./types";
 
 /* 샘플 자료 — 숫자는 실제 수치가 아닙니다.
-   1) 처음 값(seedData): 저장 파일(platform-data.json)이 아직 없을 때 쓰는 웨딩홀 · 채널 · 키워드 · 리포트.
-      하람이 관리 화면에서 처음 저장하면 이 값이 파일에 들어가고, 그 뒤로는 파일 값을 씁니다.
+   1) 처음 값(seedData): PLATFORM_SAMPLE_DATA=1 인 점검 · 시연용 서버에서 저장 파일(platform-data.json)이 아직 없을 때 쓰는
+      웨딩홀 · 채널 · 키워드 · 리포트. 하람이 관리 화면에서 처음 저장하면 이 값이 파일에 들어가고, 그 뒤로는 파일 값을 씁니다.
+      운영 서버는 이 값을 쓰지 않습니다(파일이 없으면 하람 계정만 있는 빈 상태).
    2) 샘플 숫자: 화면 구성에서 '샘플 숫자'로 둔 웨딩홀의 키워드 순위 · 홈페이지 방문 · 실시간.
    (아르떼벨라는 실제 웨딩홀이라 이름 · 로고 · 채널 주소는 실제 값이고, 숫자만 샘플입니다.)
    날짜는 오늘(한국 시간)을 기준으로 만들어 언제 열어도 최근 기간처럼 보이고,
@@ -456,11 +458,14 @@ function seedReports(): ReportRecord[] {
   return reports;
 }
 
-/** 저장 파일이 없을 때의 전부 — 웨딩홀 비밀번호는 샘플 1234(passwordHash null), 하람 비밀번호는 환경변수 */
+/** 샘플 자료로 시작하는 서버인지 — 점검 · 시연용만 켬 (운영은 끔) */
+export const SAMPLE_DATA = process.env.PLATFORM_SAMPLE_DATA === "1";
+
+/** 샘플 서버에서 저장 파일이 없을 때의 전부 — 웨딩홀 비밀번호는 샘플 1234(passwordHash null), 하람 비밀번호는 환경변수 */
 export function seedData(): PlatformData {
   const now = new Date().toISOString();
   return structuredClone({
-    admin: { passwordHash: null, sessionVersion: 0, phone: "", defaults: DEFAULT_SETTINGS, lastLoginAt: null },
+    admin: { loginId: DEFAULT_ADMIN_LOGIN_ID, passwordHash: null, sessionVersion: 0, phone: "", defaults: DEFAULT_SETTINGS, lastLoginAt: null },
     halls: SAMPLE_HALLS.map((hall) => ({
       ...hall,
       managerPhone: "",

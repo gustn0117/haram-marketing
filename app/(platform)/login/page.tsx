@@ -54,9 +54,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               담당자에게 전화하기
               <span className="hp-btn-sub">{company.phone}</span>
             </a>
-            <p className="hp-login-sample">
-              체험용 샘플 계정 <strong>sample</strong> / <strong>1234</strong>
-            </p>
           </div>
         </div>
       </main>

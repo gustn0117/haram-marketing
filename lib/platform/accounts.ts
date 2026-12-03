@@ -1,16 +1,24 @@
 import "server-only";
 import { samePlain, verifyPassword } from "./password";
 import { mutate, readPlatformData } from "./store";
-import type { Viewer } from "./types";
+import type { AdminRecord, Viewer } from "./types";
 
 /* 로그인 계정 — 하람이 관리 화면에서 웨딩홀마다 발급합니다(lib/platform/store.ts 에 해시로 저장).
-   - 웨딩홀 계정: 아이디는 Hall.loginId. 비밀번호를 아직 바꾸지 않은 샘플 웨딩홀은 1234
-   - 하람 계정: 아이디 haram. 관리 화면 '설정'에서 비밀번호를 바꾸기 전에는 서버 환경변수 ADMIN_PASSWORD (없으면 1234)
+   - 웨딩홀 계정: 아이디는 Hall.loginId. 비밀번호를 한 번도 정하지 않은 웨딩홀(passwordHash null)은 1234
+   - 하람 계정: 아이디 · 비밀번호는 관리 화면 '설정'에서 바꿈(admin.loginId · passwordHash). 바꾸기 전에는
+     아이디 haram, 비밀번호는 서버 환경변수 ADMIN_PASSWORD (없으면 1234)
    로그인을 여러 번 틀리면 그 아이디는 10분 동안 막습니다(서버 메모리 — 다시 시작하면 풀림). */
 
 const SAMPLE_PASSWORD = "1234";
-export const ADMIN_LOGIN_ID = "haram";
+/** 세션에 넣는 하람 계정 번호 — 아이디를 바꿔도 그대로 */
 export const ADMIN_ACCOUNT = "acc-haram";
+
+/** 하람 계정 비밀번호 확인 — 설정에서 정한 해시, 없으면 환경변수(없으면 1234) */
+export async function adminPasswordRight(admin: AdminRecord, password: string) {
+  return admin.passwordHash
+    ? verifyPassword(password, admin.passwordHash)
+    : samePlain(password, process.env.ADMIN_PASSWORD || SAMPLE_PASSWORD);
+}
 
 export const hallAccountId = (hallId: string) => `acc-${hallId}`;
 
@@ -46,10 +54,8 @@ export async function checkLogin(rawLoginId: string, password: string): Promise<
   if (blocked(loginId)) return { ok: false, reason: "blocked" };
   const data = await readPlatformData();
 
-  if (loginId === ADMIN_LOGIN_ID) {
-    const right = data.admin.passwordHash
-      ? await verifyPassword(password, data.admin.passwordHash)
-      : samePlain(password, process.env.ADMIN_PASSWORD || SAMPLE_PASSWORD);
+  if (loginId === data.admin.loginId) {
+    const right = await adminPasswordRight(data.admin, password);
     if (!right) {
       fail(loginId);
       return { ok: false, reason: "wrong" };
