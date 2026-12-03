@@ -41,7 +41,6 @@ export default function ServicesPage() {
           </>
         }
         description="마케팅 대행 4가지와 제작·개발 5가지가 있습니다. 필요한 서비스만 골라 진행할 수 있고, 서비스를 누르면 자세한 내용을 볼 수 있습니다."
-        backgroundImage={pageHeroImages.services}
       />
 
       {/* ── 서비스 — 마케팅 대행 / 제작·개발 묶음별 카드 그리드 ── */}

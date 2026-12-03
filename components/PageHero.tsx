@@ -1,36 +1,19 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 
-// 하위페이지 진입 — 중앙 정렬 코퍼레이트 히어로
+// 하위페이지 진입 — 중앙 정렬 코퍼레이트 히어로. 흰 톤이라 사진 없이 옅은 그레이지 → 흰 바탕(.page-hero)
 export function PageHero({
   eyebrow,
   title,
   description,
-  backgroundImage,
 }: {
   eyebrow: string;
   title: ReactNode;
   description?: string;
-  backgroundImage?: string;
 }) {
   return (
     <section
-      className="page-hero relative isolate flex min-h-[60svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-28 text-center md:min-h-[66svh]"
+      className="page-hero relative isolate flex min-h-[48svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-28 text-center md:min-h-[54svh]"
     >
-      {backgroundImage ? (
-        <>
-          <Image
-            src={backgroundImage}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="page-hero-img"
-            aria-hidden
-          />
-          <span className="page-hero-bg" aria-hidden />
-        </>
-      ) : null}
       <span className="page-hero-glow" aria-hidden />
       <span
         className="rise relative z-10 text-[0.72rem] uppercase tracking-[0.36em] text-gold"

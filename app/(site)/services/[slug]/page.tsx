@@ -91,7 +91,6 @@ export default async function OfferingDetailPage({
         eyebrow={tagline}
         title={title}
         description={description}
-        backgroundImage={serviceHeroImages[service.id]}
       />
 
       <ServiceBody service={service} />

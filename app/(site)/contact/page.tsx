@@ -36,7 +36,6 @@ export default function ContactPage() {
           </>
         }
         description="예식장에 대한 간단한 정보만 남겨 주시면 담당 마케터가 무료 진단과 제안을 드립니다."
-        backgroundImage={pageHeroImages.contact}
       />
 
       {/* ── 연락처 — 3열 카드 ── */}

@@ -118,7 +118,7 @@ export function ServiceVisual({ service }: { service: Service }) {
 /** 상담 · 견적 문의 — 모든 견적서 페이지 맨 아래 */
 export function QuoteFooter() {
   return (
-    <footer className="wq-foot" data-theme="dark">
+    <footer className="wq-foot" data-theme="light">
       <div className="wq-wrap">
         <div className="wq-foot-grid">
           <div>

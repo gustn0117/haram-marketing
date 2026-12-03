@@ -8,8 +8,8 @@ export default function HomePage() {
   return (
     <>
       {/* ── HERO — 명확한 가치 제안 + CTA ── */}
-      <section className="relative flex min-h-[90svh] items-center overflow-hidden px-6 pt-24 text-center">
-        <span className="hero-photo-bg" aria-hidden />
+      <section className="relative flex min-h-[78svh] items-center overflow-hidden px-6 pt-24 text-center">
+        <span className="hero-wash" aria-hidden />
         <Container size="default" className="relative z-2">
           <Reveal>
             <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
@@ -80,7 +80,7 @@ export default function HomePage() {
 
       {/* ── 마무리 CTA ── */}
       <section className="relative overflow-hidden border-t border-line px-6 py-24 text-center md:py-32">
-        <span className="closing-photo-bg" aria-hidden />
+        <span className="closing-wash" aria-hidden />
         <Container size="narrow" className="relative z-2">
           <Reveal>
             <h2 className="mx-auto max-w-2xl text-[clamp(1.9rem,4.2vw,3rem)] font-light leading-[1.25] tracking-[-0.02em] text-paper">

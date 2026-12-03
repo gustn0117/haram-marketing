@@ -50,7 +50,7 @@ export function CTAButton({
     "group inline-flex items-center gap-3 rounded-none px-10 py-4 text-sm font-medium tracking-tight transition-all duration-500";
   const styles =
     variant === "solid"
-      ? "bg-gold text-ink hover:bg-gold-bright"
+      ? "bg-paper text-ink hover:bg-gold-bright"
       : "border border-line-strong text-paper hover:border-gold hover:text-gold";
   const content = (
     <>

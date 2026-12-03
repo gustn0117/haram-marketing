@@ -34,7 +34,6 @@ export default function AboutPage() {
           </>
         }
         description={company.intro}
-        backgroundImage={pageHeroImages.about}
       />
 
       {/* ── 미션 선언문 ── */}

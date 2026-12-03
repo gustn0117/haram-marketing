@@ -2,30 +2,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── MOOD — 따뜻한 토프-브라운 올다크 + 샌드골드 (산세리프) ── */
-  --color-ink: #16161a; /* 쿨 차콜 — 톤다운(채도 제거), 따뜻한 갈색 폐기 */
-  --color-ink-2: #1a1a21; /* 교차 섹션 — 은은히 들린 패널(보이되 슬랩처럼 끊기지 않게) */
-  --color-surface: #232228; /* 카드 */
-  --color-surface-2: #2c2b32; /* 한 단계 밝은 표면 */
-  --color-line: rgba(236, 236, 234, 0.085); /* 쿨 화이트 헤어라인 */
-  --color-line-strong: rgba(236, 236, 234, 0.16);
+  /* ── 흰 바탕 톤 — 웨딩홀 플랫폼(app/(platform)/hall.css)과 같은 흰 바탕 · 쿨 차콜 글자 · 옅은 그레이지 면 ──
+     이름은 예전 어두운 테마 그대로 둡니다: ink = 바탕, paper = 글자 (화면 코드는 이름만 씀) */
+  --color-ink: #ffffff; /* 바탕 */
+  --color-ink-2: #f6f5f2; /* 교차 구역 — 아주 옅은 그레이지 */
+  --color-surface: #ffffff; /* 카드 — 흰 바탕 + 선 */
+  --color-surface-2: #f6f5f2; /* 한 단계 들어간 면 */
+  --color-line: rgba(22, 22, 26, 0.09); /* 헤어라인 */
+  --color-line-strong: rgba(22, 22, 26, 0.17);
 
-  /* 악센트: 골드 제거 → 본/그레이지 위스퍼 (이름은 호환 위해 gold 유지) */
-  --color-gold: #c7c0b2; /* 본 — 거의 무채에 가까운 회백, 광택 없음 */
-  --color-gold-bright: #ddd8cd; /* 밝은 본 (강조·호버) */
-  --color-gold-deep: #9c958a; /* 가라앉은 그레이지 */
-  --color-gold-frame: rgba(199, 192, 178, 0.2);
-  --color-rose: #a99e93; /* 보조 — 뉴트럴 그레이지 */
+  /* 강조 — 그레이지 위스퍼. 흰 바탕에서 작은 글자도 읽히게 짙게 (이름은 호환 위해 gold 유지) */
+  --color-gold: #746c60; /* 그레이지 — 작은 라벨 · 강조 글자 */
+  --color-gold-bright: #45403a; /* 짙은 그레이지 (호버 · 진한 강조) */
+  --color-gold-deep: #a69e92; /* 옅은 그레이지 (장식 선 · 막대) */
+  --color-gold-frame: rgba(116, 108, 96, 0.22);
+  --color-rose: #8f857a; /* 보조 — 뉴트럴 그레이지 */
 
-  /* 포일 토큰 — 매트로 대체(비활성), 호환 위해 유지 */
-  --foil-champagne: #ddd8cd;
-  --foil-light: #f0eee8;
-  --foil-core: #c7c0b2;
-  --foil-brass: #9c958a;
+  /* 포일 토큰 — 쓰지 않음, 호환 위해 유지 */
+  --foil-champagne: #45403a;
+  --foil-light: #f6f5f2;
+  --foil-core: #746c60;
+  --foil-brass: #a69e92;
 
-  --color-paper: #ecebe8; /* 본문 — 쿨 오프화이트 */
-  --color-muted: #b5b1a8; /* 보조 텍스트 — 탈채도 토프그레이 */
-  --color-faint: #7d7d77; /* 약한 텍스트 — 뉴트럴 그레이 */
+  --color-paper: #16161a; /* 글자 — 쿨 차콜 */
+  --color-muted: #55565b; /* 보조 글자 */
+  --color-faint: #6f7075; /* 약한 글자 */
 
   --font-sans: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui,
     sans-serif;
@@ -46,7 +47,7 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
@@ -69,47 +70,22 @@ body {
 }
 
 ::selection {
-  background: var(--color-gold);
-  color: var(--color-ink);
+  background: rgba(116, 108, 96, 0.24);
+  color: var(--color-paper);
 }
 
-/* ---------- 키보드 포커스 링 (골드, 무드 유지) ---------- */
+/* ---------- 키보드 포커스 링 (차콜) ---------- */
 :where(a, button, summary, [tabindex]):focus-visible {
   outline: none;
   border-radius: var(--radius-sm);
   box-shadow:
     0 0 0 2px var(--color-ink),
-    0 0 0 4px rgba(199, 192, 178, 0.55);
+    0 0 0 4px rgba(22, 22, 26, 0.55);
 }
 
-/* ---------- 정적 깊이 패널 (따뜻한 그림자 + 상단 베젤) ---------- */
+/* ---------- 정적 깊이 패널 (옅은 그림자) ---------- */
 .panel-elevated {
-  box-shadow:
-    inset 0 1px 0 0 rgba(236, 236, 234, 0.05),
-    0 24px 48px -28px rgba(0, 0, 0, 0.6);
-}
-
-/* Atmospheric grain overlay — 다크에서 살짝 더 보이게 */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* 다크 캔버스 깊이 — 선형 비네트로 광원을 정리 */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(236, 236, 234, 0.055), transparent 18rem),
-    linear-gradient(90deg, rgba(199, 192, 178, 0.045), transparent 28%, transparent 72%, rgba(169, 158, 147, 0.045));
+  box-shadow: 0 24px 48px -28px rgba(22, 22, 26, 0.18);
 }
 
 /* ---------- 한글 워드랩(어절 단위 줄바꿈) ----------
@@ -169,89 +145,9 @@ body::after {
   text-wrap: balance;
 }
 
-/* ---------- Premium homepage ---------- */
-.premium-hero {
-  isolation: isolate;
-  background: var(--color-ink);
-}
-
-.luxury-image {
-  filter: saturate(0.82) contrast(1.08) brightness(0.9);
-}
-
-.luxury-hero-shade {
-  background:
-    linear-gradient(90deg, rgba(22, 22, 26, 0.96), rgba(22, 22, 26, 0.72) 38%, rgba(22, 22, 26, 0.18)),
-    linear-gradient(180deg, rgba(22, 22, 26, 0.12), rgba(22, 22, 26, 0.78)),
-    linear-gradient(135deg, rgba(199, 192, 178, 0.16), transparent 34%, rgba(30, 30, 34, 0.18));
-}
-
-.premium-hero-shade {
-  background:
-    linear-gradient(90deg, rgba(22, 22, 26, 0.92), rgba(22, 22, 26, 0.68) 42%, rgba(22, 22, 26, 0.2)),
-    linear-gradient(180deg, rgba(22, 22, 26, 0.08), rgba(22, 22, 26, 0.62));
-}
-
-.premium-cta-shade {
-  background:
-    linear-gradient(90deg, rgba(22, 22, 26, 0.9), rgba(22, 22, 26, 0.62) 44%, rgba(22, 22, 26, 0.28)),
-    linear-gradient(180deg, rgba(22, 22, 26, 0.18), rgba(22, 22, 26, 0.78));
-}
-
+/* ---------- 페이지 머리 (하위 페이지 PageHero) — 위에서 아래로 옅은 그레이지 → 흰 바탕 ---------- */
 .page-hero {
-  background:
-    radial-gradient(
-      70% 52% at 50% 48%,
-      rgba(199, 192, 178, 0.08),
-      transparent 66%
-    ),
-    var(--color-ink);
-}
-
-.page-hero-img {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  opacity: 0.78;
-  transform: scale(1.018);
-  filter: saturate(0.8) contrast(1.06) brightness(0.74);
-}
-
-.page-hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      72% 58% at 50% 49%,
-      rgba(22, 22, 26, 0.54),
-      rgba(22, 22, 26, 0.74) 54%,
-      rgba(22, 22, 26, 0.96)
-    ),
-    linear-gradient(
-      180deg,
-      rgba(22, 22, 26, 0.72),
-      rgba(22, 22, 26, 0.38) 42%,
-      rgba(22, 22, 26, 0.94)
-    ),
-    linear-gradient(
-      90deg,
-      rgba(22, 22, 26, 0.9),
-      rgba(22, 22, 26, 0.42) 40%,
-      rgba(22, 22, 26, 0.86)
-    );
-}
-
-.page-hero-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 72%, var(--color-ink));
+  background: linear-gradient(180deg, var(--color-ink-2), var(--color-ink) 82%);
 }
 
 .page-hero-glow {
@@ -265,33 +161,21 @@ body::after {
   pointer-events: none;
   background: radial-gradient(
     ellipse,
-    rgba(199, 192, 178, 0.08),
-    rgba(199, 192, 178, 0.03) 44%,
+    rgba(116, 108, 96, 0.06),
+    rgba(116, 108, 96, 0.02) 44%,
     transparent 72%
   );
 }
 
-@media (max-width: 767px) {
-  .luxury-hero-shade,
-  .premium-hero-shade,
-  .premium-cta-shade {
-    background:
-      linear-gradient(180deg, rgba(22, 22, 26, 0.34), rgba(22, 22, 26, 0.94)),
-      linear-gradient(90deg, rgba(22, 22, 26, 0.9), rgba(22, 22, 26, 0.36));
-  }
-}
-
-/* 흰 배경 위 강조 헤드라인용 짙은 남색 (플랫 — 솔리드) */
+/* 강조 글자 — 그레이지 */
 .gold-text {
   color: var(--color-gold);
 }
 
-/* ── 금박(FOIL) — 청첩장 포일 스탬프. 페이지당 '결정 단어' 1개에만 희소하게. ──
-   background-clip:text 6스톱 그라데이션 + 진입 시 1회 sheen-sweep. 레이아웃·폰트 불변. */
+/* 강조 단어 — 가장 짙은 글자색으로 절제 강조 */
 .foil {
-  /* 금속 광택 폐기 — 가장 밝은 웜화이트로 '밝기'만으로 절제 강조 */
-  color: #f5f4f0;
-  -webkit-text-fill-color: #f5f4f0;
+  color: var(--color-paper);
+  -webkit-text-fill-color: var(--color-paper);
 }
 @keyframes foil-sweep {
   from {
@@ -318,7 +202,6 @@ body::after {
     var(--color-line-strong) 82%,
     transparent
   );
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); /* 살짝 눌러 새긴 레터프레스 음각 */
 }
 
 .gold-rule {
@@ -426,72 +309,23 @@ body::after {
   }
 }
 
-/* ---------- 히어로 앰비언트 글로우 (은은히 호흡) ---------- */
-/* 생성 이미지 기반 섹션 배경 — 어울리는 섹션에만 낮은 농도로 사용 */
-/* 히어로 풀블리드 사진 — 시네마틱하게 보이되, 중앙 텍스트 가독은 라디얼로 확보 */
-.hero-photo-bg {
+/* ---------- 첫 화면 · 마무리 구역 바탕 (사진 없이 흰 톤) ---------- */
+/* 첫 화면 — 위쪽 옅은 그레이지에서 흰 바탕으로 */
+.hero-wash {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      125% 95% at 50% 40%,
-      rgba(22, 22, 26, 0.34),
-      rgba(22, 22, 26, 0.66) 60%,
-      rgba(22, 22, 26, 0.92)
-    ),
-    linear-gradient(
-      180deg,
-      rgba(22, 22, 26, 0.32),
-      rgba(22, 22, 26, 0.18) 38%,
-      rgba(22, 22, 26, 0.9)
-    ),
-    url("/images/luxury-wedding-hall-ambient.png") center / cover no-repeat;
-  filter: saturate(0.78) contrast(1.05) brightness(0.86);
+  background: linear-gradient(180deg, var(--color-ink-2), var(--color-ink) 88%);
 }
 
-.closing-photo-bg {
+/* 마무리 구역 — 옅은 그레이지 면 */
+.closing-wash {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      120% 95% at 50% 46%,
-      rgba(22, 22, 26, 0.5),
-      rgba(22, 22, 26, 0.8) 64%,
-      rgba(22, 22, 26, 0.95)
-    ),
-    linear-gradient(180deg, rgba(22, 22, 26, 0.62), rgba(22, 22, 26, 0.92)),
-    url("/images/luxury-wedding-hall-ambient.png") center 54% / cover no-repeat;
-  filter: saturate(0.8) contrast(1.04) brightness(0.8);
-}
-
-/* 히어로 텍스트 뒤 프로스티드 글래스 — 사진은 보이되 글자만 또렷하게.
-   원형 마스크로 사각 경계 없이 부드럽게 페이드. */
-.hero-blur {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  z-index: 1;
-  width: min(92vw, 760px);
-  height: min(64vh, 520px);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  background: rgba(22, 22, 26, 0.14);
-  backdrop-filter: blur(9px) saturate(1.05);
-  -webkit-backdrop-filter: blur(9px) saturate(1.05);
-  -webkit-mask-image: radial-gradient(
-    ellipse 62% 58% at center,
-    #000 38%,
-    transparent 74%
-  );
-  mask-image: radial-gradient(
-    ellipse 62% 58% at center,
-    #000 38%,
-    transparent 74%
-  );
+  background: var(--color-ink-2);
 }
 
 /* ── 데이터 시각화 — 부모 .reveal.is-visible 진입 시 그려짐/채워짐 ── */
@@ -575,8 +409,8 @@ body::after {
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(199, 192, 178, 0.09),
-    rgba(199, 192, 178, 0.03) 40%,
+    rgba(116, 108, 96, 0.07),
+    rgba(116, 108, 96, 0.02) 40%,
     transparent 68%
   );
   opacity: 0.7; /* 안개 호흡 제거 — 또렷한 엣지가 글로우에 묻히지 않게 */
@@ -797,8 +631,8 @@ body::after {
 /* Form fields */
 .form-input {
   width: 100%;
-  border: 1px solid var(--color-line);
-  background: rgba(236, 236, 234, 0.04);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-ink);
   border-radius: 2px;
   padding: 0.85rem 1rem;
   font-size: 0.95rem;
@@ -812,9 +646,9 @@ body::after {
 }
 .form-input:focus {
   outline: none;
-  border-color: var(--color-gold);
-  background: rgba(236, 236, 234, 0.07);
-  box-shadow: 0 0 0 3px rgba(199, 192, 178, 0.16);
+  border-color: var(--color-paper);
+  background: var(--color-ink);
+  box-shadow: 0 0 0 3px rgba(116, 108, 96, 0.16);
 }
 
 /* Card hover — 정적: 보더 색만 변화 (움직임 없음) */
@@ -822,22 +656,22 @@ body::after {
   transition: border-color 0.5s var(--ease-out-soft);
 }
 .card-hover:hover {
-  border-color: rgba(199, 192, 178, 0.45);
+  border-color: rgba(22, 22, 26, 0.3);
 }
 
-/* 회사소개형 카드 — 은은한 surface + hover 시 살짝 떠오름 (정석 코퍼레이트) */
+/* 회사소개형 카드 — 흰 카드 + 선, hover 시 살짝 떠오르며 옅은 그림자 */
 .card {
-  background: rgba(35, 34, 40, 0.4);
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 2px;
   transition:
     border-color 0.45s var(--ease-out-soft),
-    background-color 0.45s var(--ease-out-soft),
+    box-shadow 0.45s var(--ease-out-soft),
     transform 0.45s var(--ease-out-soft);
 }
 .card:hover {
   border-color: var(--color-line-strong);
-  background: var(--color-surface);
+  box-shadow: 0 22px 44px -32px rgba(22, 22, 26, 0.28);
   transform: translateY(-3px);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -872,29 +706,11 @@ body::after {
   }
 }
 
-/* ── 면 위계(band) — 교차 섹션을 두께 있는 도판처럼: 상단 광 + 하단 그림자 ── */
+/* ── 면 위계(band) — 교차 섹션은 옅은 그레이지 면 ── */
 .band {
   background-color: var(--color-ink-2);
   position: relative;
   isolation: isolate;
-}
-.band::before,
-.band::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 180px;
-  pointer-events: none;
-  z-index: -1;
-}
-.band::before {
-  top: 0;
-  background: linear-gradient(180deg, rgba(236, 236, 234, 0.022), transparent);
-}
-.band::after {
-  bottom: 0;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.18), transparent);
 }
 
 /* ── 자식 순차 등장(stagger) — 부모 .reveal 진입 시 직계 자식이 차례로 ── */

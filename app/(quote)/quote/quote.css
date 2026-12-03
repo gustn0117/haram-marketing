@@ -1,38 +1,33 @@
 /* ─────────────────────────────────────────────────────────────
    견적서 (haram-marketing.co.kr/quote · /quote/[서비스])
-   · 머리말 · 꼬리말은 사이트와 같게 — 쿨 차콜 #16161a · 오프화이트 #ecebe8 · 본 #c7c0b2 · Pretendard 가는 굵기
-   · 견적서 메뉴(/quote)는 흰 바탕. 서비스 안내 페이지는 첫 화면만 서비스 색, 아래 구역은 흰 바탕에 같은 색을 포인트로
+   · 사이트와 같은 흰 톤 — 흰 바탕 · 쿨 차콜 글자 #16161a · 그레이지 #746c60 · 옅은 그레이지 면 #f6f5f2 · Pretendard 가는 굵기
+   · 머리말 · 견적서 메뉴(/quote) · 맨 아래 상담 구역 모두 흰 톤. 서비스 안내 페이지는 첫 화면만 서비스 색, 아래 구역은 흰 바탕에 같은 색을 포인트로
    · 색은 [data-theme] 하나로 정합니다. 서비스 바탕 그라데이션(3D 아이콘 색)은 components/client/service-backgrounds.css
    · 사진 자리는 빗금(.wq-hatch). 예시 화면 속 사진도 빗금으로 바꿉니다
    사이트 스타일(globals.css)과 겹치지 않게 이름은 모두 .wq- / --wq- 로 시작합니다.
    '고객 전용' 자물쇠는 사이트의 ClientGate(.ca-trigger) 를 그대로 씁니다.
    ───────────────────────────────────────────────────────────── */
 
-body:has(.wq) { background: #16161a; }
+body:has(.wq) { background: #fff; }
 
 .wq {
-  /* haram-marketing.co.kr 색 */
+  /* haram-marketing.co.kr 색 — ink 는 글자 · 꽉 찬 버튼에 쓰는 차콜 */
   --wq-ink: #16161a;
-  --wq-ink-2: #1a1a21;
-  --wq-surface: #232228;
-  --wq-paper: #ecebe8;
-  --wq-bone: #c7c0b2;
-  --wq-muted: #b5b1a8;
-  --wq-faint: #7d7d77;
-  --wq-line: rgba(236, 236, 234, .085);
-  --wq-line-strong: rgba(236, 236, 234, .16);
   --wq-ease: cubic-bezier(.16, 1, .3, 1);
+  /* 흰 톤 — 그레이지 강조 · 보조 글자 · 옅은 면 · 흰 바탕 선 */
+  --wq-greige: #746c60; --wq-sub: #55565b; --wq-dim: #6f7075; --wq-tint: #f6f5f2;
+  --wq-rule: rgba(22, 22, 26, .09); --wq-rule-strong: rgba(22, 22, 26, .17);
   /* 네이버 */
   --naver: #03c75a;
   --naver-ink: #06170d;
   --naver-text: #037a39; /* 밝은 바탕 위 초록 글자 — 대비를 위해 한 단계 어둡게 */
-  /* 페이지 바탕 (어두운 기본값 — .is-light 에서 흰 바탕으로) */
-  --p-bg: var(--wq-ink); --p-fg: var(--wq-paper); --p-mute: var(--wq-muted); --p-faint: var(--wq-faint);
-  --p-line: var(--wq-line); --p-line-strong: var(--wq-line-strong); --p-eyebrow: var(--wq-bone);
-  --p-hatch: rgba(236, 236, 234, .14); --p-hatch-bg: rgba(236, 236, 234, .02); --p-tint: var(--wq-ink-2); --p-card: var(--wq-surface);
+  /* 페이지 바탕 — 흰 바탕 */
+  --p-bg: #fff; --p-fg: var(--wq-ink); --p-mute: var(--wq-sub); --p-faint: #8a8b90;
+  --p-line: var(--wq-rule); --p-line-strong: rgba(22, 22, 26, .16); --p-eyebrow: var(--wq-greige);
+  --p-hatch: rgba(22, 22, 26, .16); --p-hatch-bg: rgba(22, 22, 26, .015); --p-tint: #f4f3f0; --p-card: #fff;
   --wq-head-h: 80px;
   --wq-gutter: 48px;
-  /* 사이트 본문(main.relative.z-2)과 같은 층 — body 의 질감 · 비네트(fixed, z 0 · 1)가 구역 색을 덮지 않게 */
+  /* 사이트 본문(main.relative.z-2)과 같은 층 */
   position: relative;
   z-index: 2;
   background: var(--p-bg);
@@ -41,29 +36,25 @@ body:has(.wq) { background: #16161a; }
   word-break: keep-all;
   overflow-wrap: break-word;
 }
-.wq.is-light {
-  --p-bg: #fff; --p-fg: #16161a; --p-mute: #5c5d62; --p-faint: #8a8b90;
-  --p-line: rgba(22, 22, 26, .09); --p-line-strong: rgba(22, 22, 26, .16); --p-eyebrow: #7a7366;
-  --p-hatch: rgba(22, 22, 26, .16); --p-hatch-bg: rgba(22, 22, 26, .015); --p-tint: #f4f3f0; --p-card: #fff;
-}
 .wq-wrap { width: min(1200px, calc(100% - 2 * var(--wq-gutter))); margin-inline: auto; }
 .wq a:focus-visible, .wq button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .wq p, .wq li { text-wrap: pretty; }
-.wq-skip { position: fixed; top: -80px; left: 20px; z-index: 100; padding: 12px 20px; background: var(--wq-paper); color: var(--wq-ink); font-size: 14px; }
+.wq-skip { position: fixed; top: -80px; left: 20px; z-index: 100; padding: 12px 20px; background: var(--wq-ink); color: #fff; font-size: 14px; }
 .wq-skip:focus { top: 12px; }
 .wq-eyebrow { font-size: 11.5px; letter-spacing: .36em; text-transform: uppercase; color: var(--p-eyebrow); }
 
 /* ── 색 ──
    --t-bg 바탕 · --t-fg 글자 · --t-mute 보조 글자 · --t-accent 번호 · 금액 · --t-line 선
    --t-card-* 비용 카드 · --t-btn-* 꽉 찬 버튼 · --t-hatch(-bg) 빗금 · --t-tile 카드 그림 바탕
-   --t-ink 흰 바탕 위 글자 포인트 · --t-deco 흰 바탕 위 선 · 막대 포인트 · --t-solid(-fg) 흰 바탕 위 꽉 찬 버튼 */
+   --t-ink 흰 바탕 위 글자 포인트 · --t-deco 흰 바탕 위 선 · 막대 포인트 · --t-solid(-fg) 흰 바탕 위 꽉 찬 버튼
+   기본값은 흰 톤 (서비스 9종은 아래에서 서비스 색으로 바꿈) */
 .wq [data-theme] {
-  --t-bg: var(--wq-ink-2); --t-fg: var(--wq-paper); --t-mute: var(--wq-muted); --t-accent: var(--wq-bone); --t-line: var(--wq-line-strong);
-  --t-card-bg: rgba(236, 236, 234, .025); --t-card-line: var(--wq-line-strong);
-  --t-btn-bg: var(--wq-paper); --t-btn-fg: var(--wq-ink); --t-btn-line: rgba(236, 236, 234, .3);
-  --t-hatch: rgba(236, 236, 234, .14); --t-hatch-bg: rgba(236, 236, 234, .02);
-  --t-tile: var(--t-bg); --t-tile-line: transparent;
-  --t-ink: var(--wq-ink); --t-deco: var(--wq-ink); --t-solid: var(--wq-ink); --t-solid-fg: var(--wq-paper);
+  --t-bg: var(--wq-tint); --t-fg: var(--wq-ink); --t-mute: var(--wq-sub); --t-accent: var(--wq-ink); --t-line: rgba(22, 22, 26, .13);
+  --t-card-bg: #fff; --t-card-line: rgba(22, 22, 26, .14);
+  --t-btn-bg: var(--wq-ink); --t-btn-fg: #fff; --t-btn-line: rgba(22, 22, 26, .35);
+  --t-hatch: rgba(22, 22, 26, .15); --t-hatch-bg: rgba(22, 22, 26, .02);
+  --t-tile: var(--t-bg); --t-tile-line: rgba(22, 22, 26, .08);
+  --t-ink: var(--wq-ink); --t-deco: var(--wq-ink); --t-solid: var(--wq-ink); --t-solid-fg: #fff;
 }
 /* 서비스 9종 — 첫 화면 · 카드 바탕은 3D 아이콘 색에서 뽑은 그라데이션 하나 (service-backgrounds.css) */
 .wq :is([data-theme="instagram"], [data-theme^="naver"], [data-theme^="build-"]) {
@@ -99,12 +90,11 @@ body:has(.wq) { background: #16161a; }
   --t-hatch: rgba(3, 122, 57, .22); --t-hatch-bg: rgba(255, 255, 255, .55);
   --t-ink: var(--naver-text); --t-deco: var(--naver); --t-solid: var(--naver); --t-solid-fg: var(--naver-ink);
 }
-/* 사이트와 같은 차콜 / 오프화이트 (꼬리말 등) */
-.wq [data-theme="dark"] { --t-tile-line: var(--wq-line-strong); }
+/* 사이트와 같은 흰 톤 (맨 아래 상담 구역 등) */
 .wq [data-theme="light"] {
-  --t-bg: var(--wq-paper); --t-fg: var(--wq-ink); --t-mute: #55565b; --t-accent: var(--wq-ink); --t-line: rgba(22, 22, 26, .13);
-  --t-card-bg: #f6f5f2; --t-card-line: rgba(22, 22, 26, .14);
-  --t-btn-bg: var(--wq-ink); --t-btn-fg: var(--wq-paper); --t-btn-line: rgba(22, 22, 26, .35);
+  --t-bg: var(--wq-tint); --t-fg: var(--wq-ink); --t-mute: var(--wq-sub); --t-accent: var(--wq-ink); --t-line: rgba(22, 22, 26, .13);
+  --t-card-bg: #fff; --t-card-line: rgba(22, 22, 26, .14);
+  --t-btn-bg: var(--wq-ink); --t-btn-fg: #fff; --t-btn-line: rgba(22, 22, 26, .35);
   --t-hatch: rgba(22, 22, 26, .15); --t-hatch-bg: rgba(22, 22, 26, .02);
   --t-tile-line: rgba(22, 22, 26, .08);
 }
@@ -155,35 +145,35 @@ body:has(.wq) { background: #16161a; }
 .wq .mk .mk-photo.tone-1, .wq .mk .mk-photo.tone-2 { background: #3d3e44 repeating-linear-gradient(-45deg, rgba(255, 255, 255, .2) 0 .1em, transparent .1em .8em); }
 .wq .mk .mk-art { display: none; }
 
-/* ── 머리말 — 사이트 머리말과 같은 모양 (페이지가 흰 바탕이어도 머리말은 어둡게) ── */
-.wq-header { position: sticky; top: 0; z-index: 50; height: var(--wq-head-h); border-bottom: 1px solid var(--wq-line); background: rgba(22, 22, 26, .85); color: var(--wq-paper); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+/* ── 머리말 — 사이트 머리말과 같은 모양 (흰 톤) ── */
+.wq-header { position: sticky; top: 0; z-index: 50; height: var(--wq-head-h); border-bottom: 1px solid var(--wq-rule); background: rgba(255, 255, 255, .88); color: var(--wq-ink); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .wq-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1400px; height: 100%; margin: 0 auto; padding: 0 32px; }
 .wq-logo { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
-.wq-logo-ko { font-size: 16px; font-weight: 300; letter-spacing: -.025em; color: var(--wq-paper); }
-.wq-logo-bar { width: 1px; height: 14px; background: rgba(199, 192, 178, .4); }
-.wq-logo-en { font-size: 9.9px; letter-spacing: .36em; text-transform: uppercase; color: rgba(199, 192, 178, .8); }
+.wq-logo-ko { font-size: 16px; font-weight: 300; letter-spacing: -.025em; color: var(--wq-ink); }
+.wq-logo-bar { width: 1px; height: 14px; background: rgba(116, 108, 96, .4); }
+.wq-logo-en { font-size: 9.9px; letter-spacing: .36em; text-transform: uppercase; color: var(--wq-greige); }
 .wq-nav { display: flex; align-items: center; gap: 36px; }
 .wq-nav-item { position: relative; }
-.wq-nav-link { position: relative; font-size: 14px; color: var(--wq-muted); white-space: nowrap; transition: color .3s; }
-.wq-nav-link:hover { color: var(--wq-paper); }
-.wq-nav-link.is-active { color: var(--wq-bone); }
-.wq-nav-link::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 100%; height: 1px; background: var(--wq-bone); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--wq-ease); }
+.wq-nav-link { position: relative; font-size: 14px; color: var(--wq-sub); white-space: nowrap; transition: color .3s; }
+.wq-nav-link:hover { color: var(--wq-ink); }
+.wq-nav-link.is-active { color: var(--wq-greige); }
+.wq-nav-link::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 100%; height: 1px; background: var(--wq-greige); transform: scaleX(0); transform-origin: right; transition: transform .45s var(--wq-ease); }
 .wq-nav-link:hover::after, .wq-nav-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
 .wq-nav-menu { position: absolute; top: 100%; left: 50%; z-index: 50; padding-top: 20px; transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
 .wq-nav-item:hover .wq-nav-menu, .wq-nav-item:focus-within .wq-nav-menu { visibility: visible; opacity: 1; }
 /* 펼쳐지는 서비스 목록 — 흰 바탕 */
-.wq-nav-menu > div { width: max-content; min-width: 240px; padding: 8px; border: 1px solid rgba(22, 22, 26, .08); background: #fff; box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .55); }
+.wq-nav-menu > div { width: max-content; min-width: 240px; padding: 8px; border: 1px solid rgba(22, 22, 26, .08); background: #fff; box-shadow: 0 24px 48px -24px rgba(22, 22, 26, .22); }
 .wq-nav-menu a { display: flex; align-items: center; gap: 10px; padding: 11px 16px; color: #3d3e42; font-size: 14px; white-space: nowrap; transition: color .3s, background-color .3s; }
 .wq-nav-menu a:hover, .wq-nav-menu a:focus-visible, .wq-nav-menu a[aria-current="page"] { background: #f4f3f0; color: var(--wq-ink); }
 .wq-nav-menu small { font-size: 12px; color: #8a8b90; font-variant-numeric: tabular-nums; }
-.wq-nav-lock { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--wq-muted); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; transition: color .3s; }
-.wq-nav-lock:hover { color: var(--wq-paper); }
+.wq-nav-lock { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--wq-sub); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; transition: color .3s; }
+.wq-nav-lock:hover { color: var(--wq-ink); }
 .wq-nav-lock:disabled { opacity: .6; cursor: wait; }
-.wq-nav-cta { padding: 8px 20px; border: 1px solid var(--wq-line-strong); color: var(--wq-paper); font-size: 13.1px; letter-spacing: -.025em; white-space: nowrap; transition: color .5s, border-color .5s; }
-.wq-nav-cta:hover { border-color: var(--wq-bone); color: var(--wq-bone); }
+.wq-nav-cta { padding: 8px 20px; border: 1px solid var(--wq-rule-strong); color: var(--wq-ink); font-size: 13.1px; letter-spacing: -.025em; white-space: nowrap; transition: color .5s, border-color .5s; }
+.wq-nav-cta:hover { border-color: var(--wq-greige); color: var(--wq-greige); }
 .wq-mactions { display: none; }
-.wq-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--wq-paper); cursor: pointer; }
-/* 좁은 화면 전체 메뉴 — 흰 바탕 (위쪽 머리말 바는 그대로 어둡게) */
+.wq-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--wq-ink); cursor: pointer; }
+/* 좁은 화면 전체 메뉴 — 흰 바탕 */
 .wq-drawer { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: #fff; color: var(--wq-ink); visibility: hidden; opacity: 0; transition: opacity .5s, visibility .5s; }
 .wq-drawer.is-open { visibility: visible; opacity: 1; }
 .wq-drawer nav { display: flex; flex-direction: column; gap: 4px; min-height: 100%; padding: 80px 24px 48px; }
@@ -257,7 +247,7 @@ body:has(.wq) { background: #16161a; }
 .wq-sheet-foot p { font-size: 15px; color: #3d3e42; }
 .wq-sheet-foot strong { margin: 0 6px 0 10px; color: var(--wq-ink); font-weight: 500; }
 .wq-sheet-foot p a { font-variant-numeric: tabular-nums; }
-.wq-sheet-foot .wq-btn-solid { border-color: var(--wq-ink); background: var(--wq-ink); color: var(--wq-paper); }
+.wq-sheet-foot .wq-btn-solid { border-color: var(--wq-ink); background: var(--wq-ink); color: #fff; }
 
 /* ── 견적서 메뉴: 진행 방식 ── */
 .wq-process { padding: 128px 0; background: var(--p-tint); scroll-margin-top: var(--wq-head-h); }
@@ -359,16 +349,16 @@ body:has(.wq) { background: #16161a; }
 .wq-pager-card:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .wq-pager-all { display: inline-block; margin-top: 28px; padding-bottom: 2px; border-bottom: 1px solid currentColor; color: var(--p-fg); font-size: 15px; }
 
-/* ── 상담 · 견적 문의 (모든 페이지 맨 아래, 어두운 바탕) ── */
-.wq-foot { --p-eyebrow: var(--wq-bone); padding: 120px 0 44px; background: var(--wq-ink); color: var(--wq-paper); }
+/* ── 상담 · 견적 문의 (모든 페이지 맨 아래, 옅은 그레이지 면) ── */
+.wq-foot { --p-eyebrow: var(--wq-greige); padding: 120px 0 44px; border-top: 1px solid var(--wq-rule); background: var(--wq-tint); color: var(--wq-ink); }
 .wq-foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .wq-foot-phone { display: inline-block; margin-top: 22px; font-size: clamp(42px, 6vw, 84px); font-weight: 200; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; transition: color .3s; }
-.wq-foot-phone:hover { color: var(--wq-bone); }
-.wq-foot-rep { margin-top: 16px; font-size: 15px; font-weight: 300; color: var(--wq-muted); }
+.wq-foot-phone:hover { color: var(--wq-greige); }
+.wq-foot-rep { margin-top: 16px; font-size: 15px; font-weight: 300; color: var(--wq-sub); }
 .wq-foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.wq-foot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--wq-line); color: var(--wq-faint); font-size: 12px; letter-spacing: .06em; }
-.wq-foot-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--wq-muted); letter-spacing: 0; }
-.wq-foot-logo i { width: 1px; height: 12px; background: rgba(199, 192, 178, .4); }
+.wq-foot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--wq-rule); color: var(--wq-dim); font-size: 12px; letter-spacing: .06em; }
+.wq-foot-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--wq-sub); letter-spacing: 0; }
+.wq-foot-logo i { width: 1px; height: 12px; background: rgba(116, 108, 96, .4); }
 .wq-foot-meta span:last-child { margin-left: auto; }
 
 /* ── 화면 폭 ── */
@@ -383,7 +373,7 @@ body:has(.wq) { background: #16161a; }
   .wq-logo { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1; }
   .wq-logo-ko { font-size: 14px; }
   .wq-logo-bar { display: none; }
-  .wq-logo-en { margin-top: 4px; font-size: 8px; letter-spacing: .3em; color: rgba(199, 192, 178, .75); }
+  .wq-logo-en { margin-top: 4px; font-size: 8px; letter-spacing: .3em; color: var(--wq-greige); }
   .wq-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wq-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .wq-features[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 16px; }
