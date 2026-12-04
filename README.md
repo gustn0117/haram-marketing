@@ -24,6 +24,11 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
 
 사이트의 거의 모든 텍스트·서비스·이미지 정보는 [`lib/content.ts`](lib/content.ts) 한 파일에서 관리됩니다. 정보가 확정되면 이 파일만 교체하면 전체 사이트에 반영됩니다.
 
+공개 사이트의 이미지 13종(홈 대표 · 회사소개 3종 · 서비스 9종)은 [`lib/site-images.ts`](lib/site-images.ts)에서 관리합니다. 파일은 `public/images/site/`에 있고, 홈의 서비스 카드와 각 상세 페이지가 같은 이미지를 사용합니다. 모든 이미지와 화면 속 사진에 인물을 넣지 않습니다.
+
+- 사진 원본과 생성 프롬프트: [`docs/site-image-assets.json`](docs/site-image-assets.json). 자연광과 현실적인 질감의 홀 · 꽃 장식 · 작업 책상 사진을 사용합니다.
+- 서비스 화면은 글자와 폼이 깨지지 않도록 [`scripts/site-images.mjs`](scripts/site-images.mjs)의 HTML/CSS를 Chrome으로 렌더링한 WebP입니다. Playwright를 사용할 수 있는 환경에서 `node scripts/site-images.mjs`로 다시 만듭니다(외부 설치는 `PLAYWRIGHT_MODULE`에 Playwright의 `index.mjs` 경로 지정).
+
 ## 고객 전용 (`/quote` · `/client`, 비밀번호 1234)
 
 헤더의 **고객 전용**(모바일은 자물쇠 아이콘)을 누르고 비밀번호를 넣으면 **웹 견적서(`/quote`)**가 열립니다.

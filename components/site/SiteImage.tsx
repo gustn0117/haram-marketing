@@ -31,8 +31,8 @@ export function SiteImage({
 
   if (item.src) {
     return (
-      <div className={`${base} ${className}`} style={style}>
-        <Image src={item.src} alt={decorative ? "" : (item.alt ?? "")} fill sizes={sizes} priority={priority} />
+      <div className={`${base} ${className}`} style={style} data-slot={slot}>
+        <Image src={item.src} alt={decorative ? "" : (item.alt ?? "")} fill sizes={sizes} preload={priority} />
       </div>
     );
   }

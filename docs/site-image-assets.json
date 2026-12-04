@@ -1,0 +1,63 @@
+{
+  "generator": "Built-in ImageGen for photographs; native HTML/CSS screens rendered with Chromium for UI assets.",
+  "direction": "Natural editorial photography with no people, faces, hands or silhouettes. Neutral daylight and realistic materials. UI labels, forms, tables and maps are rendered from code, not AI-generated text.",
+  "generatedDate": "2026-12-04",
+  "photos": [
+    {
+      "id": "gallery-chapel",
+      "source": "/Users/hyunsu/.codex/generated_images/01a23fd2-fdf3-7a43-980c-a365f768ad39/exec-7366ecb4-587d-48d3-aa55-2dcd292150d3.png",
+      "path": "public/images/site/editorial/chapel.webp",
+      "maxWidth": 1942,
+      "maxBytes": 300000,
+      "alt": "자연광이 드는 밝은 웨딩홀과 흰 꽃으로 장식한 버진로드",
+      "prompt": "Use case: photorealistic-natural\nAsset type: full-width wedding marketing website hero photograph, very wide 12:5 composition, image only.\nPrimary request: An elegant empty contemporary white wedding chapel photographed from the back along a clean central aisle toward tall translucent windows. White flowers and restrained greenery low along BOTH outer sides of the aisle, refined clear-glass chandeliers near the upper edges, tall pale stone arches. Bright natural morning daylight, quiet realistic editorial architectural photography, white and light greige surfaces, subtle desaturated greens, cool neutral tones, no gold or brown mood. Extremely luminous airy central wall and aisle, calm central space for a dark website title added separately; floral details mostly at the left, right and lower edges. Maintain natural architectural detail across the center so a narrow centered mobile crop still feels like a wedding venue. No artificial fog or text overlay in the photograph. No people whatsoever, no wedding couples, no faces, no hands, no silhouettes, no mannequins, no staff. No text, logos, watermarks, device mockups or graphics."
+    },
+    {
+      "id": "about-intro",
+      "source": "/Users/hyunsu/.codex/generated_images/01a23fd2-fdf3-7a43-980c-a365f768ad39/exec-d360748b-e912-42e6-8ae4-0037fd4715fb.png",
+      "path": "public/images/site/about-intro.webp",
+      "maxWidth": 1448,
+      "maxBytes": 300000,
+      "alt": "노트북과 카메라, 웨딩홀 사진을 놓은 밝은 콘텐츠 제작 책상",
+      "prompt": "Use case: photorealistic-natural\nAsset type: about-page editorial photograph, landscape 4:3.\nPrimary request: An unoccupied creative wedding marketing studio workspace, refined white desk near a large bright window. Open slim silver laptop showing a simple grid of empty wedding venue and white floral architecture photographs, professional camera with lens neatly beside it, three carefully arranged printed architectural wedding venue photographs and a blank notebook. Calm thoughtfully arranged working environment, white and pale greige palette with cool charcoal accents, natural daylight and soft realistic shadows. Entire composition should feel like a real content production desk, refined and uncluttered, no staged hand actions. No people, no hands, no faces, no reflections of people, no couples or portraits on any photo or screen. No readable copy, no logo, no text captions, no watermarks, no gold or brown tones."
+    },
+    {
+      "id": "editorial-flowers",
+      "source": "/Users/hyunsu/.codex/generated_images/01a23fd2-fdf3-7a43-980c-a365f768ad39/exec-763b6d1c-b729-407f-9f0d-e103fdc4387c.png",
+      "path": "public/images/site/editorial/flowers.webp",
+      "maxWidth": 1440,
+      "maxBytes": 240000,
+      "alt": "자연광 아래 촬영한 흰 꽃 장식과 웨딩 테이블",
+      "prompt": "Use case: photorealistic-natural\nAsset type: real-looking editorial wedding detail photograph, horizontal 4:3, full bleed image only.\nPrimary request: A quiet close photograph of an actual simple wedding table arrangement: a few white sweet peas, ivory garden roses and naturally uneven green stems in a small clear glass vase, a folded white linen napkin and matte white ceramic plate at the edge. Beside a window at an unoccupied contemporary Korean wedding venue. Shot casually with a real 50mm camera lens at f/4, restrained shallow depth of field, soft cloudy afternoon daylight. Imperfect organic petals, realistic glass reflections, visible linen weave, a little natural sensor grain and subtle contrast. Off-center and slightly unstyled composition, no dramatic lighting. Neutral white and pale grey-beige, natural desaturated green. Real editorial photography, no illustration, CGI, 3D, plastic materials, exaggerated glow, symmetry, oversized fantasy flowers, gold, brown or wedding rings. No person, body, face, hands, silhouettes or portraits anywhere. No text, logos, watermark or layout."
+    },
+    {
+      "id": "editorial-hall",
+      "source": "/Users/hyunsu/.codex/generated_images/01a23fd2-fdf3-7a43-980c-a365f768ad39/exec-f4bb07d7-f962-41d6-b4a8-e7a25a80cc95.png",
+      "path": "public/images/site/editorial/hall.webp",
+      "maxWidth": 1600,
+      "maxBytes": 260000,
+      "alt": "큰 창과 흰 꽃 장식이 있는 비어 있는 웨딩홀",
+      "prompt": "Use case: photorealistic-natural\nAsset type: real-looking architectural wedding venue photograph, horizontal 16:10, image only.\nPrimary request: A believable small contemporary Korean wedding ceremony hall photographed from an off-center diagonal angle at the rear, empty and ready before guests arrive. Slim black-framed windows down the left, pale textured plaster walls, simple rows of light grey upholstered chairs on the right, white flowers and natural sparse greenery beside a light stone aisle, modest white floral arrangement at the front. Real practical venue scale and real materials, not a cathedral or fantasy palace. Cloudy afternoon daylight through the windows, subtle uneven light and shadows, restrained exposure, camera at human eye height, 35mm documentary architectural photograph with a tiny amount of natural grain. Neutral off-white, soft grey, very muted greenery. No glossy CGI polish, overexposed bloom, gold, champagne lights, brown mood or implausible architecture. Absolutely no people, faces, hands, human figures, silhouettes, couples or staff. No text, logos or watermarks."
+    }
+  ],
+  "hero": {
+    "path": "public/images/site/home-hero.webp",
+    "source": "public/images/site/editorial/hall.webp",
+    "method": "Centered 12:5 crop of the natural editorial hall photograph; WebP export without enlargement."
+  },
+  "uiSource": "scripts/site-images.mjs",
+  "uiAssets": [
+    "public/images/site/about-channel-search.webp",
+    "public/images/site/about-channel-social.webp",
+    "public/images/site/service-instagram.webp",
+    "public/images/site/service-blog.webp",
+    "public/images/site/service-posting.webp",
+    "public/images/site/service-place.webp",
+    "public/images/site/service-crm.webp",
+    "public/images/site/service-homepage.webp",
+    "public/images/site/service-landing.webp",
+    "public/images/site/service-fair.webp",
+    "public/images/site/service-membership.webp"
+  ],
+  "uiRendering": "2560x1600 WebP, native Korean typography and HTML/CSS controls, neutral backgrounds, no people or invented performance metrics. Photographs are sourced only from the three editorial assets listed above."
+}
