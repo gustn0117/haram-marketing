@@ -93,9 +93,16 @@
 .hs-more svg {
   width: 14px;
   height: 14px;
+  transition: translate 0.3s var(--hs-ease);
 }
 .hs-more:hover {
   color: var(--hs-text);
+}
+/* 마우스를 올리면 화살표가 오른쪽으로 3px */
+@media (hover: hover) and (pointer: fine) {
+  .hs-more:hover svg {
+    translate: 3px 0;
+  }
 }
 
 /* ── 머리말 — 글자 로고 · 가는 메뉴 · 선 버튼 ── */
@@ -183,15 +190,19 @@
   left: 50%;
   z-index: 60;
   padding-top: 14px;
-  transform: translateX(-50%);
+  /* 가운데 맞춤(-50%) + 펼칠 때 6px 위에서 내려옴. transform 과 translate 를 한 규칙에 같이 쓰면
+     빌드(CSS 압축)가 둘을 transform 하나로 합쳐 버려서 열린 상태의 translate 가 안 먹음 — translate 만 씀 */
+  translate: -50% -6px;
   visibility: hidden;
   opacity: 0;
   transition:
     opacity 0.2s,
-    visibility 0.2s;
+    visibility 0.2s,
+    translate 0.3s var(--hs-ease);
 }
 .hs-nav-item:hover .hs-nav-menu,
 .hs-nav-item:focus-within .hs-nav-menu {
+  translate: -50% 0;
   visibility: visible;
   opacity: 1;
 }
@@ -515,7 +526,12 @@
   transition:
     background-color 0.3s var(--hs-ease),
     border-color 0.3s var(--hs-ease),
-    color 0.3s var(--hs-ease);
+    color 0.3s var(--hs-ease),
+    scale 0.2s var(--hs-ease);
+}
+/* 누르는 동안 동그라미가 살짝 작아짐 */
+.hs-quick a:active .hs-quick-icon {
+  scale: 0.96;
 }
 .hs-quick-icon svg {
   width: 40px;
@@ -1876,14 +1892,299 @@ textarea.hs-input {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+/* ── 움직임 (2026-12-04 '인터렉션 추가') — 하온(haonlabs.com)처럼 CSS 만 씀, 자바스크립트 없음 ──
+   첫 화면: HARAM MARKETING 이 자간을 좁히며 나타나고, 밑 한 줄과 버튼이 차례로 올라옴
+   하위 페이지: 제목이 올라오고 제목 밑 머리카락 선이 왼쪽부터 그어짐
+   스크롤: 구역 머리와 목록 칸이 20px 아래에서 올라오며 나타남. 스크롤 위치에 묶인 애니메이션(view())이라
+     칸 윗변이 화면 아래 끝에서 120px 들어오면 다 나타나고, 같은 줄 칸은 열 순서(--hs-i)만큼 늦게 나타남.
+     이 기능이 없는 브라우저는 @supports 에 걸려 움직임 없이 그대로 보임
+   마우스: 글자 링크 밑 1px 선이 왼쪽부터 그어지고 뗄 때 오른쪽으로 빠짐
+   열고 닫기: 자주 묻는 질문 답이 살짝 내려오며 나타나고, 휴대폰 메뉴 줄이 차례로 올라옴
+   (펼침 메뉴 · '전체 보기' 화살표 · 동그라미 누름은 각 자리 규칙에 있음)
+   이동은 transform 대신 translate 로 씀 — 카드 마우스 올림(transform)과 겹치지 않게.
+   머리말 · 꼬리말 · 화면에 붙는 제목(.hs-split-head · .hs-tabs) · 문의 폼은 움직이지 않음. 움직임 줄이기 설정 · 인쇄면 전부 끔(맨 아래) */
+@keyframes hs-brand-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+}
+@keyframes hs-enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes hs-rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@keyframes hs-open {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@keyframes hs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hs-draw {
+  from {
+    background-size: 0 1px;
+  }
+}
+
+/* 첫 화면 — 영문 이름은 1.8초 동안 자간 0.2em → 0.12em, 밑 한 줄 0.5초 · 버튼 0.65초 뒤 */
+.hs-hero-brand {
+  animation: hs-brand-in 1.8s var(--hs-ease) both;
+}
+.hs-hero-tagline {
+  animation: hs-enter 0.9s var(--hs-ease) 0.5s both;
+}
+.hs-hero-actions {
+  animation: hs-enter 0.9s var(--hs-ease) 0.65s both;
+}
+/* 좁은 화면은 HARAM / MARKETING 두 줄로 고정 — 넓은 자간에서 시작할 때 한 줄 ↔ 두 줄로 바뀌어 튀지 않게 */
+@media (max-width: 499px) {
+  .hs-hero-brand {
+    max-width: min-content;
+  }
+}
+
+/* 하위 페이지 제목 — 위치 표시는 서서히, 제목 · 개수는 올라오고, 밑 머리카락 선은 왼쪽부터 그어짐(선은 테두리 자리에 바탕으로 그림) */
+.hs-crumbs {
+  animation: hs-fade 0.8s var(--hs-ease) both;
+}
+.hs-title-row h1 {
+  animation: hs-enter 0.9s var(--hs-ease) 0.08s both;
+}
+.hs-title-count {
+  animation: hs-enter 0.9s var(--hs-ease) 0.16s both;
+}
+.hs-title-row {
+  border-bottom-color: transparent;
+  background: linear-gradient(var(--hs-line), var(--hs-line)) left bottom / 100% 1px no-repeat border-box;
+  animation: hs-draw 1.4s var(--hs-ease) 0.2s both;
+}
+/* 서비스 상세 머리 — 구분 · 제목 · 영문 · 설명 · 버튼 차례로 (오른쪽 이미지 자리는 그대로) */
+.hs-detail-head > :first-child > * {
+  animation: hs-enter 0.9s var(--hs-ease) both;
+}
+.hs-detail-head > :first-child > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+.hs-detail-head > :first-child > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+.hs-detail-head > :first-child > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+.hs-detail-head > :first-child > :nth-child(5) {
+  animation-delay: 0.28s;
+}
+
+/* 스크롤 — 칸 윗변이 화면 아래 끝에 닿을 때 시작해 120px 들어오면 끝. 같은 줄은 열마다 --hs-step 만큼 늦게 */
+@supports (animation-timeline: view()) {
+  .hs-lineup > h2,
+  .hs-eyebrow,
+  .hs-quick > li,
+  .hs-sec-head,
+  .hs-group-head,
+  .hs-works > li,
+  .hs-work.is-lead,
+  .hs-rows > li,
+  .hs-intro-main,
+  .hs-facts,
+  .hs-grid > *,
+  .hs-cards > *,
+  .hs-track h3,
+  .hs-track li,
+  .hs-steps > li,
+  .hs-prose,
+  .hs-items > li,
+  .hs-note,
+  .hs-checks > li,
+  .hs-faq > details,
+  .hs-pager,
+  .hs-cta-row {
+    animation-name: hs-rise;
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: cover calc(var(--hs-i, 0) * var(--hs-step, 24px)) cover calc(var(--hs-i, 0) * var(--hs-step, 24px) + 120px);
+  }
+  .hs-quick {
+    --hs-step: 12px;
+  }
+
+  /* 넓은 화면 열 순서 — 동그라미 9칸 한 줄 · 4칸 · 3칸 · 2칸 */
+  :where(.hs-quick) > :nth-child(9n + 2) {
+    --hs-i: 1;
+  }
+  :where(.hs-quick) > :nth-child(9n + 3) {
+    --hs-i: 2;
+  }
+  :where(.hs-quick) > :nth-child(9n + 4) {
+    --hs-i: 3;
+  }
+  :where(.hs-quick) > :nth-child(9n + 5) {
+    --hs-i: 4;
+  }
+  :where(.hs-quick) > :nth-child(9n + 6) {
+    --hs-i: 5;
+  }
+  :where(.hs-quick) > :nth-child(9n + 7) {
+    --hs-i: 6;
+  }
+  :where(.hs-quick) > :nth-child(9n + 8) {
+    --hs-i: 7;
+  }
+  :where(.hs-quick) > :nth-child(9n + 9) {
+    --hs-i: 8;
+  }
+  :where(.hs-works, .hs-cards, .hs-grid.is-4, .hs-steps) > :nth-child(4n + 2) {
+    --hs-i: 1;
+  }
+  :where(.hs-works, .hs-cards, .hs-grid.is-4, .hs-steps) > :nth-child(4n + 3) {
+    --hs-i: 2;
+  }
+  :where(.hs-works, .hs-cards, .hs-grid.is-4, .hs-steps) > :nth-child(4n + 4) {
+    --hs-i: 3;
+  }
+  :where(.hs-grid.is-3, .hs-steps.is-3) > :nth-child(3n + 1) {
+    --hs-i: 0;
+  }
+  :where(.hs-grid.is-3, .hs-steps.is-3) > :nth-child(3n + 2) {
+    --hs-i: 1;
+  }
+  :where(.hs-grid.is-3, .hs-steps.is-3) > :nth-child(3n + 3) {
+    --hs-i: 2;
+  }
+  :where(.hs-grid.is-2, .hs-items, .hs-checks) > :nth-child(2n + 2) {
+    --hs-i: 1;
+  }
+  :where(.hs-checks.is-1) > :nth-child(n) {
+    --hs-i: 0;
+  }
+  /* 제작 · 개발 작은 칸 — 큰 칸 오른쪽에 있어 큰 칸 다음 차례 */
+  :where(.hs-works.is-sub) > :nth-child(2n + 1) {
+    --hs-i: 1;
+  }
+  :where(.hs-works.is-sub) > :nth-child(2n + 2) {
+    --hs-i: 2;
+  }
+
+  @media (max-width: 1023px) {
+    :where(.hs-quick) > :nth-child(5n + 1) {
+      --hs-i: 0;
+    }
+    :where(.hs-quick) > :nth-child(5n + 2) {
+      --hs-i: 1;
+    }
+    :where(.hs-quick) > :nth-child(5n + 3) {
+      --hs-i: 2;
+    }
+    :where(.hs-quick) > :nth-child(5n + 4) {
+      --hs-i: 3;
+    }
+    :where(.hs-quick) > :nth-child(5n + 5) {
+      --hs-i: 4;
+    }
+    :where(.hs-works, .hs-cards, .hs-grid.is-3, .hs-grid.is-4, .hs-steps) > :nth-child(2n + 1) {
+      --hs-i: 0;
+    }
+    :where(.hs-works, .hs-cards, .hs-grid.is-3, .hs-grid.is-4, .hs-steps) > :nth-child(2n + 2) {
+      --hs-i: 1;
+    }
+  }
+  @media (max-width: 767px) {
+    :where(.hs-quick) > :nth-child(3n + 1) {
+      --hs-i: 0;
+    }
+    :where(.hs-quick) > :nth-child(3n + 2) {
+      --hs-i: 1;
+    }
+    :where(.hs-quick) > :nth-child(3n + 3) {
+      --hs-i: 2;
+    }
+    :where(.hs-cards, .hs-grid, .hs-steps, .hs-items, .hs-checks) > :nth-child(n) {
+      --hs-i: 0;
+    }
+  }
+}
+
+/* 글자 링크 — 1px 밑줄이 왼쪽부터 그어지고, 뗄 때는 오른쪽으로 빠짐(하온 p-anim-link, 선은 1px) */
+.hs-nav-link,
+.hs-header-link,
+.hs-footer-col a,
+.hs-crumbs a {
+  background: linear-gradient(currentColor, currentColor) no-repeat right bottom / 0 1px;
+  transition:
+    color 0.3s,
+    background-size 0.4s var(--hs-ease);
+}
+/* 머리말 메뉴는 칸 높이가 머리말 전체(80px)라 선을 글자 바로 밑에 둠 */
+.hs-nav-link {
+  background-position: right 0 top calc(50% + 11px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-header-link:hover,
+  .hs-footer-col a:hover,
+  .hs-crumbs a:hover {
+    background-position: left bottom;
+    background-size: 100% 1px;
+  }
+  .hs-nav-link:hover {
+    background-position: left 0 top calc(50% + 11px);
+    background-size: 100% 1px;
+  }
+}
+
+/* 자주 묻는 질문 — 열면 답이 4px 위에서 내려오며 나타남 */
+.hs-faq details[open] > p {
+  animation: hs-open 0.45s var(--hs-ease);
+}
+/* 휴대폰 메뉴 — 열면 줄이 차례로 올라옴 */
+.hs-drawer.is-open nav > * {
+  animation: hs-enter 0.6s var(--hs-ease) both;
+}
+.hs-drawer.is-open nav > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.hs-drawer.is-open nav > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.hs-drawer.is-open nav > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.hs-drawer.is-open nav > :nth-child(5) {
+  animation-delay: 0.16s;
+}
+.hs-drawer.is-open nav > :nth-child(n + 6) {
+  animation-delay: 0.2s;
+}
+
+/* 움직임 줄이기 설정 · 인쇄(PDF 저장) — 움직임을 모두 끄고 처음부터 다 보이게(스크롤 전 칸이 빈칸으로 찍히지 않게) */
+@media (prefers-reduced-motion: reduce), print {
   .hs *,
   .hs *::before,
   .hs *::after {
     transition: none !important;
+    animation: none !important;
   }
   .hs-card:hover,
   .hs-work:hover .hs-img img {
     transform: none;
+  }
+  .hs-quick a:active .hs-quick-icon,
+  .hs-more:hover svg {
+    scale: none;
+    translate: none;
   }
 }
