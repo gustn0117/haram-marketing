@@ -7,7 +7,7 @@ import { ogImage, rssFeed } from "@/lib/metadata";
 const orgId = `${siteUrl}/#organization`;
 // 서비스 9종(인스타그램·블로그 관리 대행, 블로그·카페 포스팅, 플레이스 / 홈페이지·랜딩, CRM·ERP, 박람회 플랫폼, 멤버십)만 언급한다.
 const description =
-  "웨딩홀 마케팅 전문 하람마케팅. 인스타그램·블로그 관리 대행, 네이버 블로그·카페 포스팅, 네이버 플레이스 마케팅과 홈페이지·랜딩페이지, 웨딩홀 CRM·ERP, 웨딩박람회 플랫폼, 멤버십 프로그램 제작을 합니다.";
+  "웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅. 인스타그램·블로그 관리 대행, 네이버 블로그·카페 포스팅, 네이버 플레이스 마케팅과 홈페이지·랜딩페이지, 웨딩홀 CRM·ERP, 웨딩박람회 플랫폼, 멤버십 프로그램 제작을 합니다.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -62,6 +62,8 @@ const jsonLd = {
       areaServed: regions.map((r) => ({ "@type": "AdministrativeArea", name: r })),
       knowsAbout: [
         "웨딩홀 마케팅",
+        "웨딩업계 마케팅",
+        "스드메 마케팅",
         "예식장 마케팅",
         "예식장 홍보",
         "인스타그램 관리 대행",
@@ -81,12 +83,15 @@ const jsonLd = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "하람마케팅 | 웨딩홀 마케팅 전문",
+    default: "하람마케팅 | 웨딩홀·웨딩업계 마케팅 전문",
     template: `%s | ${company.nameKo}`,
   },
   description,
   keywords: [
     "웨딩홀 마케팅",
+    "웨딩업계 마케팅",
+    "스드메 마케팅",
+    "웨딩 스튜디오 마케팅",
     "하람마케팅",
     "예식장 마케팅",
     "예식장 홍보",
@@ -111,22 +116,22 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     url: siteUrl,
     siteName: company.nameKo,
-    title: "하람마케팅 | 웨딩홀 마케팅 전문",
+    title: "하람마케팅 | 웨딩홀·웨딩업계 마케팅 전문",
     description:
-      "웨딩홀·예식장 마케팅 전문 하람마케팅. 인스타그램·블로그·플레이스 운영과 홈페이지·관리 프로그램 제작.",
+      "웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅. 인스타그램·블로그·플레이스 운영과 홈페이지·관리 프로그램 제작.",
     images: [
       {
         url: ogImage,
         width: 1200,
         height: 630,
-        alt: "하람마케팅 웨딩홀 마케팅",
+        alt: "하람마케팅 웨딩홀·웨딩업계 마케팅",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "하람마케팅 | 웨딩홀 마케팅 전문",
-    description: "웨딩홀·예식장 마케팅 전문 하람마케팅.",
+    title: "하람마케팅 | 웨딩홀·웨딩업계 마케팅 전문",
+    description: "웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅.",
     images: [ogImage],
   },
 };

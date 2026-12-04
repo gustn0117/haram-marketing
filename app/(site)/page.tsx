@@ -25,7 +25,7 @@ export default function HomePage() {
         <SiteImage slot="home-hero" fill className="hs-hero-bg" priority sizes="100vw" />
         <div className="hs-wrap">
           <div className="hs-hero-copy">
-            <h1 id="hs-hero-title">웨딩홀·예식장 전문 마케팅</h1>
+            <h1 id="hs-hero-title">웨딩홀·웨딩업계 전문 마케팅</h1>
             <p className="hs-hero-lead">{company.intro}</p>
             <CtaRow align="center" className="hs-hero-actions">
               <TextCta href="/contact" size="lg">

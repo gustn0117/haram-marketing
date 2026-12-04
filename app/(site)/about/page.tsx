@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "회사소개",
   description:
-    "웨딩홀 마케팅 전문 하람마케팅의 일하는 기준, 강점, 운영 채널을 소개합니다. 채널 운영, 콘텐츠 제작, 홈페이지·프로그램 개발을 자사 팀이 직접 합니다.",
+    "웨딩홀·웨딩업계 마케팅 전문 하람마케팅의 일하는 기준, 강점, 운영 채널을 소개합니다. 채널 운영, 콘텐츠 제작, 홈페이지·프로그램 개발을 자사 팀이 직접 합니다.",
   path: "/about",
   image: pageHeroImages.about,
 });
@@ -28,7 +28,7 @@ export default function AboutPage() {
         <section className="hs-section is-first" aria-label="하람마케팅 소개">
           <div className="hs-intro">
             <div className="hs-intro-main">
-              <h2>웨딩홀·예식장 마케팅만 합니다.</h2>
+              <h2>웨딩홀·웨딩업계 마케팅만 합니다.</h2>
               <p>결과는 매달 상담 문의와 예약 수로 말씀드리겠습니다.</p>
               <p className="hs-intro-by">대표 {company.ceo}</p>
             </div>

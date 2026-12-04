@@ -33,9 +33,9 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>${esc(company.nameKo)} | 웨딩홀 마케팅</title>
+    <title>${esc(company.nameKo)} | 웨딩홀·웨딩업계 마케팅</title>
     <link>${siteUrl}</link>
-    <description>웨딩홀·예식장 마케팅 전문 하람마케팅</description>
+    <description>웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅</description>
     <language>ko</language>
     <lastBuildDate>${buildDate}</lastBuildDate>
 ${items

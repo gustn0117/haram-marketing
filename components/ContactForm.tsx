@@ -78,7 +78,7 @@ export function ContactForm() {
         <Field label="담당자명" htmlFor="name" required>
           <input id="name" name="name" required placeholder="홍길동" className="hs-input" autoComplete="name" />
         </Field>
-        <Field label="예식장 · 업체명" htmlFor="company">
+        <Field label="웨딩홀 · 업체명" htmlFor="company">
           <input id="company" name="company" placeholder="선택" className="hs-input" autoComplete="organization" />
         </Field>
         <Field label="연락처" htmlFor="phone" required>
@@ -125,7 +125,7 @@ export function ContactForm() {
           name="message"
           rows={6}
           required
-          placeholder="예식장 위치 · 규모, 지금 마케팅 상황, 원하시는 방향을 적어 주세요."
+          placeholder="업체 위치 · 규모, 지금 마케팅 상황, 원하시는 방향을 적어 주세요."
           className="hs-input"
         />
       </Field>
