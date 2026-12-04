@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { company, navLinks } from "@/lib/content";
-import { tel } from "@/components/site/parts";
+import { PhoneCta } from "@/components/LineCta";
 
 /* 홈페이지 꼬리말 — 예전 흰 톤 꼬리말 구성: 글자 로고 · 메뉴 · 연락처 세 칸, 아래 회사 정보 한 줄
    (스타일: app/(site)/site.css .hs-footer) */
@@ -35,9 +35,7 @@ export function Footer() {
             <h2>연락처</h2>
             <ul>
               <li>
-                <a href={tel} className="hs-footer-phone">
-                  {company.phone}
-                </a>
+                <PhoneCta size="sm" />
               </li>
               <li>{company.address}</li>
               <li>{company.hours}</li>

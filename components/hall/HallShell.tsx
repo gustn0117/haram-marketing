@@ -9,7 +9,8 @@ import { NOTICE } from "@/lib/platform/notices";
 import type { HallMenu } from "@/lib/platform/types";
 import { HallLogo } from "./art";
 import HaramMark from "./HaramMark";
-import { IconApps, IconCalendar, IconChevron, IconDoc, IconHome, IconLink, IconOut, IconPhone, IconRank, IconVisit } from "./icons";
+import { ButtonCta, CtaRow, PhoneCta, TextCta } from "@/components/LineCta";
+import { IconApps, IconCalendar, IconChevron, IconDoc, IconHome, IconLink, IconOut, IconRank, IconVisit } from "./icons";
 
 /* 웨딩홀 화면 틀 — 흰 바탕 플랫폼 (참고: wedipedia.co.kr)
    넓은 화면: 샘플 안내 띠 · 작은 링크 줄 · 로고 + CRM · ERP + 계정 · 가운데 메뉴
@@ -159,15 +160,17 @@ export default function HallShell({
             <strong>고객 화면 미리보기</strong>
             {hall.name}
           </p>
-          <div className="hp-preview-tools">
+          <CtaRow tone="dark" stack={false} className="hp-preview-tools">
             {editTools}
-            <button type="button" className="ed-btn is-light" aria-pressed={!editOn} onClick={toggleEdit}>
+            <ButtonCta kind="secondary" size="sm" tone="dark" aria-pressed={!editOn} onClick={toggleEdit}>
               {editOn ? "편집 버튼 숨기기" : "편집 버튼 보이기"}
-            </button>
+            </ButtonCta>
             <form action={endPreview}>
-              <button type="submit">관리 화면으로 돌아가기</button>
+              <ButtonCta type="submit" size="sm" tone="dark">
+                관리 화면으로 돌아가기
+              </ButtonCta>
             </form>
-          </div>
+          </CtaRow>
         </div>
       ) : null}
       {sample ? (
@@ -198,12 +201,12 @@ export default function HallShell({
           </Link>
           <div className="hp-header-end">
             {hall.crmUrl ? (
-              <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer" className="hp-crm">
-                <IconApps className="hp-crm-icon" />
+              <TextCta href={hall.crmUrl} target="_blank" rel="noopener noreferrer" kind="secondary" size="sm" className="hp-crm">
+                <IconApps />
                 CRM · ERP
-                <IconOut className="hp-crm-out" />
+                <IconOut className="lc-ext" />
                 <span className="sr-only">(새 창)</span>
-              </a>
+              </TextCta>
             ) : null}
             <div className="hp-account" ref={accountRef}>
               <button
@@ -256,17 +259,14 @@ export default function HallShell({
                       </div>
                     ) : null}
                   </dl>
-                  <div className="hp-account-actions">
-                    <a href={tel} className="hp-btn is-line is-block">
-                      <IconPhone />
-                      담당자에게 전화하기
-                    </a>
+                  <CtaRow stack={false} className="hp-account-actions">
+                    <PhoneCta number={phone} />
                     <form action={logout}>
-                      <button type="submit" className="hp-btn is-dark is-block">
+                      <ButtonCta type="submit" kind="secondary">
                         로그아웃
-                      </button>
+                      </ButtonCta>
                     </form>
-                  </div>
+                  </CtaRow>
                 </div>
               ) : null}
             </div>

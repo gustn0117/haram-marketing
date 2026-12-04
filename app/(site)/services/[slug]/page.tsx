@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { services, processSteps, faqs, siteUrl, company, serviceHeroImages, type Service } from "@/lib/content";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd } from "@/components/JsonLd";
-import { Crumbs, CtaBox, GROUP_LABEL, IconCall, IconCheck, SectionHead, Steps, tel } from "@/components/site/parts";
-import { ServiceIcon } from "@/components/ServiceIcons";
+import { Crumbs, CtaBox, GROUP_LABEL, IconCheck, SectionHead, Steps } from "@/components/site/parts";
+import { CtaRow, PagerCta, PhoneCta, TextCta } from "@/components/LineCta";
 import { SiteImage } from "@/components/site/SiteImage";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -97,15 +96,12 @@ function DetailHead({ service }: { service: Service }) {
           <h1>{title}</h1>
           <p className="hs-detail-en">{tagline}</p>
           <p className="hs-detail-desc">{description}</p>
-          <div className="hs-detail-actions">
-            <Link href="/contact" className="hs-btn is-dark is-lg">
+          <CtaRow className="hs-detail-actions">
+            <TextCta href="/contact" size="lg">
               견적·상담 신청
-            </Link>
-            <a href={tel} className="hs-btn is-line is-lg">
-              <IconCall />
-              전화 상담
-            </a>
-          </div>
+            </TextCta>
+            <PhoneCta size="lg" />
+          </CtaRow>
         </div>
         {/* 작업 예시 이미지 자리 — lib/site-images.ts 'service-<서비스 id>' (서비스마다 무엇을 넣을지 적혀 있음) */}
         <SiteImage slot={`service-${id}`} className="hs-detail-visual" priority sizes="(max-width: 1023px) 100vw, 560px" />
@@ -179,22 +175,15 @@ function ServiceBody({ service }: { service: Service }) {
 
       <section className="hs-section" aria-labelledby="hs-other">
         <SectionHead id="hs-other" title="다른 서비스" more={{ href: "/services", label: "서비스 전체" }} />
-        <div className="hs-pager">
-          {[
-            { label: "이전 서비스", item: prev },
-            { label: "다음 서비스", item: next },
-          ].map(({ label, item }) => (
-            <Link key={label} href={`/services/${item.id}`}>
-              <ServiceIcon id={item.id} variant="static" className="hs-pager-icon" />
-              <span>
-                <small>
-                  {label} · {item.no}
-                </small>
-                <strong>{item.title}</strong>
-              </span>
-            </Link>
-          ))}
-        </div>
+        {/* 이전 · 다음 — 상자 없는 링크(components/LineCta PagerCta) */}
+        <nav className="hs-pager" aria-label="다른 서비스">
+          <PagerCta href={`/services/${prev.id}`} dir="prev" label={`이전 서비스 · ${prev.no}`}>
+            {prev.title}
+          </PagerCta>
+          <PagerCta href={`/services/${next.id}`} dir="next" label={`다음 서비스 · ${next.no}`}>
+            {next.title}
+          </PagerCta>
+        </nav>
       </section>
     </>
   );

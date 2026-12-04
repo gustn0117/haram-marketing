@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Container } from "@/components/ui";
+import { ButtonCta, CtaRow } from "@/components/LineCta";
 
 type Inquiry = {
   id: string;
@@ -102,13 +103,9 @@ export default function AdminPage() {
             className="form-input"
           />
           {error ? <p className="text-sm text-red-500">{error}</p> : null}
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-sm bg-paper px-6 py-3.5 text-sm font-medium text-ink transition-colors duration-300 hover:bg-gold-bright disabled:opacity-60"
-          >
+          <ButtonCta type="submit" disabled={loading} className="self-start">
             {loading ? "확인 중…" : "로그인"}
-          </button>
+          </ButtonCta>
         </form>
       </Container>
     );
@@ -122,27 +119,21 @@ export default function AdminPage() {
           <h1 className="font-serif text-3xl">문의 관리</h1>
           <p className="text-sm text-muted">총 {inquiries.length}건</p>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className="rounded-sm border border-line-strong px-5 py-2.5 text-sm transition-colors hover:border-gold hover:text-gold disabled:opacity-60"
-          >
+        <CtaRow stack={false}>
+          <ButtonCta kind="secondary" onClick={refresh} disabled={loading}>
             {loading ? "불러오는 중…" : "새로고침"}
-          </button>
-          <button
-            type="button"
+          </ButtonCta>
+          <ButtonCta
+            kind="secondary"
             onClick={() => {
               setAuthed(false);
               setPassword("");
               setInquiries([]);
             }}
-            className="rounded-sm border border-line-strong px-5 py-2.5 text-sm transition-colors hover:border-gold hover:text-gold"
           >
             로그아웃
-          </button>
-        </div>
+          </ButtonCta>
+        </CtaRow>
       </div>
 
       {error ? <p className="mt-6 text-sm text-red-500">{error}</p> : null}
@@ -168,13 +159,9 @@ export default function AdminPage() {
                   </div>
                   <span className="text-xs text-faint">{fmt(q.createdAt)}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => remove(q.id)}
-                  className="rounded-sm border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:border-red-400 hover:text-red-500"
-                >
+                <ButtonCta kind="danger" size="sm" onClick={() => remove(q.id)}>
                   삭제
-                </button>
+                </ButtonCta>
               </div>
 
               <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">

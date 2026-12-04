@@ -26,6 +26,7 @@ import {
 import PriceLines from "@/components/quote/PriceLines";
 import Specimen, { SPECIMEN_DEVICE } from "@/components/client/Specimen";
 import QuoteHeader from "@/components/quote/QuoteHeader";
+import { TextCta } from "@/components/LineCta";
 import { Hatch, QuoteFooter, RichText, THEME, keepDots, quoteNav, tel } from "@/components/quote/shared";
 
 /* ─────────────────────────────────────────────────────────────
@@ -190,9 +191,9 @@ function Summary() {
             <p>
               견적 및 상담 문의 <strong>{SENDER.rep}</strong> <a href={tel}>{SENDER.phone}</a>
             </p>
-            <a href={PDF_URL} download={PDF_FILENAME} className="wq-btn wq-btn-solid">
+            <TextCta href={PDF_URL} download={PDF_FILENAME} size="lg">
               PDF 받기
-            </a>
+            </TextCta>
           </div>
         </div>
       </div>

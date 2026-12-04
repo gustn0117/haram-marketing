@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { AdminNotice, AdminTitle, DataChip, HallAvatar, HallStatus, Panel, firstParam } from "@/components/admin/ui";
 import { ChannelIcon } from "@/components/hall/art";
-import { IconEye, IconPlus } from "@/components/hall/icons";
+import { IconEye } from "@/components/hall/icons";
 import { dayShort, todayKst } from "@/lib/platform/calendar";
 import { approveChannel, startPreview } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
@@ -41,10 +42,7 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
       <AdminTitle
         title="웨딩홀"
         actions={
-          <Link href="/dashboard/halls/new" className="hp-btn is-dark">
-            <IconPlus />
-            웨딩홀 추가
-          </Link>
+          <TextCta href="/dashboard/halls/new">웨딩홀 추가</TextCta>
         }
       />
       <AdminNotice code={query.notice} />
@@ -96,19 +94,19 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
                     {displayUrl(channel.url)}
                   </a>
                 </div>
-                <div className="ad-todo-actions">
+                <CtaRow stack={false} className="ad-todo-actions">
                   <form action={approveChannel}>
                     <input type="hidden" name="id" value={channel.id} />
                     <input type="hidden" name="hallId" value={channel.hallId} />
                     <input type="hidden" name="back" value="/dashboard/halls" />
-                    <ConfirmSubmit className="hp-btn is-dark is-sm" message={`${displayUrl(channel.url)} 주소를 확인 완료로 바꿀까요?`}>
+                    <ConfirmSubmit look={{ size: "sm" }} message={`${displayUrl(channel.url)} 주소를 확인 완료로 바꿀까요?`}>
                       확인 완료
                     </ConfirmSubmit>
                   </form>
-                  <Link href={`/dashboard/halls/${channel.hallId}/channels?edit=${channel.id}#channel-form`} className="hp-btn is-line is-sm">
+                  <TextCta href={`/dashboard/halls/${channel.hallId}/channels?edit=${channel.id}#channel-form`} kind="secondary" size="sm">
                     고치기
-                  </Link>
-                </div>
+                  </TextCta>
+                </CtaRow>
               </li>
             ))}
             {soonReports.map((report) => (
@@ -120,11 +118,11 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
                   </strong>
                   <span>{report.file ? "PDF 올림" : report.link ? "링크 넣음" : "PDF · 링크 없음"}</span>
                 </div>
-                <div className="ad-todo-actions">
-                  <Link href={`/dashboard/halls/${report.hallId}/reports?edit=${report.id}#report-form`} className="hp-btn is-line is-sm">
+                <CtaRow stack={false} className="ad-todo-actions">
+                  <TextCta href={`/dashboard/halls/${report.hallId}/reports?edit=${report.id}#report-form`} kind="secondary" size="sm">
                     리포트 고치기
-                  </Link>
-                </div>
+                  </TextCta>
+                </CtaRow>
               </li>
             ))}
           </ul>
@@ -199,18 +197,18 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
                   <DataChip label="채널" mode={hall.settings.channelData} />
                   {hall.settings.live ? <span className="ad-chip">실시간 켬</span> : null}
                 </p>
-                <div className="ad-hall-actions">
-                  <Link href={`/dashboard/halls/${hall.id}`} className="hp-btn is-dark is-sm">
+                <CtaRow stack={false} className="ad-hall-actions">
+                  <TextCta href={`/dashboard/halls/${hall.id}`} size="sm">
                     관리
-                  </Link>
+                  </TextCta>
                   <form action={startPreview}>
                     <input type="hidden" name="id" value={hall.id} />
-                    <button type="submit" className="hp-btn is-line is-sm">
+                    <ButtonCta type="submit" kind="secondary" size="sm">
                       <IconEye />
                       고객 화면
-                    </button>
+                    </ButtonCta>
                   </form>
-                </div>
+                </CtaRow>
               </li>
             );
           })}
@@ -218,9 +216,7 @@ export default async function HallsPage({ searchParams }: { searchParams: Promis
       ) : (
         <div className="hp-empty">
           <p>{filter === "all" ? "아직 만든 웨딩홀 계정이 없습니다." : "이 조건에 맞는 웨딩홀이 없습니다."}</p>
-          <Link href="/dashboard/halls/new" className="hp-btn is-dark">
-            웨딩홀 추가
-          </Link>
+          <TextCta href="/dashboard/halls/new">웨딩홀 추가</TextCta>
         </div>
       )}
     </>

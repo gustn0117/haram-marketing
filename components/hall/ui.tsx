@@ -4,7 +4,8 @@ import { CHANNEL_LABEL, STATUS_LABEL, displayUrl, num, timeAgo } from "@/lib/pla
 import type { ProgressRow } from "@/lib/platform/progress";
 import type { Channel, ChannelStatus, Freshness, KeywordRow, RankSurface } from "@/lib/platform/types";
 import { ChannelIcon, HallLogo } from "./art";
-import { IconChevron, IconOut, IconPhone } from "./icons";
+import { IconChevron, IconOut } from "./icons";
+import { CtaRow, PhoneCta, TextCta } from "@/components/LineCta";
 
 /* 웨딩홀 플랫폼(웨딩홀 화면) 조각 — 서버에서 그립니다. 스타일: app/(platform)/hall.css */
 
@@ -431,7 +432,6 @@ export type ManagerInfo = {
 
 /** 담당 매니저 — 사진(올렸을 때만) · 이름 · 직함 · 전화 · 카카오톡 · 이메일 · 응대 시간 */
 export function ManagerCard({ manager }: { manager: ManagerInfo }) {
-  const tel = `tel:${manager.phone.replace(/\D/g, "")}`;
   return (
     <div className="hp-manager">
       {manager.photo ? <HallLogo base={manager.photo} size={64} className="hp-avatar is-xl is-photo" /> : null}
@@ -441,34 +441,29 @@ export function ManagerCard({ manager }: { manager: ManagerInfo }) {
           {manager.title ? <span>{manager.title}</span> : null}
         </p>
         <p className="hp-manager-meta">
-          <a href={tel}>{manager.phone}</a>
           {manager.email ? (
             <>
-              <i aria-hidden="true" />
               <a href={`mailto:${manager.email}`}>{manager.email}</a>
+              <i aria-hidden="true" />
             </>
           ) : null}
-          <i aria-hidden="true" />
           {manager.hours}
         </p>
       </div>
-      <div className="hp-manager-actions">
-        <a href={tel} className="hp-btn is-dark">
-          <IconPhone />
-          전화
-        </a>
+      <CtaRow className="hp-manager-actions">
+        <PhoneCta number={manager.phone} />
         {manager.kakao ? (
-          <a href={manager.kakao} target="_blank" rel="noopener noreferrer" className="hp-btn is-line">
+          <TextCta href={manager.kakao} target="_blank" rel="noopener noreferrer" kind="secondary">
             카카오톡
             <span className="sr-only">(새 창)</span>
-          </a>
+          </TextCta>
         ) : null}
         {manager.email ? (
-          <a href={`mailto:${manager.email}`} className="hp-btn is-line">
+          <TextCta href={`mailto:${manager.email}`} kind="secondary">
             이메일
-          </a>
+          </TextCta>
         ) : null}
-      </div>
+      </CtaRow>
     </div>
   );
 }

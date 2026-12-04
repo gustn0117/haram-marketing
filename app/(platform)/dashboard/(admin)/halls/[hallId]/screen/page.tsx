@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import { SettingsFields } from "@/components/admin/fields";
 import { AdminNotice, Panel } from "@/components/admin/ui";
+import { ButtonCta } from "@/components/LineCta";
 import { IconEye } from "@/components/hall/icons";
 import { startPreview, updateHallSettings } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
@@ -31,10 +32,10 @@ export default async function HallScreenPage({
         end={
           <form action={startPreview}>
             <input type="hidden" name="id" value={hall.id} />
-            <button type="submit" className="hp-btn is-line is-sm">
+            <ButtonCta type="submit" kind="secondary" size="sm">
               <IconEye />
               고객 화면으로 확인
-            </button>
+            </ButtonCta>
           </form>
         }
       >

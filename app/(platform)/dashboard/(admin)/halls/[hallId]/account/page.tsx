@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta, CtaRow } from "@/components/LineCta";
 import { ServiceChecks } from "@/components/admin/fields";
 import { ManagerFields, ManagerPhoto } from "@/components/admin/forms";
 import { AdminNotice, Field, HallAvatar, HallStatus, Panel } from "@/components/admin/ui";
@@ -107,7 +108,7 @@ export default async function HallAccountPage({
           {hall.logo ? (
             <form action={removeHallLogo}>
               {id}
-              <ConfirmSubmit className="hp-btn is-line is-sm" message="로고를 지울까요?">
+              <ConfirmSubmit look={{ kind: "secondary", size: "sm" }} message="로고를 지울까요?">
                 로고 지우기
               </ConfirmSubmit>
             </form>
@@ -130,27 +131,25 @@ export default async function HallAccountPage({
             </Field>
           </AdminForm>
         </div>
-        <div className="ad-actions-row">
+        <CtaRow className="ad-actions-row">
           <form action={setHallStatus}>
             {id}
             <input type="hidden" name="status" value={active ? "paused" : "active"} />
             {active ? (
-              <ConfirmSubmit className="hp-btn is-line" message={`${hall.name} 로그인을 막을까요?`}>
+              <ConfirmSubmit look={{ kind: "secondary" }} message={`${hall.name} 로그인을 막을까요?`}>
                 로그인 중지
               </ConfirmSubmit>
             ) : (
-              <button type="submit" className="hp-btn is-dark">
-                로그인 다시 열기
-              </button>
+              <ButtonCta type="submit">로그인 다시 열기</ButtonCta>
             )}
           </form>
           <form action={signOutHall}>
             {id}
-            <ConfirmSubmit className="hp-btn is-line" message="이 웨딩홀이 로그인한 모든 기기에서 로그아웃시킬까요?">
+            <ConfirmSubmit look={{ kind: "secondary" }} message="이 웨딩홀이 로그인한 모든 기기에서 로그아웃시킬까요?">
               모든 기기에서 로그아웃
             </ConfirmSubmit>
           </form>
-        </div>
+        </CtaRow>
       </Panel>
 
       <Panel id="memo" title="하람만 보는 칸" tone="private">
@@ -170,7 +169,7 @@ export default async function HallAccountPage({
       <Panel title="웨딩홀 지우기" tone="danger">
         <form action={deleteHall}>
           {id}
-          <ConfirmSubmit className="hp-btn is-danger" message={`${hall.name}의 계정과 모든 자료를 지울까요?`}>
+          <ConfirmSubmit look={{ kind: "danger" }} message={`${hall.name}의 계정과 모든 자료를 지울까요?`}>
             {hall.name} 지우기
           </ConfirmSubmit>
         </form>

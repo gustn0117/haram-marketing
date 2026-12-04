@@ -3,9 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import HallFooter from "@/components/hall/HallFooter";
 import HaramMark from "@/components/hall/HaramMark";
-import { IconPhone } from "@/components/hall/icons";
+import { PhoneCta } from "@/components/LineCta";
 import { PageTitle } from "@/components/hall/ui";
-import { company } from "@/lib/content";
 import { getViewer } from "@/lib/platform/dal";
 import { homeOf, safeDashboardPath } from "@/lib/platform/shared";
 import LoginForm from "./LoginForm";
@@ -19,7 +18,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const viewer = await getViewer();
   if (viewer) redirect(homeOf(viewer.role));
   const { next } = await searchParams;
-  const tel = `tel:${company.phone.replace(/\D/g, "")}`;
 
   return (
     <div className="hp">
@@ -49,11 +47,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <h2>웨딩홀 로그인</h2>
             <LoginForm next={safeDashboardPath(next) ?? ""} />
             <p className="hp-divider">계정 문의</p>
-            <a href={tel} className="hp-btn is-line is-block is-lg">
-              <IconPhone />
-              담당자에게 전화하기
-              <span className="hp-btn-sub">{company.phone}</span>
-            </a>
+            <p className="hp-login-tel">
+              <PhoneCta size="lg" />
+            </p>
           </div>
         </div>
       </main>

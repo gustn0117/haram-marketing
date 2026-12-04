@@ -6,6 +6,7 @@
      · 머리카락 선 rgba(22,22,26,.09) · 네모 모서리(2px) · 넓은 여백
      · 채운 판 · 색 그라데이션 그림 · 둥근 알약 · 굵은 검은 제목은 쓰지 않음
    구성(머리말 메뉴 · 위치 표시 · 구역 바로가기 · 묶음 · 표)만 플랫폼처럼 정리했습니다.
+   누르는 것은 상자 없는 버튼(components/LineCta.tsx · components/LineCta.css 의 .lc) — 바탕 · 테두리 · 둥근 모서리로 감싸지 않음.
    이름은 모두 .hs- 로 시작합니다.
    ───────────────────────────────────────────────────────────── */
 
@@ -71,63 +72,9 @@
   flex: 1;
 }
 
-/* ── 버튼 · 링크 ── */
-.hs-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 24px;
-  border: 1px solid transparent;
-  border-radius: var(--hs-r);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.35s var(--hs-ease),
-    border-color 0.35s var(--hs-ease),
-    color 0.35s var(--hs-ease);
-}
-.hs-btn svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-.hs-btn.is-dark {
-  background: var(--hs-text);
-  color: #fff;
-}
-.hs-btn.is-dark:hover {
-  background: var(--hs-accent-dark);
-}
-.hs-btn.is-line {
-  border-color: var(--hs-line-2);
-  background: #fff;
-  color: var(--hs-text);
-}
-.hs-btn.is-line:hover {
-  border-color: var(--hs-text);
-}
-.hs-btn.is-sm {
-  height: 36px;
-  padding: 0 18px;
-  font-size: 13px;
-}
-.hs-btn.is-lg {
-  height: 52px;
-  padding: 0 32px;
-  font-size: 14.5px;
-}
-.hs-btn.is-block {
-  width: 100%;
-}
-.hs-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
+/* 상자 없는 버튼은 공용 스타일 components/LineCta.css (루트 레이아웃에서 불러옴) — 여기서는 버튼 둘레 간격만 */
+
+/* 구역 머리 '전체 보기' 같은 작은 글자 링크 */
 .hs-more {
   display: inline-flex;
   align-items: center;
@@ -459,10 +406,7 @@
   color: var(--hs-sub);
 }
 .hs-hero-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 44px;
+  margin-top: 36px;
 }
 .hs-hero-visual {
   margin-top: 88px;
@@ -791,16 +735,8 @@
   font-weight: 300;
   color: var(--hs-sub);
 }
-.hs-cta-meta i {
-  width: 1px;
-  height: 12px;
-  background: var(--hs-line-2);
-}
 .hs-cta-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 36px;
+  margin-top: 26px;
 }
 
 /* ── 서비스 상세 ── */
@@ -852,10 +788,7 @@
   color: var(--hs-sub);
 }
 .hs-detail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 36px;
+  margin-top: 26px;
 }
 .hs-prose {
   max-width: 780px;
@@ -921,41 +854,16 @@
   margin-top: 3px;
   color: var(--hs-accent);
 }
+/* 이전 · 다음 서비스 — 상자 없는 링크(components/LineCta.css .lc-pager), 위에 머리카락 선 하나 */
 .hs-pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 20px 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--hs-line);
 }
-.hs-pager a {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 24px 28px;
-  border: 1px solid var(--hs-line);
-  border-radius: var(--hs-r);
-  transition: border-color 0.35s var(--hs-ease);
-}
-.hs-pager a:hover {
-  border-color: var(--hs-line-2);
-}
-.hs-pager-icon {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  color: var(--hs-accent);
-}
-.hs-pager small {
-  display: block;
-  font-size: 12px;
-  font-weight: 300;
-  color: var(--hs-mute);
-}
-.hs-pager strong {
-  display: block;
-  margin-top: 4px;
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+.hs-pager .lc-pager.is-next {
+  justify-self: end;
 }
 
 /* 진행 방식 — 두 줄기 (서비스 페이지) */
@@ -1019,7 +927,7 @@
 }
 .hs-form-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px 20px;
 }
 .hs-field {
@@ -1065,34 +973,133 @@ textarea.hs-input {
   border-color: var(--hs-text);
   box-shadow: 0 0 0 3px rgba(116, 108, 96, 0.16);
 }
-.hs-pills {
+/* 고르는 칸 — 상자 없이 (components/ContactForm.tsx 주석)
+   관심 서비스: 가는 선으로 나눈 줄, 고른 줄은 왼쪽 대표색 3px 막대(「지금 고른 것」 표시) + 오른쪽 16px 점 */
+.hs-choice-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.hs-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 2px 10px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--hs-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--hs-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.hs-choice:nth-child(-n + 2) {
+  border-top: 1px solid var(--hs-line);
+}
+.hs-choice::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+.hs-choice[aria-pressed="true"]::before {
+  background: var(--hs-accent);
+}
+.hs-choice-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--hs-accent-soft);
+  transition: color 0.2s ease;
+}
+.hs-choice-label {
+  flex: 1;
+  min-width: 0;
+  transition: color 0.2s ease;
+}
+.hs-choice[aria-pressed="true"] .hs-choice-icon,
+.hs-choice[aria-pressed="true"] .hs-choice-label {
+  color: var(--hs-accent);
+}
+/* 동그라미 점 — 지름 16px, 고르면 대표색 점이 참 */
+.hs-dot {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--hs-accent-soft);
+  border-radius: 50%;
+  transition: border-color 0.2s ease;
+}
+.hs-dot::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: var(--hs-accent);
+  transform: scale(0);
+  transition: transform 0.2s ease;
+}
+[aria-pressed="true"] > .hs-dot {
+  border-color: var(--hs-accent);
+}
+[aria-pressed="true"] > .hs-dot::after {
+  transform: scale(1);
+}
+/* 예상 예산: 글자 앞 점, 고르면 점이 차고 글자가 대표색 (굵기는 그대로 — 폭이 흔들리지 않게) */
+.hs-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 26px;
 }
-.hs-pill {
-  height: 38px;
-  padding: 0 16px;
-  border: 1px solid var(--hs-line-2);
-  border-radius: var(--hs-r);
-  background: #fff;
-  font-size: 13.5px;
-  font-weight: 300;
+.hs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--hs-sub);
-  cursor: pointer;
-  transition:
-    border-color 0.3s,
-    color 0.3s,
-    background-color 0.3s;
-}
-.hs-pill:hover {
-  border-color: var(--hs-text);
-}
-.hs-pill[aria-pressed="true"] {
-  border-color: var(--hs-text);
-  background: var(--hs-band);
-  color: var(--hs-text);
+  font: inherit;
+  font-size: 14.5px;
   font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.hs-chip[aria-pressed="true"] {
+  color: var(--hs-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-choice[aria-pressed="false"]:hover::before {
+    background: var(--hs-line-2);
+  }
+  .hs-choice[aria-pressed="false"]:hover .hs-dot,
+  .hs-chip[aria-pressed="false"]:hover .hs-dot {
+    border-color: var(--hs-mute);
+  }
+  .hs-chip[aria-pressed="false"]:hover {
+    color: var(--hs-text);
+  }
+}
+.hs-form-submit {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 18px;
+  border-top: 1px solid var(--hs-line);
 }
 .hs-form-error {
   font-size: 13.5px;
@@ -1128,8 +1135,8 @@ textarea.hs-input {
   font-weight: 300;
   color: var(--hs-sub);
 }
-.hs-sent .hs-btn {
-  margin-top: 30px;
+.hs-sent-actions {
+  margin-top: 18px;
 }
 .hs-aside {
   position: sticky;
@@ -1145,12 +1152,8 @@ textarea.hs-input {
   font-weight: 300;
   color: var(--hs-mute);
 }
-.hs-call-phone {
-  margin-top: 10px;
-  font-size: 28px;
-  font-weight: 300;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
+.hs-call .hs-call-phone {
+  margin-top: 4px;
 }
 .hs-call dl {
   margin-top: 24px;
@@ -1172,9 +1175,6 @@ textarea.hs-input {
 .hs-call dd {
   font-size: 14px;
   font-weight: 300;
-}
-.hs-call .hs-btn {
-  margin-top: 26px;
 }
 
 /* ── 꼬리말 — 글자 로고 · 메뉴 · 연락처, 아래 회사 정보 ── */
@@ -1214,11 +1214,6 @@ textarea.hs-input {
   transition: color 0.3s;
 }
 .hs-footer-col a:hover {
-  color: var(--hs-text);
-}
-.hs-footer-col .hs-footer-phone {
-  font-size: 14.5px;
-  font-weight: 400;
   color: var(--hs-text);
 }
 .hs-footer-legal {
@@ -1342,8 +1337,9 @@ textarea.hs-input {
   .hs-drawer-actions {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 28px;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 24px;
   }
   .hs-intro,
   .hs-contact,
@@ -1397,13 +1393,7 @@ textarea.hs-input {
     font-size: 15.5px;
   }
   .hs-hero-actions {
-    margin-top: 34px;
-  }
-  .hs-hero-actions .hs-btn,
-  .hs-detail-actions .hs-btn,
-  .hs-cta-actions .hs-btn {
-    flex: 1 1 0;
-    padding: 0 12px;
+    margin-top: 28px;
   }
   .hs-hero-visual {
     margin-top: 56px;
@@ -1444,6 +1434,20 @@ textarea.hs-input {
   .hs-card.is-wide {
     grid-column: auto;
   }
+  .hs-choice-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hs-choice:nth-child(2) {
+    border-top: 0;
+  }
+  .hs-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+  .hs-form-submit {
+    justify-content: flex-start;
+  }
   .hs-card {
     padding: 26px 22px 24px;
   }
@@ -1478,9 +1482,6 @@ textarea.hs-input {
   .hs-cta {
     margin-top: 88px;
     padding: 56px 22px;
-  }
-  .hs-cta-actions {
-    width: 100%;
   }
   .hs-call {
     padding: 26px 22px 24px;

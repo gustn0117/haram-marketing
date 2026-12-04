@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { NoticeFields } from "@/components/admin/forms";
 import { AdminNotice, AdminTitle, Panel, firstParam } from "@/components/admin/ui";
 import { todayKst } from "@/lib/platform/calendar";
@@ -52,9 +52,9 @@ export default async function NoticesPage({
           submit={editing ? "공지 저장" : "공지 올리기"}
           extra={
             editing ? (
-              <Link href="/dashboard/notices" className="hp-btn is-line" scroll={false}>
+              <TextCta href="/dashboard/notices" scroll={false} kind="secondary">
                 고치기 취소
-              </Link>
+              </TextCta>
             ) : undefined
           }
         >
@@ -83,25 +83,25 @@ export default async function NoticesPage({
                       {dayMonthLabel(notice.from)}부터 {notice.until ? `${dayMonthLabel(notice.until)}까지` : "직접 내릴 때까지"}
                     </p>
                   </div>
-                  <div className="ad-row-actions">
-                    <Link href={`/dashboard/notices?edit=${notice.id}#notice-form`} className="hp-btn is-line is-sm">
+                  <CtaRow stack={false} className="ad-row-actions">
+                    <TextCta href={`/dashboard/notices?edit=${notice.id}#notice-form`} kind="secondary" size="sm">
                       고치기
-                    </Link>
+                    </TextCta>
                     {state !== "ended" ? (
                       <form action={endNotice}>
                         {keep(notice)}
-                        <button type="submit" className="hp-btn is-line is-sm">
+                        <ButtonCta type="submit" kind="secondary" size="sm">
                           지금 내리기
-                        </button>
+                        </ButtonCta>
                       </form>
                     ) : null}
                     <form action={deleteNotice}>
                       {keep(notice)}
-                      <ConfirmSubmit className="hp-btn is-ghost is-sm" message="이 공지를 지울까요?">
+                      <ConfirmSubmit look={{ kind: "secondary", size: "sm" }} message="이 공지를 지울까요?">
                         지우기
                       </ConfirmSubmit>
                     </form>
-                  </div>
+                  </CtaRow>
                 </li>
               );
             })}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { company, type ProcessStep, type Service } from "@/lib/content";
 import { ServiceIcon } from "@/components/ServiceIcons";
+import { CtaRow, PhoneCta, TextCta } from "@/components/LineCta";
 
 /* 홈페이지 공용 조각 (스타일: app/(site)/site.css 의 .hs-)
    분위기는 예전 흰 톤 홈페이지 그대로 — 가는 제목 · 넓은 여백 · 머리카락 선 · 네모 카드 · 그레이지 선 아이콘.
@@ -23,14 +24,6 @@ export function IconCheck() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
-  );
-}
-
-export function IconCall() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2Z" />
     </svg>
   );
 }
@@ -123,25 +116,18 @@ export function Steps({ steps, cols = 4 }: { steps: ProcessStep[]; cols?: 3 | 4 
   );
 }
 
-/** 마무리 상담 — 옅은 그레이지 띠, 가운데 가는 제목 · 운영 시간 · 전화 · 버튼 둘 */
+/** 마무리 상담 — 옅은 그레이지 띠, 가운데 가는 제목 · 운영 시간, 아래 상자 없는 버튼(신청 | TEL 번호) */
 export function CtaBox({ title = "진단과 상담은 무료입니다", label = "무료 진단 신청" }: { title?: string; label?: string }) {
   return (
     <section className="hs-cta" aria-label="상담 문의">
       <h2>{title}</h2>
-      <p className="hs-cta-meta">
-        {company.hours}
-        <i aria-hidden="true" />
-        {company.phone}
-      </p>
-      <div className="hs-cta-actions">
-        <Link href="/contact" className="hs-btn is-dark is-lg">
+      <p className="hs-cta-meta">{company.hours}</p>
+      <CtaRow align="center" className="hs-cta-actions">
+        <TextCta href="/contact" size="lg">
           {label}
-        </Link>
-        <a href={tel} className="hs-btn is-line is-lg">
-          <IconCall />
-          전화 상담
-        </a>
-      </div>
+        </TextCta>
+        <PhoneCta size="lg" />
+      </CtaRow>
     </section>
   );
 }

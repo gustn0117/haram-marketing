@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { CtaRow, TextCta } from "@/components/LineCta";
 import { ReportFields } from "@/components/admin/forms";
 import { AdminNotice, Panel, firstParam } from "@/components/admin/ui";
 import { IconOut } from "@/components/hall/icons";
@@ -58,9 +58,9 @@ export default async function HallReportsPage({
           pendingLabel="올리는 중…"
           extra={
             editing ? (
-              <Link href={base} className="hp-btn is-line" scroll={false}>
+              <TextCta href={base} scroll={false} kind="secondary">
                 고치기 취소
-              </Link>
+              </TextCta>
             ) : undefined
           }
         >
@@ -92,31 +92,32 @@ export default async function HallReportsPage({
                     </p>
                     {report.summary ? <p className="ad-row-text">{report.summary}</p> : null}
                   </div>
-                  <div className="ad-row-actions">
+                  <CtaRow stack={false} className="ad-row-actions">
                     {report.file ? (
-                      <a href={`/api/platform/files/reports/${report.file.stored}`} target="_blank" rel="noopener" className="hp-btn is-ghost is-sm">
+                      <TextCta href={`/api/platform/files/reports/${report.file.stored}`} target="_blank" rel="noopener" kind="secondary" size="sm">
                         PDF
-                        <IconOut />
-                      </a>
+                        <IconOut className="lc-ext" />
+                        <span className="sr-only">(새 창)</span>
+                      </TextCta>
                     ) : null}
                     {state !== "ready" ? (
                       <form action={publishReportNow}>
                         {keep(report)}
-                        <ConfirmSubmit className="hp-btn is-dark is-sm" message={`${monthLabel(report.month)} 리포트를 오늘 날짜로 공개할까요?`}>
+                        <ConfirmSubmit look={{ size: "sm" }} message={`${monthLabel(report.month)} 리포트를 오늘 날짜로 공개할까요?`}>
                           지금 공개
                         </ConfirmSubmit>
                       </form>
                     ) : null}
-                    <Link href={`${base}?edit=${report.id}#report-form`} className="hp-btn is-line is-sm">
+                    <TextCta href={`${base}?edit=${report.id}#report-form`} kind="secondary" size="sm">
                       고치기
-                    </Link>
+                    </TextCta>
                     <form action={deleteReport}>
                       {keep(report)}
-                      <ConfirmSubmit className="hp-btn is-ghost is-sm" message={`${monthLabel(report.month)} 리포트를 지울까요?`}>
+                      <ConfirmSubmit look={{ kind: "secondary", size: "sm" }} message={`${monthLabel(report.month)} 리포트를 지울까요?`}>
                         지우기
                       </ConfirmSubmit>
                     </form>
-                  </div>
+                  </CtaRow>
                 </li>
               );
             })}

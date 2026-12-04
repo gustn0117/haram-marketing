@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AnalyticsCard, DeviceSplit, HourHeat, Kpi, ShareTable } from "@/components/hall/analytics";
 import { IconOut } from "@/components/hall/icons";
 import LineChart from "@/components/hall/LineChart";
+import { TextCta } from "@/components/LineCta";
 import { LiveProvider, RealtimePanel } from "@/components/hall/live";
 import { Change, EmptyState, PageTitle } from "@/components/hall/ui";
 import { requireHall } from "@/lib/platform/dal";
@@ -28,9 +29,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
         <EmptyState
           action={
             canRegister ? (
-              <Link href="/dashboard/channels#channel-form" className="hp-btn is-dark">
-                홈페이지 주소 등록
-              </Link>
+              <TextCta href="/dashboard/channels#channel-form">홈페이지 주소 등록</TextCta>
             ) : undefined
           }
         >

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { company, serviceGroups, services } from "@/lib/content";
 import { DETAILS, QUOTE_URL, VAT_LABEL, billingBasis, priceOf } from "@/lib/client-details";
 import PriceLines from "@/components/client/PriceLines";
+import { CtaRow, PagerCta, PhoneCta, TextCta } from "@/components/LineCta";
 import { hasClientAccess } from "@/lib/client-access";
 import Specimen, { SPECIMEN_DEVICE } from "@/components/client/Specimen";
 import SectionTabs from "@/components/client/SectionTabs";
@@ -54,8 +54,6 @@ function Check() {
     </svg>
   );
 }
-
-const tel = `tel:${company.phone.replace(/\D/g, "")}`;
 
 /* 서비스 상세 — 머리 · 비용 카드(따라옴) · 예시 화면 · 섹션 탭 · 섹션 패널 */
 export default async function ClientServicePage({ params }: { params: Promise<Params> }) {
@@ -107,15 +105,13 @@ export default async function ClientServicePage({ params }: { params: Promise<Pa
               </dl>
             </div>
             <div className="pt-summary-cta">
-              <a href={tel} className="pt-btn is-solid is-block">
-                전화로 상담하기
-              </a>
-              <a href={QUOTE_URL} target="_blank" rel="noopener noreferrer" className="pt-btn is-ghost is-block">
+              <PhoneCta size="lg" />
+              <TextCta href={QUOTE_URL} target="_blank" rel="noopener noreferrer" kind="secondary">
                 견적서 보기
-              </a>
-              <Link href="/contact" className="pt-summary-link">
+              </TextCta>
+              <TextCta href="/contact" kind="secondary">
                 상담 신청서 남기기
-              </Link>
+              </TextCta>
               <p className="pt-summary-foot">
                 대표 {company.ceo} · {company.phone}
               </p>
@@ -225,31 +221,24 @@ export default async function ClientServicePage({ params }: { params: Promise<Pa
               <strong>{service.title} 상담</strong>
               <p>예식장 상황을 들려주시면 필요한 범위와 비용을 함께 정리해 드립니다.</p>
             </div>
-            <div className="pt-actions">
-              <a href={tel} className="pt-btn is-solid">
-                전화로 상담하기
-              </a>
-              <Link href="/contact" className="pt-btn is-ghost">
+            <CtaRow className="pt-actions">
+              <PhoneCta size="lg" />
+              <TextCta href="/contact" kind="secondary" size="lg">
                 상담 신청서
-              </Link>
-            </div>
+              </TextCta>
+            </CtaRow>
           </section>
         </div>
       </div>
 
+      {/* 이전 · 다음 — 상자 없는 링크(components/LineCta PagerCta) */}
       <nav className="pt-pager" aria-label="다른 서비스">
-        <Link href={`/client/${prev.id}`} className="pt-pager-prev">
-          <small>이전 서비스</small>
-          <span>
-            {prev.no} {prev.title}
-          </span>
-        </Link>
-        <Link href={`/client/${next.id}`} className="pt-pager-next">
-          <small>다음 서비스</small>
-          <span>
-            {next.no} {next.title}
-          </span>
-        </Link>
+        <PagerCta href={`/client/${prev.id}`} dir="prev" label="이전 서비스">
+          {prev.no} {prev.title}
+        </PagerCta>
+        <PagerCta href={`/client/${next.id}`} dir="next" label="다음 서비스">
+          {next.no} {next.title}
+        </PagerCta>
       </nav>
     </div>
   );

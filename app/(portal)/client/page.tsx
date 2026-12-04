@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { company, processSteps, serviceGroups, services } from "@/lib/content";
+import { processSteps, serviceGroups, services } from "@/lib/content";
 import { CLIENT_SUMMARY, GROUP_BASIS, QUOTE_URL, VAT_LABEL, priceOf } from "@/lib/client-details";
 import PriceLines from "@/components/client/PriceLines";
 import { hasClientAccess } from "@/lib/client-access";
 import Specimen, { SPECIMEN_DEVICE } from "@/components/client/Specimen";
 import LockedPanel from "@/components/client/LockedPanel";
+import { CtaRow, PhoneCta, TextCta } from "@/components/LineCta";
 
 /* 요청마다 렌더링 — 정적 HTML 로 만들면 CDN 에 캐시될 수 있어 잠금이 무의미해짐 */
 export const dynamic = "force-dynamic";
@@ -22,7 +23,6 @@ const WIDE = new Set(["crm", "fair", "membership"]);
 export default async function ClientDashboard() {
   if (!(await hasClientAccess(await cookies()))) return <LockedPanel />;
 
-  const tel = `tel:${company.phone.replace(/\D/g, "")}`;
 
   return (
     <div className="pt-page">
@@ -33,14 +33,12 @@ export default async function ClientDashboard() {
           <p className="pt-welcome-lead">
             서비스마다 맡는 일, 진행 순서, 결과물, 비용을 한 페이지씩 정리했습니다. 아래 카드에서 서비스를 골라 보세요.
           </p>
-          <div className="pt-actions">
-            <a href={QUOTE_URL} target="_blank" rel="noopener noreferrer" className="pt-btn is-solid">
+          <CtaRow className="pt-actions">
+            <TextCta href={QUOTE_URL} target="_blank" rel="noopener noreferrer" size="lg">
               견적서 열기
-            </a>
-            <a href={tel} className="pt-btn is-ghost">
-              전화 상담 {company.phone}
-            </a>
-          </div>
+            </TextCta>
+            <PhoneCta size="lg" />
+          </CtaRow>
         </div>
         <dl className="pt-stats">
           <div>

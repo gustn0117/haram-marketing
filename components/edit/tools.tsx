@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import AdminForm from "@/components/admin/AdminForm";
 import AdminScheduleForm from "@/components/admin/AdminScheduleForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta } from "@/components/LineCta";
 import { SettingsFields } from "@/components/admin/fields";
 import { Back, ChannelFields, KeywordAddFields, KeywordRows, ManagerFields, ManagerPhoto, NoticeFields, ReportFields, TargetsFields } from "@/components/admin/forms";
 import { IconCheck, IconPencil, IconPlus, IconSliders, IconTrash } from "@/components/hall/icons";
@@ -151,9 +152,9 @@ export function NoticeTools({ hall, notice, back, today }: { hall: HallRef; noti
       <form action={endNotice}>
         <input type="hidden" name="id" value={notice.id} />
         <Back to={back} />
-        <button type="submit" className="ed-btn is-sm">
+        <ButtonCta type="submit" kind="secondary" size="sm" className="ed-cta">
           내리기
-        </button>
+        </ButtonCta>
       </form>
       <form action={deleteNotice}>
         <input type="hidden" name="id" value={notice.id} />
@@ -191,9 +192,9 @@ export function ChannelTools({ hall, channel, back }: { hall: HallRecord; channe
       {channel.status === "pending" ? (
         <form action={approveChannel}>
           {keep}
-          <button type="submit" className="ed-btn is-sm">
+          <ButtonCta type="submit" kind="secondary" size="sm" className="ed-cta">
             확인 완료
-          </button>
+          </ButtonCta>
         </form>
       ) : null}
       <EditDialog label={`${channel.label} 고치기`} title="채널 고치기" icon={pencil} className="ed-btn is-icon">
@@ -266,9 +267,9 @@ export function ReportTools({ hall, report, back, ready }: { hall: HallRef; repo
       {ready ? null : (
         <form action={publishReportNow}>
           {keep}
-          <button type="submit" className="ed-btn is-sm">
+          <ButtonCta type="submit" kind="secondary" size="sm" className="ed-cta">
             지금 공개
-          </button>
+          </ButtonCta>
         </form>
       )}
       <form action={deleteReport}>
@@ -297,7 +298,7 @@ export function ManagerEdit({ hall, back }: { hall: HallRecord; back: string }) 
 
 export function ScreenEdit({ hall }: { hall: HallRecord }) {
   return (
-    <EditDialog label="화면 구성" title={`${hall.name} 화면 구성`} icon={<IconSliders />} className="ed-btn is-light" wide>
+    <EditDialog label="화면 구성" title={`${hall.name} 화면 구성`} icon={<IconSliders />} className="" look={{ kind: "secondary", size: "sm", tone: "dark" }} wide>
       <AdminForm action={updateHallSettings} submit="화면 구성 저장">
         <input type="hidden" name="id" value={hall.id} />
         <BackHere />

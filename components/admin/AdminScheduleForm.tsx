@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState } from "react";
+import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { todayKst } from "@/lib/platform/calendar";
 import { SCHEDULE_KINDS, SCHEDULE_KIND_LABEL, SCHEDULE_STATUS_LABEL, SURFACE_LABEL, TOP_ROWS, TOP_SURFACES, dayMonthLabel } from "@/lib/platform/format";
 import { saveSchedule, type ScheduleFormState, type ScheduleFormValues } from "@/lib/platform/schedule-actions";
@@ -182,16 +182,16 @@ export default function AdminScheduleForm({
       <p className="ad-error" role="alert" aria-live="assertive">
         {state.error}
       </p>
-      <div className="ad-form-foot">
-        <button type="submit" className="hp-btn is-dark" disabled={pending}>
+      <CtaRow stack={false} className="ad-form-foot">
+        <ButtonCta type="submit" disabled={pending}>
           {pending ? "저장하는 중…" : item ? "고친 내용 저장" : "일정 넣기"}
-        </button>
+        </ButtonCta>
         {item && cancelHref ? (
-          <Link href={cancelHref} className="hp-btn is-line" scroll={false}>
+          <TextCta href={cancelHref} scroll={false} kind="secondary">
             고치기 취소
-          </Link>
+          </TextCta>
         ) : null}
-      </div>
+      </CtaRow>
     </form>
   );
 }

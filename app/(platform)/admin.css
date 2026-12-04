@@ -1,37 +1,10 @@
 /* ─────────────────────────────────────────────────────────────
    하람 관리 화면 — 웨딩홀 화면(hall.css)과 같은 흰 바탕 · 같은 글자 · 같은 둥근 카드 위에 관리용 조각만 더합니다.
-   입력 칸은 웨딩홀 화면의 .hp-input · .hp-btn 을 그대로 쓰고, 여기서는 묶음(패널) · 칸 배치 · 켜기/끄기 · 목록 줄 · 탭.
+   입력 칸은 웨딩홀 화면의 .hp-input 을, 버튼은 상자 없는 버튼(components/LineCta)을 그대로 쓰고, 여기서는 묶음(패널) · 칸 배치 · 켜기/끄기 · 목록 줄 · 탭.
    하람만 보는 칸(is-private)은 점선 테두리, 되돌릴 수 없는 처리(is-danger)는 빨간 제목.
    ───────────────────────────────────────────────────────────── */
 
-/* ── 공통 버튼 · 칸 크기 ── */
-.hp-btn.is-sm {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 6px;
-  font-size: 13.5px;
-}
-.hp-btn.is-sm svg {
-  width: 16px;
-  height: 16px;
-}
-.hp-btn.is-ghost {
-  background: transparent;
-  color: #555;
-}
-.hp-btn.is-ghost:hover {
-  background: var(--hp-fill);
-  color: #111;
-}
-.hp-btn.is-danger {
-  border-color: #e7b4b0;
-  background: #fff;
-  color: var(--hp-up);
-}
-.hp-btn.is-danger:hover {
-  border-color: var(--hp-up);
-  background: #fdf3f2;
-}
+/* ── 공통 칸 크기 ── */
 select.hp-input {
   padding-right: 40px;
   -webkit-appearance: none;
@@ -266,10 +239,6 @@ textarea.hp-input {
   color: var(--hp-up);
 }
 .ad-form-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
   padding-top: 4px;
 }
 .ad-form.is-inline {
@@ -327,11 +296,11 @@ textarea.hp-input {
   color: var(--hp-mute);
 }
 
-/* 체크 상자 묶음 (계약 서비스 · 검색 영역) */
+/* 체크 묶음 (계약 서비스 · 검색 영역) — 상자 없이: 작은 네모 + 글자, 고르면 네모가 검정으로 차고 글자가 진해짐 */
 .ad-checks {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 22px;
 }
 .ad-checks label,
 .ad-kw-surfaces label {
@@ -344,35 +313,38 @@ textarea.hp-input {
   opacity: 0;
   cursor: pointer;
 }
-.ad-checks span {
+.ad-checks span,
+.ad-kw-surfaces span {
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 14px 0 36px;
-  border: 1px solid var(--hp-line-2);
-  border-radius: 999px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font-size: 13.5px;
   font-weight: 600;
-  color: #444;
+  color: #555;
   white-space: nowrap;
-  background: #fff;
+  cursor: pointer;
 }
-.ad-checks span::before {
+.ad-checks span::before,
+.ad-kw-surfaces span::before {
   content: "";
-  position: absolute;
-  top: 50%;
-  left: 13px;
+  flex: none;
+  box-sizing: border-box;
   width: 15px;
   height: 15px;
   border: 1.5px solid #b5b5b5;
   border-radius: 4px;
-  transform: translateY(-50%);
 }
-.ad-checks input:checked + span {
-  border-color: #111;
+.ad-checks input:checked + span,
+.ad-kw-surfaces input:checked + span {
   color: #111;
 }
-.ad-checks input:checked + span::before {
+.ad-checks input:checked + span::before,
+.ad-kw-surfaces input:checked + span::before {
   border-color: #111;
   background: #111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center / 11px;
 }
@@ -396,11 +368,12 @@ textarea.hp-input {
   accent-color: #111;
 }
 
-/* 켜기 · 끄기 */
+/* 켜기 · 끄기 — 카드 상자 없이 가는 선으로 나눈 줄 (스위치 자체는 그대로) */
 .ad-switches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px;
+  gap: 0 32px;
+  border-top: 1px solid var(--hp-line);
 }
 .ad-switch {
   position: relative;
@@ -408,10 +381,12 @@ textarea.hp-input {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--hp-line);
-  border-radius: 12px;
-  background: #fff;
+  min-height: 56px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--hp-line);
+  border-radius: 0;
+  background: transparent;
   cursor: pointer;
 }
 .ad-switch input {
@@ -454,9 +429,6 @@ textarea.hp-input {
   outline: 2px solid #111;
   outline-offset: 3px;
 }
-.ad-switch:has(input:checked) {
-  border-color: #cfcfcf;
-}
 .ad-switch-text {
   display: flex;
   flex-direction: column;
@@ -478,7 +450,7 @@ textarea.hp-input {
   background: transparent;
 }
 
-/* 하나 고르기 */
+/* 하나 고르기 — 가는 선으로 나눈 줄, 고른 줄은 왼쪽 3px 막대(지금 고른 것) + 오른쪽 16px 점이 참 */
 .ad-seg {
   min-width: 0;
   margin: 0;
@@ -491,7 +463,8 @@ textarea.hp-input {
 .ad-seg-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 0 28px;
+  border-top: 1px solid var(--hp-line);
 }
 .ad-seg-list label {
   position: relative;
@@ -504,27 +477,63 @@ textarea.hp-input {
   cursor: pointer;
 }
 .ad-seg-list span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 2px 12px;
   height: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--hp-line-2);
-  border-radius: 10px;
-  background: #fff;
+  min-height: 56px;
+  padding: 12px 2px 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--hp-line);
+  border-radius: 0;
+  background: transparent;
+}
+.ad-seg-list span::before {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #c4c4c4;
+  border-radius: 50%;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.ad-seg-list span::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: transparent;
+  transition: background-color 0.2s;
 }
 .ad-seg-list strong {
+  grid-column: 1;
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
+  color: #444;
+  transition: color 0.2s;
 }
 .ad-seg-list small {
+  grid-column: 1;
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--hp-mute);
 }
-.ad-seg-list input:checked + span {
+.ad-seg-list input:checked + span strong {
+  color: #111;
+}
+.ad-seg-list input:checked + span::before {
   border-color: #111;
-  box-shadow: inset 0 0 0 1px #111;
+  background: radial-gradient(circle, #111 0 3.5px, transparent 4px);
+}
+.ad-seg-list input:checked + span::after {
+  background: #111;
 }
 .ad-seg-list input:focus-visible + span {
   outline: 2px solid #111;
@@ -660,9 +669,7 @@ textarea.hp-input {
   text-decoration: underline;
 }
 .ad-todo-actions {
-  display: flex;
   flex-shrink: 0;
-  gap: 6px;
 }
 .ad-bar {
   display: flex;
@@ -756,15 +763,7 @@ textarea.hp-input {
   gap: 6px;
 }
 .ad-hall-actions {
-  display: flex;
-  gap: 8px;
   margin-top: auto;
-}
-.ad-hall-actions > * {
-  flex: 1;
-}
-.ad-hall-actions .hp-btn {
-  width: 100%;
 }
 
 /* ── 웨딩홀 한 곳: 머리 · 탭 ── */
@@ -1060,10 +1059,6 @@ textarea.hp-input {
   gap: 20px 24px;
 }
 .ad-actions-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
   margin-top: 24px;
   padding-top: 22px;
   border-top: 1px solid var(--hp-line);
@@ -1175,15 +1170,8 @@ textarea.hp-input {
   white-space: pre-line;
 }
 .ad-row-actions {
-  display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
-}
-.ad-inline-actions {
-  display: flex;
-  gap: 6px;
 }
 
 /* ── 키워드 줄 ── */
@@ -1233,44 +1221,27 @@ textarea.hp-input {
 }
 .ad-kw-surfaces {
   display: flex;
-  gap: 4px;
+  gap: 0 12px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .ad-kw-surfaces span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 9px;
-  border: 1px dashed #cfcfcf;
-  border-radius: 8px;
+  gap: 6px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: #a3a3a3;
-  white-space: nowrap;
-  cursor: pointer;
+  color: #8a8a8a;
 }
-.ad-kw-surfaces input:checked + span {
-  border: 1px solid #bdbdbd;
-  background: #f3f3f3;
-  color: #111;
+.ad-kw-surfaces span::before {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
 }
 .ad-kw-surfaces input:checked + span::before {
-  content: "";
-  width: 7px;
-  height: 4px;
-  margin: 0 1px 3px 0;
-  border-bottom: 1.6px solid #111;
-  border-left: 1.6px solid #111;
-  transform: rotate(-45deg);
+  background-size: 9px;
 }
 .ad-kw-actions {
-  display: flex;
   justify-content: flex-end;
-  gap: 4px;
 }
 
 /* ── 일정 (전체 · 웨딩홀 한 곳) ── */
@@ -1362,8 +1333,7 @@ textarea.hp-input {
     align-items: flex-start;
     padding-bottom: 20px;
   }
-  .ad-title-actions,
-  .ad-title-actions .hp-btn {
+  .ad-title-actions {
     width: 100%;
   }
   .ad-panel {
@@ -1400,21 +1370,11 @@ textarea.hp-input {
   .ad-todo-actions {
     width: 100%;
   }
-  .ad-todo-actions > * {
-    flex: 1;
-  }
-  .ad-todo-actions .hp-btn {
-    width: 100%;
-  }
   .ad-halls {
     grid-template-columns: minmax(0, 1fr);
   }
   .ad-hall-head {
     padding-bottom: 20px;
-  }
-  .ad-hall-preview,
-  .ad-hall-preview .hp-btn {
-    width: 100%;
   }
   .ad-tabs {
     margin: 0 calc(var(--hp-gutter) * -1);
@@ -1488,9 +1448,6 @@ textarea.hp-input {
   }
   .ad-kw-actions {
     justify-content: flex-start;
-  }
-  .ad-kw-actions .hp-btn {
-    flex: 1;
   }
   .ad-logo .ad-form.is-inline {
     flex-basis: 100%;

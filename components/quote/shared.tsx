@@ -4,6 +4,7 @@ import Image from "next/image";
 import ServiceFeature from "@/components/client/ServiceFeature";
 import type { PhotoId } from "@/components/client/previews/primitives";
 import type { NavGroup, NavLink } from "./QuoteHeader";
+import { TextCta } from "@/components/LineCta";
 
 /* /quote 견적서 메뉴 페이지와 /quote/[서비스] 안내 페이지가 함께 쓰는 것들 */
 
@@ -87,14 +88,6 @@ export function Hatch({ label, className = "", image, serviceId, index = 0 }: {
   );
 }
 
-export function PhoneIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M7.5 4h-2A1.5 1.5 0 0 0 4 5.6 14.4 14.4 0 0 0 18.4 20a1.5 1.5 0 0 0 1.6-1.5v-2l-3.6-1.6-1.8 1.8a10.6 10.6 0 0 1-5.3-5.3L11.1 9.6 9.5 6z" />
-    </svg>
-  );
-}
-
 export function LockIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -129,13 +122,9 @@ export function QuoteFooter() {
             <p className="wq-foot-rep">상담 · 견적 문의 {SENDER.rep}</p>
           </div>
           <div className="wq-foot-actions">
-            <a href={tel} className="wq-btn wq-btn-solid">
-              <PhoneIcon />
-              전화 상담
-            </a>
-            <a href={PDF_URL} download={PDF_FILENAME} className="wq-btn">
+            <TextCta href={PDF_URL} download={PDF_FILENAME} size="lg">
               PDF 받기
-            </a>
+            </TextCta>
           </div>
         </div>
         <div className="wq-foot-meta">

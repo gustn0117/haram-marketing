@@ -7,6 +7,7 @@ import { MiniTrend } from "@/components/hall/analytics";
 import LineChart from "@/components/hall/LineChart";
 import { LiveProvider, LiveStrip } from "@/components/hall/live";
 import { TopCard } from "@/components/hall/top";
+import { TextCta } from "@/components/LineCta";
 import {
   Change,
   ChannelIcon,
@@ -151,9 +152,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </div>
         {menus.reports ? (
           <div className="hp-hello-actions">
-            <Link href="/dashboard/reports" className="hp-btn is-dark">
-              월간 리포트
-            </Link>
+            <TextCta href="/dashboard/reports">월간 리포트</TextCta>
           </div>
         ) : null}
       </section>
@@ -302,26 +301,20 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <ul>
             {quickChannels.map((channel) => (
               <li key={channel.id}>
-                <a href={channel.url} target="_blank" rel="noopener noreferrer" className="hp-pill">
-                  <span className="hp-pill-icon">
-                    <ChannelIcon kind={channel.kind} size={32} />
-                  </span>
+                <TextCta href={channel.url} target="_blank" rel="noopener noreferrer" kind="secondary" lead={<ChannelIcon kind={channel.kind} size={32} />}>
                   내 {CHANNEL_LABEL[channel.kind]}
-                  <IconOut className="hp-pill-out" />
+                  <IconOut className="lc-ext" />
                   <span className="sr-only">(새 창)</span>
-                </a>
+                </TextCta>
               </li>
             ))}
             {hall.crmUrl ? (
               <li>
-                <a href={hall.crmUrl} target="_blank" rel="noopener noreferrer" className="hp-pill">
-                  <span className="hp-pill-icon">
-                    <IconApps />
-                  </span>
+                <TextCta href={hall.crmUrl} target="_blank" rel="noopener noreferrer" kind="secondary" lead={<IconApps />}>
                   CRM · ERP
-                  <IconOut className="hp-pill-out" />
+                  <IconOut className="lc-ext" />
                   <span className="sr-only">(새 창)</span>
-                </a>
+                </TextCta>
               </li>
             ) : null}
           </ul>
@@ -387,9 +380,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           ) : (
             <EmptyState
               action={
-                <Link href="/dashboard/schedule" className="hp-btn is-line">
+                <TextCta href="/dashboard/schedule" kind="secondary">
                   달력 보기
-                </Link>
+                </TextCta>
               }
             >
               이번 달 일정이 없습니다.
@@ -511,10 +504,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 </div>
               </div>
               <div className="hp-more-row">
-                <Link href="/dashboard/keywords" className="hp-btn is-line is-wide">
+                <TextCta href="/dashboard/keywords" kind="secondary">
                   키워드 {keywords.length}개 전체 보기
-                  <IconChevron />
-                </Link>
+                </TextCta>
               </div>
             </>
           ) : (

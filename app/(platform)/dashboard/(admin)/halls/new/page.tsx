@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import AdminForm from "@/components/admin/AdminForm";
 import { ServiceChecks } from "@/components/admin/fields";
 import { AdminTitle, Field, Panel } from "@/components/admin/ui";
+import { TextCta } from "@/components/LineCta";
 import { todayKst } from "@/lib/platform/calendar";
 import { createHall } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
@@ -25,9 +25,9 @@ export default async function NewHallPage() {
         submit="계정 만들기"
         pendingLabel="만드는 중…"
         extra={
-          <Link href="/dashboard/halls" className="hp-btn is-line">
+          <TextCta href="/dashboard/halls" kind="secondary">
             취소
-          </Link>
+          </TextCta>
         }
       >
         <Panel title="웨딩홀">

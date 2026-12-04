@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "@/components/LineCta.css";
 import { company, siteUrl, regions } from "@/lib/content";
 import { ogImage, rssFeed } from "@/lib/metadata";
 

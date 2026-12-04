@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EditBar, ReportAdd, ReportTools } from "@/components/edit/tools";
-import { IconOut } from "@/components/hall/icons";
+import { TextCta } from "@/components/LineCta";
 import { EmptyState, PageTitle, ReportArt, Section } from "@/components/hall/ui";
 import { todayKst } from "@/lib/platform/calendar";
 import { requireHall } from "@/lib/platform/dal";
@@ -57,16 +57,15 @@ export default async function ReportsPage() {
                   ) : null}
                 </div>
                 {report.file ? (
-                  <a href={report.file.href} className="hp-btn is-line" target="_blank" rel="noopener">
+                  <TextCta href={report.file.href} target="_blank" rel="noopener" className="hp-report-go">
                     PDF 보기
                     <span className="hp-btn-note">{sizeLabel(report.file.size)}</span>
-                  </a>
+                  </TextCta>
                 ) : report.link ? (
-                  <a href={report.link} className="hp-btn is-line" target="_blank" rel="noopener noreferrer">
+                  <TextCta href={report.link} target="_blank" rel="noopener noreferrer" className="hp-report-go">
                     리포트 열기
-                    <IconOut />
                     <span className="sr-only">(새 창)</span>
-                  </a>
+                  </TextCta>
                 ) : null}
                 {(() => {
                   const record = records.find((item) => item.id === report.id);

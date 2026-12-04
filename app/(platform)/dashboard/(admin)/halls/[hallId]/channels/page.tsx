@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { ChannelFields } from "@/components/admin/forms";
 import { AdminNotice, Panel, firstParam } from "@/components/admin/ui";
 import { ChannelIcon } from "@/components/hall/art";
@@ -59,9 +59,9 @@ export default async function HallChannelsPage({
           submit={editing ? "채널 저장" : "채널 넣기"}
           extra={
             editing ? (
-              <Link href={base} className="hp-btn is-line" scroll={false}>
+              <TextCta href={base} scroll={false} kind="secondary">
                 고치기 취소
-              </Link>
+              </TextCta>
             ) : undefined
           }
         >
@@ -123,25 +123,25 @@ export default async function HallChannelsPage({
                     </p>
                   ) : null}
                 </div>
-                <div className="ad-row-actions">
+                <CtaRow stack={false} className="ad-row-actions">
                   {channel.status === "pending" ? (
                     <form action={approveChannel}>
                       {keep(channel)}
-                      <button type="submit" className="hp-btn is-dark is-sm">
+                      <ButtonCta type="submit" size="sm">
                         확인 완료
-                      </button>
+                      </ButtonCta>
                     </form>
                   ) : null}
-                  <Link href={`${base}?edit=${channel.id}#channel-form`} className="hp-btn is-line is-sm">
+                  <TextCta href={`${base}?edit=${channel.id}#channel-form`} kind="secondary" size="sm">
                     고치기
-                  </Link>
+                  </TextCta>
                   <form action={deleteChannel}>
                     {keep(channel)}
-                    <ConfirmSubmit className="hp-btn is-ghost is-sm" message={`${channel.label} (${displayUrl(channel.url)}) 채널을 지울까요?`}>
+                    <ConfirmSubmit look={{ kind: "secondary", size: "sm" }} message={`${channel.label} (${displayUrl(channel.url)}) 채널을 지울까요?`}>
                       지우기
                     </ConfirmSubmit>
                   </form>
-                </div>
+                </CtaRow>
               </li>
               );
             })}

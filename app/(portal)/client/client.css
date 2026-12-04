@@ -36,14 +36,9 @@
 .pt-crumbs a { transition: color .25s; }
 .pt-crumbs a:hover { color: var(--color-paper); }
 .pt-crumbs [aria-current] { overflow: hidden; text-overflow: ellipsis; color: var(--color-paper); }
-.pt-top-actions { display: flex; gap: 8px; margin-left: auto; }
-.pt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border: 1px solid var(--pt-line-strong); background: transparent; color: var(--color-paper); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background .3s, border-color .3s, color .3s; }
-.pt-btn.is-ghost:hover { border-color: var(--pt-accent); color: var(--pt-accent); }
-.pt-btn.is-solid { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
-.pt-btn.is-solid:hover { border-color: var(--color-gold-bright); background: var(--color-gold-bright); }
-.pt-btn.is-block { width: 100%; height: 46px; font-size: 14px; }
-.pt-btn:disabled { opacity: .5; cursor: default; }
-.pt-top-lock { padding: 0 14px; color: var(--pt-muted); }
+/* 머리말 오른쪽 — 상자 없는 버튼(components/LineCta.css). 견적서 보기는 span 으로 감싸 폭에 따라 숨김 */
+.pt-top-actions { flex-shrink: 0; margin-left: auto; }
+.pt-top-quote { display: contents; }
 .pt-content { flex: 1; padding: 40px var(--pt-gutter) 80px; }
 .pt-page { max-width: var(--pt-page); margin: 0 auto; }
 
@@ -53,7 +48,7 @@
 .pt-kicker { font-size: 13px; color: var(--pt-accent); }
 .pt-welcome h1 { margin-top: 14px; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-height: 1.22; letter-spacing: -.045em; text-wrap: balance; }
 .pt-welcome-lead { max-width: 34em; margin-top: 18px; font-size: 15.5px; font-weight: 300; line-height: 1.85; color: var(--pt-muted); }
-.pt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.pt-actions { margin-top: 24px; }
 .pt-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--pt-line); background: var(--pt-card); }
 .pt-stats > div { padding: 24px 22px 22px; }
 .pt-stats > div:nth-child(odd) { border-right: 1px solid var(--pt-line); }
@@ -133,10 +128,8 @@
 .pt-summary dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--pt-line); font-size: 13px; }
 .pt-summary dt { color: var(--pt-faint); }
 .pt-summary dd { text-align: right; }
-.pt-summary-cta { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
-.pt-summary-link { margin-top: 4px; font-size: 13px; color: var(--pt-muted); text-align: center; text-decoration: underline; text-decoration-color: var(--pt-line-strong); text-underline-offset: 4px; transition: color .3s; }
-.pt-summary-link:hover { color: var(--color-paper); }
-.pt-summary-foot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--pt-line); font-size: 12px; color: var(--pt-faint); text-align: center; }
+.pt-summary-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 16px; }
+.pt-summary-foot { align-self: stretch; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--pt-line); font-size: 12px; color: var(--pt-faint); }
 
 /* 본 판 — 예시 화면을 크기 그대로 두고 배율(--mk-scale)만 바꿔 맞춤 */
 .pt-specimen { margin: 0; border: 1px solid var(--pt-line); background: var(--pt-bone); --stage-h: 540px; --mk-scale: 1; }
@@ -191,12 +184,9 @@
 .pt-cta strong { display: block; font-size: 18px; font-weight: 400; letter-spacing: -.02em; }
 .pt-cta p { margin-top: 4px; font-size: 13.5px; color: var(--pt-muted); }
 .pt-cta .pt-actions { margin-top: 0; }
-.pt-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
-.pt-pager a { display: flex; flex-direction: column; gap: 6px; padding: 22px 24px; border: 1px solid var(--pt-line); background: var(--pt-card); transition: border-color .3s, background .3s; }
-.pt-pager a:hover { border-color: var(--pt-line-strong); background: var(--pt-card-2); }
-.pt-pager small { font-size: 12px; color: var(--pt-faint); }
-.pt-pager span { font-size: 16px; letter-spacing: -.02em; }
-.pt-pager-next { align-items: flex-end; text-align: right; }
+/* 이전 · 다음 — 상자 없는 링크(components/LineCta.css .lc-pager), 위에 머리카락 선 하나 */
+.pt-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--pt-line); }
+.pt-pager .lc-pager.is-next { justify-self: end; }
 
 /* ── 반응형 ── */
 @media (max-width: 1023px) {
@@ -215,7 +205,9 @@
   .pt-summary-cta { margin-top: 0; }
 }
 @media (max-width: 860px) {
-  .pt-top-quote { display: none; }
+  .pt-top-quote, .pt-top-quote + .lc-divider { display: none; }
+  /* 전화(TEL + 번호)가 자리를 차지해서 위치 표시는 지금 페이지 이름만 */
+  .pt-crumb-group { display: none; }
   .pt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pt-steps li::after { display: none; }
 }
@@ -223,9 +215,12 @@
   .pt { font-size: 14.5px; }
   .pt { --pt-gutter: 16px; }
   .pt-top { height: 56px; gap: 10px; }
-  .pt-badge, .pt-crumb-group, .pt-top-label { display: none; }
-  .pt-crumbs { margin-left: 2px; padding-left: 12px; }
-  .pt-top .pt-btn { width: 38px; padding: 0; }
+  /* 휴대폰 폭에서는 위치 표시를 빼고 로고 · 잠그기 · 전화만(페이지 제목이 바로 아래에 있음) */
+  .pt-badge, .pt-crumbs, .pt-top-label { display: none; }
+  .pt-top-actions.lc-row { gap: 12px; }
+  .pt-top-actions > .lc-divider { display: none; }
+  .pt-top .pt-top-lock.lc { min-width: 44px; justify-content: center; }
+  .pt-top-lock .lc-line { display: none; }
   .pt-content { padding: 20px var(--pt-gutter) 56px; }
   .pt-welcome-main { padding: 28px 22px 26px; }
   .pt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -251,10 +246,11 @@
   .pt-deliver { grid-template-columns: minmax(0, 1fr); }
   .pt-faq details p { padding-right: 0; }
   .pt-cta { padding: 24px 20px; }
-  .pt-pager { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .pt-pager-next { align-items: flex-start; text-align: left; }
+  .pt-pager { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 380px) {
+  /* 320 폭에서 머리말이 넘치지 않게 — 로고는 한글 이름만 */
+  .pt-brand-en { display: none; }
   .pt-specimen[data-device="phone"] { --stage-h: 380px; --mk-scale: .66; }
   .pt-specimen[data-device="browser"] { --stage-h: 230px; --mk-scale: .5; }
 }

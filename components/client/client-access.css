@@ -16,13 +16,8 @@
 .ca-field input { width: 100%; height: 60px; padding: 0; border: 0; border-bottom: 1px solid rgba(22, 22, 26, .3); border-radius: 0; background: transparent; color: var(--color-paper); font: inherit; font-size: 28px; letter-spacing: .5em; text-indent: .5em; text-align: center; outline: none; }
 .ca-field input:focus-visible { border-bottom: 2px solid var(--color-gold); }
 .ca-error { min-height: 20px; margin-top: 10px; font-size: 12.5px; line-height: 1.6; color: #b3261e; }
-.ca-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.ca-panel.is-plain .ca-actions .ca-btn { flex: 1; }
-.ca-btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px; border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-paper); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color .4s, color .4s, background .4s; }
-.ca-btn:hover { border-color: var(--color-gold); color: var(--color-gold); }
-.ca-btn.is-solid { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
-.ca-btn.is-solid:hover { border-color: var(--color-gold-bright); background: var(--color-gold-bright); color: var(--color-ink); }
-.ca-btn:disabled { opacity: .45; cursor: default; }
+/* 닫기 · 열기 — 상자 없는 버튼(components/LineCta.css), 오른쪽 끝에 나란히 */
+.ca-actions { margin-top: 12px; }
 .ca-panel.is-wrong .ca-field { animation: ca-shake .32s; }
 .ca-locked-note { max-width: 400px; font-size: 13px; line-height: 1.75; color: var(--color-faint); }
 

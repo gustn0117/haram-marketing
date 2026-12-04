@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, type ReactNode } from "react";
+import { ButtonCta, CtaRow } from "@/components/LineCta";
 import type { FormState } from "@/lib/platform/admin-actions";
 
 const initialState: FormState = { error: "" };
@@ -38,12 +39,12 @@ export default function AdminForm({
       <p className="ad-error" role="alert" aria-live="assertive">
         {state.error}
       </p>
-      <div className="ad-form-foot">
-        <button type="submit" className="hp-btn is-dark" disabled={pending}>
+      <CtaRow stack={false} className="ad-form-foot">
+        <ButtonCta type="submit" disabled={pending}>
           {pending ? pendingLabel : submit}
-        </button>
+        </ButtonCta>
         {extra}
-      </div>
+      </CtaRow>
     </form>
   );
 }

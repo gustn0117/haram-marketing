@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ScreenEdit } from "@/components/edit/tools";
 import HallFooter from "@/components/hall/HallFooter";
+import { TextCta } from "@/components/LineCta";
 import HallShell, { type HallSummary } from "@/components/hall/HallShell";
 import { requireHall } from "@/lib/platform/dal";
 import { getContactPhone, getHall, getHallRecord, getSettings } from "@/lib/platform/data";
@@ -38,14 +38,14 @@ export default async function HallLayout({ children }: { children: ReactNode }) 
       sample={showsSample(settings)}
       preview={preview}
       editTools={
-        record ? (
-          <>
-            <ScreenEdit hall={record} />
-            <Link href={`/dashboard/halls/${record.id}/account`} className="ed-btn is-light">
-              계정 · 계약
-            </Link>
-          </>
-        ) : null
+        record
+          ? [
+              <ScreenEdit key="screen" hall={record} />,
+              <TextCta key="account" href={`/dashboard/halls/${record.id}/account`} kind="secondary" size="sm" tone="dark">
+                계정 · 계약
+              </TextCta>,
+            ]
+          : null
       }
       footer={<HallFooter />}
     >

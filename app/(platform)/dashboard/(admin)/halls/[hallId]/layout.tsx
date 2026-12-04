@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import HallTabs from "@/components/admin/HallTabs";
 import { HallAvatar, HallStatus } from "@/components/admin/ui";
-import { IconEye } from "@/components/hall/icons";
+import { ButtonCta } from "@/components/LineCta";
 import { startPreview } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
 import { timeAgo } from "@/lib/platform/format";
@@ -56,10 +56,7 @@ export default async function HallWorkspaceLayout({ params, children }: { params
         </div>
         <form action={startPreview} className="ad-hall-preview">
           <input type="hidden" name="id" value={hall.id} />
-          <button type="submit" className="hp-btn is-dark">
-            <IconEye />
-            고객 화면으로 보기
-          </button>
+          <ButtonCta type="submit">고객 화면으로 보기</ButtonCta>
         </form>
       </header>
       <HallTabs hallId={hall.id} counts={counts} />

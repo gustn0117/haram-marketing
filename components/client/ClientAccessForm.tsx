@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { safeClientPath } from "@/lib/client-access-shared";
+import { ButtonCta, CtaRow } from "@/components/LineCta";
 import "./client-access.css";
 
 /* 고객 전용 비밀번호 폼 — 헤더의 비밀번호 창과, 잠긴 주소로 바로 들어왔을 때의 잠금 화면이 함께 씀.
@@ -81,16 +82,17 @@ export default function ClientAccessForm({
       <p id="ca-error" className="ca-error" aria-live="polite">
         {status === "wrong" ? "비밀번호가 맞지 않습니다. 다시 입력해 주세요." : ""}
       </p>
-      <div className="ca-actions">
-        {onClose && (
-          <button type="button" className="ca-btn" onClick={onClose}>
+      {/* 상자 없는 버튼(components/LineCta) — 닫기는 보조, 열기는 주 행동. 비밀번호를 넣기 전 · 확인 중에는 회색 */}
+      <CtaRow align="end" stack={false} className="ca-actions">
+        {onClose ? (
+          <ButtonCta kind="secondary" onClick={onClose}>
             {closeLabel}
-          </button>
-        )}
-        <button type="submit" className="ca-btn is-solid" disabled={!value || status === "checking"}>
+          </ButtonCta>
+        ) : null}
+        <ButtonCta type="submit" disabled={!value || status === "checking"}>
           {status === "checking" ? "확인 중…" : "열기"}
-        </button>
-      </div>
+        </ButtonCta>
+      </CtaRow>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { AdminNotice, Panel, firstParam } from "@/components/admin/ui";
 import { MonthCalendar, MonthNav, ScheduleAgenda } from "@/components/schedule/Calendar";
 import { isDay, isMonth, monthOf, monthTitle, todayKst } from "@/lib/platform/calendar";
@@ -115,24 +116,24 @@ export default async function AdminSchedule({ query, base, fixedHall = null }: {
             today={today}
             prefix={prefix}
             actions={(item) => (
-              <>
-                <Link href={`${href({ edit: item.id })}#schedule-form`} className="hp-btn is-line is-sm" scroll={false}>
+              <CtaRow stack={false} align="end">
+                <TextCta href={`${href({ edit: item.id })}#schedule-form`} scroll={false} kind="secondary" size="sm">
                   고치기
-                </Link>
+                </TextCta>
                 <form action={toggleScheduleDone}>
                   {keep(item)}
                   <input type="hidden" name="status" value={item.status === "done" ? "planned" : "done"} />
-                  <button type="submit" className="hp-btn is-line is-sm">
+                  <ButtonCta type="submit" kind="secondary" size="sm">
                     {item.status === "done" ? "예정으로" : "완료 표시"}
-                  </button>
+                  </ButtonCta>
                 </form>
                 <form action={deleteSchedule}>
                   {keep(item)}
-                  <ConfirmSubmit className="hp-btn is-ghost is-sm" message={`‘${item.title}’ 일정을 지울까요?`}>
+                  <ConfirmSubmit look={{ kind: "secondary", size: "sm" }} message={`‘${item.title}’ 일정을 지울까요?`}>
                     지우기
                   </ConfirmSubmit>
                 </form>
-              </>
+              </CtaRow>
             )}
           />
         ) : (

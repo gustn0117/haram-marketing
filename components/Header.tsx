@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import { company, navLinks, dropdownMenus } from "@/lib/content";
 import { Menu, Close } from "@/components/icons";
 import { ClientGate } from "@/components/client/ClientGate";
+import { TextCta } from "@/components/LineCta";
 
 /* 홈페이지 머리말 — 예전 흰 톤 머리말 분위기 (스타일: app/(site)/site.css .hs-header · .hs-mbar · .hs-drawer)
-   PC(1024px 이상): 글자 로고(하람마케팅 | HARAM MARKETING) · 가는 메뉴(마우스를 올리면 하위 목록) · 고객 전용 · 로그인 · 선 버튼 '무료 진단'
+   PC(1024px 이상): 글자 로고(하람마케팅 | HARAM MARKETING) · 가는 메뉴(마우스를 올리면 하위 목록) · 고객 전용 · 로그인 · 상자 없는 버튼 '무료 진단'(components/LineCta)
    좁은 화면: 위 막대(로고 · 고객 전용 · 메뉴 버튼) + 전체 메뉴 */
 
 function isActive(pathname: string, href: string) {
@@ -85,9 +86,9 @@ export function SiteHeader() {
             <Link href="/login" className="hs-header-link">
               로그인
             </Link>
-            <Link href="/contact" className="hs-btn is-line is-sm">
+            <TextCta href="/contact" size="sm">
               무료 진단
-            </Link>
+            </TextCta>
           </div>
         </div>
       </header>
@@ -128,12 +129,12 @@ export function SiteHeader() {
             );
           })}
           <div className="hs-drawer-actions">
-            <Link href="/contact" className="hs-btn is-dark is-lg is-block" onClick={() => setOpen(false)}>
+            <TextCta href="/contact" size="lg" onClick={() => setOpen(false)}>
               무료 진단 신청
-            </Link>
-            <Link href="/login" className="hs-btn is-line is-lg is-block" onClick={() => setOpen(false)}>
+            </TextCta>
+            <TextCta href="/login" kind="secondary" size="lg" onClick={() => setOpen(false)}>
               웨딩홀 로그인
-            </Link>
+            </TextCta>
           </div>
         </nav>
       </div>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import AdminForm from "@/components/admin/AdminForm";
 import { KeywordAddFields, KeywordRows } from "@/components/admin/forms";
 import { AdminNotice, DataChip, Panel } from "@/components/admin/ui";
+import { ButtonCta, CtaRow } from "@/components/LineCta";
 import { addKeywords, setAllKeywordsVisible } from "@/lib/platform/admin-actions";
 import { requireAdmin } from "@/lib/platform/dal";
 import { sampleKeywordRows } from "@/lib/platform/sample";
@@ -54,22 +55,22 @@ export default async function HallKeywordsPage({
         note={`보이는 키워드 ${visible}개`}
         end={
           keywords.length ? (
-            <div className="ad-inline-actions">
+            <CtaRow stack={false} className="ad-inline-actions">
               <form action={setAllKeywordsVisible}>
                 <input type="hidden" name="hallId" value={hall.id} />
                 <input type="hidden" name="visible" value="on" />
-                <button type="submit" className="hp-btn is-line is-sm" disabled={visible === keywords.length}>
+                <ButtonCta type="submit" kind="secondary" size="sm" disabled={visible === keywords.length}>
                   모두 보이기
-                </button>
+                </ButtonCta>
               </form>
               <form action={setAllKeywordsVisible}>
                 <input type="hidden" name="hallId" value={hall.id} />
                 <input type="hidden" name="visible" value="off" />
-                <button type="submit" className="hp-btn is-line is-sm" disabled={visible === 0}>
+                <ButtonCta type="submit" kind="secondary" size="sm" disabled={visible === 0}>
                   모두 숨기기
-                </button>
+                </ButtonCta>
               </form>
-            </div>
+            </CtaRow>
           ) : null
         }
         flush

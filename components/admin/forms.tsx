@@ -1,5 +1,6 @@
 import AdminForm from "@/components/admin/AdminForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import { ButtonCta, CtaRow } from "@/components/LineCta";
 import { Field } from "@/components/admin/ui";
 import { ChannelIcon, HallLogo } from "@/components/hall/art";
 import { IconDown, IconUp } from "@/components/hall/icons";
@@ -230,14 +231,14 @@ export function KeywordRows({
                   <input type="checkbox" name="visible" defaultChecked={keyword.visible} role="switch" aria-label={`${keyword.keyword} 웨딩홀 화면에 보이기`} />
                   <span className="ad-switch-track" aria-hidden="true" />
                 </label>
-                <div className="ad-kw-actions">
-                  <button type="submit" className="hp-btn is-dark is-sm">
+                <CtaRow stack={false} className="ad-kw-actions">
+                  <ButtonCta type="submit" size="sm">
                     저장
-                  </button>
-                  <ConfirmSubmit formAction={deleteKeyword} className="hp-btn is-ghost is-sm" message={`‘${keyword.keyword}’ 키워드를 지울까요?`}>
+                  </ButtonCta>
+                  <ConfirmSubmit formAction={deleteKeyword} look={{ kind: "secondary", size: "sm" }} message={`‘${keyword.keyword}’ 키워드를 지울까요?`}>
                     지우기
                   </ConfirmSubmit>
-                </div>
+                </CtaRow>
               </form>
             </li>
           );
@@ -428,7 +429,7 @@ export function ManagerPhoto({ hall, back, uid = "" }: { hall: HallRecord; back?
         <form action={removeManagerPhoto}>
           <input type="hidden" name="id" value={hall.id} />
           <Back to={back} />
-          <ConfirmSubmit className="hp-btn is-line is-sm" message="사진을 지울까요?">
+          <ConfirmSubmit look={{ kind: "secondary", size: "sm" }} message="사진을 지울까요?">
             사진 지우기
           </ConfirmSubmit>
         </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ButtonCta } from "@/components/LineCta";
 import { login, type LoginState } from "@/lib/platform/actions";
 
 const initialState: LoginState = { error: "", loginId: "" };
@@ -47,9 +48,9 @@ export default function LoginForm({ next }: { next: string }) {
       <p id="hp-login-error" className="hp-form-error" aria-live="polite">
         {state.error}
       </p>
-      <button type="submit" className="hp-btn is-dark is-block is-lg" disabled={pending}>
+      <ButtonCta type="submit" size="lg" disabled={pending} className="hp-login-submit">
         {pending ? "확인 중…" : "로그인"}
-      </button>
+      </ButtonCta>
     </form>
   );
 }

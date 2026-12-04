@@ -5,19 +5,18 @@ import { cookies } from "next/headers";
 import { hasClientAccess } from "@/lib/client-access";
 import LockedPanel from "@/components/client/LockedPanel";
 import "../quote.css";
-import { PDF_FILENAME, PDF_URL, PROCESS, SERVICES, groupOf, pad2, serviceNo, shortName, type Service } from "@/lib/quote-data";
+import { PDF_FILENAME, PDF_URL, PROCESS, SENDER, SERVICES, groupOf, pad2, serviceNo, shortName, type Service } from "@/lib/quote-data";
 import PriceLines from "@/components/quote/PriceLines";
 import QuoteHeader from "@/components/quote/QuoteHeader";
+import { CtaRow, PhoneCta, TextCta } from "@/components/LineCta";
 import {
   Hatch,
-  PhoneIcon,
   QuoteFooter,
   ServiceVisual,
   THEME,
   keepDots,
   priceCaption,
   quoteNav,
-  tel,
 } from "@/components/quote/shared";
 
 /* ─────────────────────────────────────────────────────────────
@@ -91,10 +90,7 @@ export default async function ServiceLanding({ params }: { params: Promise<Param
                 <PriceLines service={service} className="wq-price-lines" />
                 <p className="wq-price-caption">{priceCaption(service)}</p>
                 <div className="wq-price-actions">
-                  <a href={tel} className="wq-btn wq-btn-solid">
-                    <PhoneIcon />
-                    전화 상담
-                  </a>
+                  <PhoneCta number={SENDER.phone} size="lg" />
                 </div>
               </div>
             </div>
@@ -160,15 +156,12 @@ export default async function ServiceLanding({ params }: { params: Promise<Param
               <PriceLines service={service} className="wq-cost-lines" />
               <p className="wq-price-caption">{priceCaption(service)}</p>
               {priceNotice(service) && <p className="wq-cost-notice">{priceNotice(service)}</p>}
-              <div className="wq-price-actions">
-                <a href={tel} className="wq-btn wq-btn-solid">
-                  <PhoneIcon />
-                  전화 상담
-                </a>
-                <a href={PDF_URL} download={PDF_FILENAME} className="wq-btn">
+              <CtaRow className="wq-price-actions">
+                <PhoneCta number={SENDER.phone} size="lg" />
+                <TextCta href={PDF_URL} download={PDF_FILENAME} kind="secondary" size="lg">
                   PDF 받기
-                </a>
-              </div>
+                </TextCta>
+              </CtaRow>
             </div>
           </div>
         </section>
@@ -189,9 +182,11 @@ export default async function ServiceLanding({ params }: { params: Promise<Param
                 </Link>
               ))}
             </div>
-            <Link href="/quote#services" className="wq-pager-all">
-              서비스 {SERVICES.length}가지 모두 보기
-            </Link>
+            <p className="wq-pager-all">
+              <TextCta href="/quote#services" kind="secondary">
+                서비스 {SERVICES.length}가지 모두 보기
+              </TextCta>
+            </p>
           </div>
         </nav>
       </main>

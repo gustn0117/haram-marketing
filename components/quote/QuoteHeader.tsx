@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ClientLockButton from "@/components/client/LockButton";
+import { TextCta } from "@/components/LineCta";
 
 /* 견적서 머리말 (/quote · /quote/[서비스]) — 사이트 머리말(components/Header.tsx)과 같은 모양.
    넓은 화면: 높이 80 · 짙은 차콜 반투명 + 블러 · 하람마케팅 | HARAM MARKETING · 회색 메뉴(밑줄) · 잠그기(자물쇠) · 테두리 버튼.
@@ -109,13 +110,13 @@ export default function QuoteHeader({
                 {link.label}
               </Link>
             ))}
-            <ClientLockButton className="wq-nav-lock" title="이 브라우저의 열람을 끝내고 다시 잠급니다">
+            <ClientLockButton look={{ kind: "secondary", size: "sm" }} className="wq-nav-lock" title="이 브라우저의 열람을 끝내고 다시 잠급니다">
               <LockIcon />
               잠그기
             </ClientLockButton>
-            <a className="wq-nav-cta" href={pdfUrl} download={pdfFilename}>
+            <TextCta href={pdfUrl} download={pdfFilename} size="sm">
               PDF 받기
-            </a>
+            </TextCta>
           </nav>
 
           <div className="wq-mactions">
@@ -171,9 +172,11 @@ export default function QuoteHeader({
               </Link>
             </div>
           ))}
-          <a className="wq-drawer-cta" href={pdfUrl} download={pdfFilename} onClick={close}>
-            PDF 받기
-          </a>
+          <div className="wq-drawer-actions">
+            <TextCta href={pdfUrl} download={pdfFilename} onClick={close} size="lg">
+              PDF 받기
+            </TextCta>
+          </div>
         </nav>
       </div>
     </>

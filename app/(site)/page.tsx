@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { services, serviceGroups, processSteps, company } from "@/lib/content";
 import { CtaBox, SectionHead, ServiceCard, Steps, isWideBuild } from "@/components/site/parts";
 import { SiteImage } from "@/components/site/SiteImage";
+import { CtaRow, TextCta } from "@/components/LineCta";
 
 /* 홈 — 예전 흰 톤 첫 화면의 분위기 그대로
    1) 가운데 가는 큰 제목 · 소개 · 버튼 (위→아래 옅은 그레이지 바탕), 아래 가로로 긴 대표 이미지 자리(lib/site-images.ts 'home-hero')
@@ -16,14 +16,14 @@ export default function HomePage() {
           <div className="hs-hero-copy">
             <h1 id="hs-hero-title">웨딩홀·예식장 전문 마케팅</h1>
             <p className="hs-hero-lead">{company.intro}</p>
-            <div className="hs-hero-actions">
-              <Link href="/contact" className="hs-btn is-dark is-lg">
+            <CtaRow align="center" className="hs-hero-actions">
+              <TextCta href="/contact" size="lg">
                 무료 진단 신청
-              </Link>
-              <Link href="/services" className="hs-btn is-line is-lg">
+              </TextCta>
+              <TextCta href="/services" kind="secondary" size="lg">
                 서비스 보기
-              </Link>
-            </div>
+              </TextCta>
+            </CtaRow>
           </div>
           {/* 대표 이미지 자리 — 무엇을 넣을지는 lib/site-images.ts 의 'home-hero' */}
           <SiteImage slot="home-hero" className="hs-hero-visual" priority sizes="(max-width: 1279px) 100vw, 1240px" />

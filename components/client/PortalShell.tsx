@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import ClientLockButton from "./LockButton";
+import { CtaRow, PhoneCta, TextCta } from "@/components/LineCta";
 
 /* 고객 전용 포털 틀 — 위쪽 바 하나: 하람마케팅(홈페이지로) · 위치 표시 · 견적서 보기 · 잠그기 · 전화 상담.
    서비스 사이 이동은 위치 표시의 '서비스 전체'와 각 서비스 페이지 아래 이전 · 다음으로 합니다.
@@ -15,9 +16,8 @@ export type PortalGroup = {
   items: { id: string; no: string; title: string }[];
 };
 
-function Icon({ name }: { name: "phone" | "lock" }) {
+function Icon({ name }: { name: "lock" }) {
   const paths: Record<typeof name, ReactNode> = {
-    phone: <path d="M7.5 4h-2A1.5 1.5 0 0 0 4 5.6 14.4 14.4 0 0 0 18.4 20a1.5 1.5 0 0 0 1.6-1.5v-2l-3.6-1.6-1.8 1.8a10.6 10.6 0 0 1-5.3-5.3L11.1 9.6 9.5 6z" />,
     lock: (
       <>
         <rect x="5" y="10.5" width="14" height="9.5" />
@@ -47,7 +47,6 @@ export default function PortalShell({
   const slug = pathname.split("/")[2];
   const currentGroup = groups.find((group) => group.items.some((item) => item.id === slug));
   const current = currentGroup?.items.find((item) => item.id === slug);
-  const tel = `tel:${phone.replace(/\D/g, "")}`;
 
   return (
     <div className="pt">
@@ -78,19 +77,19 @@ export default function PortalShell({
             <span aria-current="page">서비스 전체</span>
           )}
         </nav>
-        <div className="pt-top-actions">
-          <a href={quoteUrl} target="_blank" rel="noopener noreferrer" className="pt-btn is-ghost pt-top-quote">
-            견적서 보기
-          </a>
-          <ClientLockButton className="pt-btn is-ghost pt-top-lock" title="이 브라우저의 열람을 끝내고 다시 잠급니다">
+        {/* 상자 없는 버튼(components/LineCta) — 견적서 보기는 860px 이하에서 숨김(감싼 span 으로), 잠그기는 640px 이하에서 아이콘만 */}
+        <CtaRow stack={false} className="pt-top-actions">
+          <span className="pt-top-quote">
+            <TextCta href={quoteUrl} target="_blank" rel="noopener noreferrer" kind="secondary" size="sm">
+              견적서 보기
+            </TextCta>
+          </span>
+          <ClientLockButton look={{ kind: "secondary", size: "sm" }} className="pt-top-lock" title="이 브라우저의 열람을 끝내고 다시 잠급니다">
             <Icon name="lock" />
             <span className="pt-top-label">잠그기</span>
           </ClientLockButton>
-          <a href={tel} className="pt-btn is-solid" aria-label={`전화 상담 ${phone}`}>
-            <Icon name="phone" />
-            <span className="pt-top-label">전화 상담</span>
-          </a>
-        </div>
+          <PhoneCta number={phone} size="sm" />
+        </CtaRow>
       </header>
       <main className="pt-content" id="pt-content">
         {children}

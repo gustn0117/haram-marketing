@@ -2,11 +2,11 @@ import Link from "next/link";
 import { company } from "@/lib/content";
 import HaramMark from "./HaramMark";
 import { IconPhone } from "./icons";
+import { PhoneCta } from "@/components/LineCta";
 
 /* 웨딩홀 화면 · 로그인 아래 — 회색 링크 줄 · 상담 안내 · 회사 정보.
    하람 관리 화면(admin)은 상담 안내 없이 회사 정보만 */
 export default function HallFooter({ admin = false }: { admin?: boolean }) {
-  const tel = `tel:${company.phone.replace(/\D/g, "")}`;
   return (
     <footer className="hp-footer">
       {admin ? null : (
@@ -26,9 +26,7 @@ export default function HallFooter({ admin = false }: { admin?: boolean }) {
             <div className="hp-footer-cta">
               <IconPhone />
               <p>전화 상담</p>
-              <a href={tel} className="hp-btn is-line">
-                {company.phone}
-              </a>
+              <PhoneCta />
             </div>
           </div>
         </>

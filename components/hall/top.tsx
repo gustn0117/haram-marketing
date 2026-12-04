@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SCHEDULE_KIND_LABEL, SURFACE_LABEL, dayMonthLabel, naverSearchUrl } from "@/lib/platform/format";
 import type { ScheduleItem } from "@/lib/platform/types";
+import { TextCta } from "@/components/LineCta";
 import { IconOut, IconSearch } from "./icons";
 import { StatusChip } from "./ui";
 
@@ -57,11 +58,10 @@ export function TopCard({ item, tools }: { item: ScheduleItem; tools?: ReactNode
           </li>
         ))}
       </ul>
-      <a href={item.link} target="_blank" rel="noopener noreferrer" className="hp-btn is-dark hp-top-go">
+      <TextCta href={item.link} target="_blank" rel="noopener noreferrer" className="hp-top-go">
         결과 보기
-        <IconOut />
         <span className="sr-only">(새 창)</span>
-      </a>
+      </TextCta>
       {tools}
     </article>
   );

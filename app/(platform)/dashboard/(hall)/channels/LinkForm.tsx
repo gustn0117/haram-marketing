@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, startTransition } from "react";
 import { ChannelIcon } from "@/components/hall/art";
+import { ButtonCta } from "@/components/LineCta";
 import { CHANNEL_KINDS, CHANNEL_LABEL } from "@/lib/platform/format";
 import { requestLink, type LinkState } from "@/lib/platform/hall-actions";
 
@@ -56,9 +57,9 @@ export default function LinkForm() {
             aria-invalid={state.error ? true : undefined}
             aria-describedby="channel-form-msg"
           />
-          <button type="submit" className="hp-btn is-dark" disabled={pending}>
+          <ButtonCta type="submit" disabled={pending}>
             {pending ? "등록하는 중…" : "링크 등록"}
-          </button>
+          </ButtonCta>
         </div>
       </div>
       <p id="channel-form-msg" className={state.error ? "hp-form-error" : "hp-form-done"} aria-live="polite">

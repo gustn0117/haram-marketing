@@ -5,6 +5,7 @@ import { EditBar, KeywordAdd, KeywordEdit } from "@/components/edit/tools";
 import { AnalyticsCard, Kpi, MiniTrend } from "@/components/hall/analytics";
 import { IconClose, IconSearch } from "@/components/hall/icons";
 import LineChart from "@/components/hall/LineChart";
+import { TextCta } from "@/components/LineCta";
 import { CheckedAgo, LastCheck, LiveProvider, RankChecker } from "@/components/hall/live";
 import RankDistribution from "@/components/hall/RankDistribution";
 import { Change, EmptyState, PageTitle, RankText, SURFACES, rankKey, rankWords } from "@/components/hall/ui";
@@ -272,9 +273,9 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
         {matching.length === 0 ? (
           <EmptyState
             action={
-              <Link href={href({ q: "", k: "" })} className="hp-btn is-line">
+              <TextCta href={href({ q: "", k: "" })} kind="secondary">
                 전체 키워드 보기
-              </Link>
+              </TextCta>
             }
           >
             ‘{q}’ 들어간 키워드가 없습니다.
@@ -282,9 +283,9 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
         ) : rows.length === 0 ? (
           <EmptyState
             action={
-              <Link href={href({ view: "all", k: "" })} scroll={false} className="hp-btn is-line">
+              <TextCta href={href({ view: "all", k: "" })} scroll={false} kind="secondary">
                 전체 보기
-              </Link>
+              </TextCta>
             }
           >
             ‘{view.label}’에 맞는 키워드가 없습니다.

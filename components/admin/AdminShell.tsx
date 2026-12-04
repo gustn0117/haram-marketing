@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import HaramMark from "@/components/hall/HaramMark";
+import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { IconCalendar, IconChevron, IconHalls, IconNotice, IconSliders } from "@/components/hall/icons";
 import { logout } from "@/lib/platform/actions";
 
@@ -100,16 +101,16 @@ export default function AdminShell({ footer, children }: { footer: ReactNode; ch
                       <span>관리자 계정 haram</span>
                     </div>
                   </div>
-                  <div className="hp-account-actions">
-                    <Link href="/dashboard/settings" className="hp-btn is-line is-block">
+                  <CtaRow stack={false} className="hp-account-actions">
+                    <TextCta href="/dashboard/settings" kind="secondary">
                       비밀번호 · 기본값 설정
-                    </Link>
+                    </TextCta>
                     <form action={logout}>
-                      <button type="submit" className="hp-btn is-dark is-block">
+                      <ButtonCta type="submit" kind="secondary">
                         로그아웃
-                      </button>
+                      </ButtonCta>
                     </form>
-                  </div>
+                  </CtaRow>
                 </div>
               ) : null}
             </div>
