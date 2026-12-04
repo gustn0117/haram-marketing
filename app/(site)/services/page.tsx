@@ -1,15 +1,6 @@
 import type { Metadata } from "next";
-import {
-  services,
-  serviceGroups,
-  processSteps,
-  pageHeroImages,
-  type ServiceGroup,
-} from "@/lib/content";
-import { Container, CTASection } from "@/components/ui";
-import { PageHero } from "@/components/PageHero";
-import { Reveal } from "@/components/Reveal";
-import { ServiceCard } from "@/components/ServiceCard";
+import { services, serviceGroups, processSteps, pageHeroImages } from "@/lib/content";
+import { CtaBox, GROUP_LABEL, PageTitle, SectionHead, ServiceCard, isWideBuild } from "@/components/site/parts";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,118 +11,73 @@ export const metadata: Metadata = pageMetadata({
   image: pageHeroImages.services,
 });
 
-// 데스크톱 카드 배치 — 마케팅 4개는 한 줄, 제작·개발 5개는 3+2(아랫줄 2개를 넓게)로 빈칸 없이.
-const lgGrid: Record<ServiceGroup, string> = {
-  marketing: "lg:grid-cols-4",
-  build: "lg:grid-cols-6",
-};
-function lgSpan(group: ServiceGroup, index: number) {
-  if (group !== "build") return "";
-  return index < 3 ? "lg:col-span-2" : "lg:col-span-3";
-}
-
+/* 서비스 — 웨딩홀 플랫폼식: 페이지 제목(9가지) · 구역 바로가기 줄 · 묶음별 카드 · 진행 방식 두 줄기 · 상담 상자
+   제작·개발 5개는 4칸 두 줄을 빈칸 없이(CRM 넓게 + 2, 박람회 · 멤버십 넓게) — components/site/parts isWideBuild */
 export default function ServicesPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Our services"
-        title={
-          <>
-            마케팅 대행과 제작·개발
-          </>
-        }
-        description="마케팅 대행 4가지와 제작·개발 5가지가 있습니다. 필요한 서비스만 골라 진행할 수 있고, 서비스를 누르면 자세한 내용을 볼 수 있습니다."
-      />
+      <div className="hs-wrap">
+        <PageTitle title="서비스" count={`${services.length}가지`} />
+      </div>
+      <nav className="hs-tabs" aria-label="서비스 구역 바로가기">
+        <div className="hs-wrap hs-tabs-track">
+          {serviceGroups.map((group) => (
+            <a key={group.id} href={`#${group.id}`}>
+              {group.label}
+              <small>{services.filter((service) => service.group === group.id).length}</small>
+            </a>
+          ))}
+          <a href="#process">진행 방식</a>
+        </div>
+      </nav>
 
-      {/* ── 서비스 — 마케팅 대행 / 제작·개발 묶음별 카드 그리드 ── */}
-      {serviceGroups.map((group) => (
-        <section
-          key={group.id}
-          id={group.id}
-          className="scroll-mt-24 px-6 py-20 md:py-28"
-        >
-          <Container size="wide">
-            <Reveal className="text-center">
-              <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-                {group.tagline}
-              </p>
-              <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-                {group.label}
-              </h2>
-              <p className="mx-auto mt-5 max-w-xl text-[1rem] font-light leading-[1.75] text-muted">
-                {group.description}
-              </p>
-            </Reveal>
-
-            <div
-              className={`mt-14 grid gap-5 sm:grid-cols-2 ${lgGrid[group.id]}`}
+      <div className="hs-wrap">
+        {serviceGroups.map((group, index) => {
+          const list = services.filter((service) => service.group === group.id);
+          return (
+            <section
+              key={group.id}
+              id={group.id}
+              className={`hs-section${index === 0 ? " is-first" : ""}`}
+              aria-labelledby={`hs-group-${group.id}`}
             >
-              {services
-                .filter((s) => s.group === group.id)
-                .map((s, i) => (
-                  <ServiceCard
-                    key={s.id}
-                    service={s}
-                    className={lgSpan(group.id, i)}
-                  />
+              <SectionHead id={`hs-group-${group.id}`} title={group.label} count={list.length} />
+              <div className="hs-cards">
+                {list.map((service) => (
+                  <ServiceCard key={service.id} service={service} wide={group.id === "build" && isWideBuild(service.id)} />
                 ))}
-            </div>
-          </Container>
-        </section>
-      ))}
+              </div>
+            </section>
+          );
+        })}
 
-      {/* ── 접근 방식 — 묶음별 4단계 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="wide">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              Approach
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              네 단계로 진행합니다
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-[1rem] font-light leading-[1.75] text-muted">
-              마케팅은 매달 같은 순서로 운영하고, 제작은 기획부터 오픈·유지보수까지
-              단계별로 진행합니다.
-            </p>
-          </Reveal>
-
-          <div className="mt-14 flex flex-col gap-16">
+        <section id="process" className="hs-section" aria-labelledby="hs-process">
+          <SectionHead id="hs-process" title="진행 방식" />
+          <div className="hs-tracks">
             {serviceGroups.map((group) => (
-              <div key={group.id}>
-                <div className="flex items-baseline gap-3 border-b border-line pb-4">
-                  <h3 className="text-lg font-normal tracking-tight text-paper">
-                    {group.label}
-                  </h3>
-                  <span className="text-[0.64rem] uppercase tracking-[0.2em] text-faint">
-                    {group.tagline}
-                  </span>
-                </div>
-                <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              <div key={group.id} className="hs-track">
+                <h3>
+                  {GROUP_LABEL[group.id]}
+                  <small>{group.id === "marketing" ? "매달 반복" : "오픈까지"}</small>
+                </h3>
+                <ol>
                   {processSteps[group.id].map((step) => (
-                    <Reveal key={step.no}>
-                      <span className="num text-sm font-light tracking-[0.2em] text-gold">
-                        {step.no}
-                      </span>
-                      <h4 className="mt-4 text-xl font-normal tracking-tight text-paper">
-                        {step.title}
-                      </h4>
-                      <p className="mt-3 text-[0.95rem] font-light leading-[1.7] text-muted">
-                        {step.description}
-                      </p>
-                    </Reveal>
+                    <li key={step.no}>
+                      <span>{step.no}</span>
+                      <div>
+                        <strong>{step.title}</strong>
+                        <p>{step.description}</p>
+                      </div>
+                    </li>
                   ))}
-                </div>
+                </ol>
               </div>
             ))}
           </div>
-        </Container>
-      </section>
+        </section>
 
-      <CTASection
-        title="어떤 예식장을 운영하고 계신가요?"
-        description="예식장 상황과 목표를 알려 주시면 필요한 서비스와 견적을 정리해 보내드립니다."
-      />
+        <CtaBox />
+      </div>
     </>
   );
 }

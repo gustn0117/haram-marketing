@@ -1,100 +1,66 @@
-import { services, processSteps, company } from "@/lib/content";
-import { Container, CTAButton } from "@/components/ui";
-import { Reveal } from "@/components/Reveal";
-import { ServiceCard } from "@/components/ServiceCard";
+import Link from "next/link";
+import { services, serviceGroups, processSteps, company } from "@/lib/content";
+import { CtaBox, SERVICE_SHORT, SectionHead, ServiceCard, Steps, isWideBuild } from "@/components/site/parts";
+import { SiteImage } from "@/components/site/SiteImage";
 
-// 메타데이터(canonical "/"·OG·RSS)는 루트 레이아웃 기본값을 그대로 쓴다.
+/* 홈 — 웨딩홀 플랫폼식 첫 화면
+   1) 옅은 그레이지 판: 제목 · 소개 · 버튼 · 서비스 바로가기 / 오른쪽 대표 이미지 자리(lib/site-images.ts 'home-hero')
+   2) 서비스 9가지 — 마케팅 대행 4 · 제작·개발 5 카드 (그림 칸은 서비스 색 그라데이션 + 3D 그림)
+   3) 마케팅 진행 방식 4단계  4) 상담 상자
+   메타데이터(canonical "/" · OG · RSS)는 루트 레이아웃 기본값을 그대로 씁니다. */
 export default function HomePage() {
   return (
-    <>
-      {/* ── HERO — 명확한 가치 제안 + CTA ── */}
-      <section className="relative flex min-h-[78svh] items-center overflow-hidden px-6 pt-24 text-center">
-        <span className="hero-wash" aria-hidden />
-        <Container size="default" className="relative z-2">
-          <Reveal>
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              Wedding Hall Marketing
-            </p>
-            <h1 className="mx-auto mt-7 max-w-3xl text-[clamp(2rem,5.4vw,3.7rem)] font-light leading-[1.22] tracking-[-0.02em] text-paper">
-              웨딩홀·예식장 전문 마케팅
-            </h1>
-            <p className="mx-auto mt-7 max-w-2xl text-[1.05rem] font-light leading-[1.8] text-muted">
-              {company.intro}
-            </p>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* ── 서비스 9종 — 카드 3열 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="wide">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              Our Services
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              마케팅 대행 4가지, 제작·개발 5가지
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-[1rem] font-light leading-[1.75] text-muted">
-              필요한 서비스만 골라 진행할 수 있습니다.
-            </p>
-          </Reveal>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <ServiceCard key={s.id} service={s} />
-            ))}
+    <div className="hs-wrap">
+      <section className="hs-hero" aria-labelledby="hs-hero-title">
+        <div className="hs-hero-copy">
+          <h1 id="hs-hero-title">웨딩홀·예식장 전문 마케팅</h1>
+          <p className="hs-hero-lead">{company.intro}</p>
+          <div className="hs-hero-actions">
+            <Link href="/contact" className="hs-btn is-dark is-lg">
+              무료 진단 신청
+            </Link>
+            <Link href="/services" className="hs-btn is-line is-lg">
+              서비스 보기
+            </Link>
           </div>
-        </Container>
-      </section>
-
-      {/* ── 진행 방식 — 마케팅 운영 4단계 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="wide">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              How We Work
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              마케팅은 매달 4단계로 운영합니다
-            </h2>
-          </Reveal>
-
-          <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {processSteps.marketing.map((step) => (
-              <Reveal key={step.no}>
-                <span className="num text-3xl font-light text-gold/70">
-                  {step.no}
-                </span>
-                <h3 className="mt-4 text-lg font-normal tracking-tight text-paper">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[0.95rem] font-light leading-[1.7] text-muted">
-                  {step.description}
-                </p>
-              </Reveal>
+          <nav className="hs-quick" aria-label="서비스 바로가기">
+            {services.map((service) => (
+              <Link key={service.id} href={`/services/${service.id}`}>
+                {SERVICE_SHORT[service.id]}
+              </Link>
             ))}
-          </div>
-        </Container>
+          </nav>
+        </div>
+        {/* 대표 이미지 자리 — 무엇을 넣을지는 lib/site-images.ts 의 'home-hero' */}
+        <SiteImage slot="home-hero" className="hs-hero-visual" priority sizes="(max-width: 1023px) 100vw, 560px" />
       </section>
 
-      {/* ── 마무리 CTA ── */}
-      <section className="relative overflow-hidden border-t border-line px-6 py-24 text-center md:py-32">
-        <span className="closing-wash" aria-hidden />
-        <Container size="narrow" className="relative z-2">
-          <Reveal>
-            <h2 className="mx-auto max-w-2xl text-[clamp(1.9rem,4.2vw,3rem)] font-light leading-[1.25] tracking-[-0.02em] text-paper">
-              진단과 상담은 무료입니다
-            </h2>
-            <p className="mx-auto mt-6 max-w-md text-[1rem] font-light leading-[1.75] text-muted">
-              예식장 상황을 남겨 주시면 1영업일 안에 담당자가 연락드립니다.
-            </p>
-            <div className="mt-10 flex justify-center">
-              <CTAButton href="/contact">무료 진단 신청</CTAButton>
+      <section className="hs-section" aria-labelledby="hs-services">
+        <SectionHead id="hs-services" title="서비스" count="9" more={{ href: "/services", label: "전체 보기" }} />
+        {serviceGroups.map((group) => {
+          const list = services.filter((service) => service.group === group.id);
+          return (
+            <div key={group.id} className="hs-group">
+              <h3 className="hs-group-head">
+                {group.label}
+                <small>{list.length}</small>
+              </h3>
+              <div className="hs-cards">
+                {list.map((service) => (
+                  <ServiceCard key={service.id} service={service} wide={group.id === "build" && isWideBuild(service.id)} />
+                ))}
+              </div>
             </div>
-          </Reveal>
-        </Container>
+          );
+        })}
       </section>
-    </>
+
+      <section className="hs-section" aria-labelledby="hs-process">
+        <SectionHead id="hs-process" title="마케팅 진행 방식" more={{ href: "/services#process", label: "제작·개발 진행 방식" }} />
+        <Steps steps={processSteps.marketing} />
+      </section>
+
+      <CtaBox />
+    </div>
   );
 }

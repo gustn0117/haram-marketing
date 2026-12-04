@@ -487,51 +487,6 @@ export const values: { title: string; description: string }[] = [
   },
 ];
 
-// 조직 / 부서
-export const departments: {
-  name: string;
-  tagline: string;
-  description: string;
-  duties: string[];
-}[] = [
-  {
-    name: "마케팅 전략팀",
-    tagline: "Strategy",
-    description:
-      "예식장 진단과 마케팅 방향을 맡습니다. 키워드·채널 전략, 플레이스·체험단 운영, 성과 분석을 합니다.",
-    duties: [
-      "마케팅 진단·전략 수립",
-      "키워드·채널 설계",
-      "플레이스·체험단 운영",
-      "성과 분석·리포트",
-    ],
-  },
-  {
-    name: "콘텐츠 제작팀",
-    tagline: "Creative",
-    description:
-      "인스타그램·블로그 콘텐츠와 포스팅 원고를 만들고, 홈페이지와 프로그램 화면을 디자인합니다.",
-    duties: [
-      "인스타그램 피드·릴스 제작",
-      "블로그·카페 포스팅 원고",
-      "홈페이지·랜딩 디자인",
-      "프로그램 화면 디자인",
-    ],
-  },
-  {
-    name: "개발팀",
-    tagline: "Development",
-    description:
-      "홈페이지·랜딩페이지, CRM·ERP, 박람회 플랫폼, 멤버십 프로그램을 개발하고 유지보수합니다.",
-    duties: [
-      "홈페이지·랜딩페이지 개발",
-      "CRM·ERP 관리 프로그램",
-      "웨딩박람회 플랫폼",
-      "멤버십 프로그램",
-    ],
-  },
-];
-
 // 운영 채널·역량 — (구 '보유 장비' 섹션 대체)
 export const equipment: {
   name: string;
@@ -657,11 +612,10 @@ export const navLinks = [
 
 // 헤더 "회사소개" 호버 시 펼쳐지는 하위 메뉴 (앵커)
 export const aboutMenu: { href: string; label: string }[] = [
-  { href: "/about#philosophy", label: "운영 철학" },
+  { href: "/about#philosophy", label: "일하는 기준" },
   { href: "/about#strengths", label: "핵심 강점" },
   { href: "/about#equipment", label: "운영 채널" },
-  { href: "/about#team", label: "조직도" },
-  { href: "/about#values", label: "우리가 일하는 방식" },
+  { href: "/about#values", label: "일하는 방식" },
   { href: "/about#faq", label: "자주 묻는 질문" },
 ];
 

@@ -1,77 +1,54 @@
 import Link from "next/link";
 import { company, navLinks } from "@/lib/content";
-import { Container } from "@/components/ui";
+import HaramMark from "@/components/hall/HaramMark";
+import { IconCall, tel } from "@/components/site/parts";
 
-// 푸터 — 코퍼레이트: 브랜드 + 사이트맵/연락처 컬럼 + 하단 바
+/* 홈페이지 꼬리말 — 웨딩홀 플랫폼 꼬리말(components/hall/HallFooter)과 같은 구성
+   회색 링크 줄 · 상담 안내(운영 시간 · 전화 · 무료 진단) · 회사 정보 (스타일: app/(site)/site.css .hs-footer) */
 export function Footer() {
   return (
-    <footer className="border-t border-line px-6 py-16 md:py-20">
-      <Container size="wide">
-        <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
-          {/* 브랜드 */}
-          <div className="max-w-sm">
-            <Link href="/" className="flex items-baseline gap-3">
-              <span className="text-lg font-light tracking-tight text-paper">
-                {company.nameKo}
-              </span>
-              <span className="text-[0.6rem] uppercase tracking-[0.32em] text-gold/80">
-                {company.nameEn}
-              </span>
+    <footer className="hs-footer">
+      <nav className="hs-footer-links" aria-label="하람마케팅">
+        <div className="hs-wrap">
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
             </Link>
-            <p className="mt-5 text-[0.95rem] font-light leading-[1.7] text-muted">
-              {company.tagline}
-            </p>
-            <p className="mt-3 text-[0.8rem] uppercase tracking-[0.22em] text-faint">
-              Wedding Hall Marketing
-            </p>
-          </div>
-
-          {/* 사이트맵 + 연락처 */}
-          <div className="grid grid-cols-2 gap-10 sm:gap-16">
-            <div>
-              <p className="text-[0.66rem] uppercase tracking-[0.28em] text-faint">
-                Sitemap
-              </p>
-              <nav className="mt-5 flex flex-col gap-3">
-                {navLinks.map((l) => (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    className="text-sm text-muted transition-colors hover:text-paper"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-            <div>
-              <p className="text-[0.66rem] uppercase tracking-[0.28em] text-faint">
-                Contact
-              </p>
-              <div className="mt-5 flex flex-col gap-3 text-sm">
-                <a
-                  href={`tel:${company.phone.replace(/-/g, "")}`}
-                  className="text-paper transition-colors hover:text-gold"
-                >
-                  {company.phone}
-                </a>
-                <span className="text-muted">{company.address}</span>
-                <span className="text-muted">{company.hours}</span>
-              </div>
-            </div>
-          </div>
+          ))}
+          <Link href="/login">웨딩홀 로그인</Link>
         </div>
-
-        {/* 하단 바 */}
-        <div className="mt-14 flex flex-col gap-2 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.66rem] uppercase tracking-[0.22em] text-faint">
-            © 2026 {company.nameKo} · CEO {company.ceo}
-          </p>
-          <p className="text-[0.66rem] uppercase tracking-[0.22em] text-faint">
-            {company.nameEn}
-          </p>
+      </nav>
+      <div className="hs-wrap hs-footer-help">
+        <div>
+          <h2>하람마케팅 상담 안내</h2>
+          <p>{company.hours}</p>
         </div>
-      </Container>
+        <div className="hs-footer-cta">
+          <a href={tel} className="hs-btn is-line">
+            <IconCall />
+            {company.phone}
+          </a>
+          <Link href="/contact" className="hs-btn is-dark">
+            무료 진단 신청
+          </Link>
+        </div>
+      </div>
+      <div className="hs-footer-legal">
+        <div className="hs-wrap">
+          <p className="hs-footer-brand">
+            <HaramMark className="hs-mark is-sm" />
+            {company.nameKo}
+          </p>
+          <p>
+            대표 {company.ceo}
+            <i aria-hidden="true" />
+            {company.address}
+            <i aria-hidden="true" />
+            {company.phone}
+          </p>
+          <p>© 2026 {company.nameEn}</p>
+        </div>
+      </div>
     </footer>
   );
 }

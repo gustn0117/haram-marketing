@@ -1,29 +1,19 @@
-import { Plus } from "@/components/icons";
-
+/* 자주 묻는 질문 — 웨딩홀 플랫폼식 목록: 위 2px 검은 선, 질문 줄을 누르면 회색 상자에 답 (스타일: app/(site)/site.css .hs-faq) */
 export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="flex max-w-2xl flex-col">
-      {items.map((f) => (
-        <details
-          key={f.q}
-          className="faq-item group border-t border-line last:border-b"
-        >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6">
-            <span className="text-lg font-light tracking-tight text-paper">
-              {f.q}
+    <div className="hs-faq">
+      {items.map((item) => (
+        <details key={item.q}>
+          <summary>
+            <span className="hs-faq-q" aria-hidden="true">
+              Q
             </span>
-            <Plus
-              className="h-4 w-4 shrink-0 text-gold transition-transform duration-300 group-open:rotate-45"
-              aria-hidden
-            />
+            {item.q}
           </summary>
-          <div className="faq-body">
-            <div className="overflow-hidden">
-              <p className="pb-6 text-[1rem] font-light leading-[1.75] text-muted">
-                {f.a}
-              </p>
-            </div>
-          </div>
+          <p className="hs-faq-a">
+            <b aria-hidden="true">A</b>
+            <span>{item.a}</span>
+          </p>
         </details>
       ))}
     </div>

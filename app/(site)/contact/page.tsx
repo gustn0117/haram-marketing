@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { company, contactFlow, faqs, pageHeroImages } from "@/lib/content";
-import { Container } from "@/components/ui";
-import { PageHero } from "@/components/PageHero";
 import { ContactForm } from "@/components/ContactForm";
 import { FaqList } from "@/components/FaqList";
-import { Reveal } from "@/components/Reveal";
+import { IconCall, PageTitle, SectionHead, Steps, tel } from "@/components/site/parts";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,130 +13,47 @@ export const metadata: Metadata = pageMetadata({
   image: pageHeroImages.contact,
 });
 
-const channels: { label: string; value: string; href?: string }[] = [
-  {
-    label: "전화 문의",
-    value: company.phone,
-    href: `tel:${company.phone.replace(/-/g, "")}`,
-  },
-  { label: "오시는 길", value: company.address },
-  { label: "운영 시간", value: company.hours },
-];
-
+/* 문의 — 웨딩홀 플랫폼식: 페이지 제목 · 왼쪽 무료 진단 신청 양식 · 오른쪽 전화 상담 카드 · 진행 절차 6단계 · 자주 묻는 질문 */
 export default function ContactPage() {
   return (
-    <>
-      <PageHero
-        eyebrow="Get in touch"
-        title={
-          <>
-            상담 문의
-          </>
-        }
-        description="예식장에 대한 간단한 정보만 남겨 주시면 담당 마케터가 무료 진단과 제안을 드립니다."
-      />
+    <div className="hs-wrap">
+      <PageTitle title="문의" />
 
-      {/* ── 연락처 — 3열 카드 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="wide">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              Contact
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              언제든 편하게 연락 주세요
-            </h2>
-          </Reveal>
-
-          <Reveal className="mt-16 grid gap-6 sm:grid-cols-3">
-            {channels.map((ch) => (
-              <div key={ch.label} className="card p-8 text-center">
-                <span className="text-[0.66rem] uppercase tracking-[0.24em] text-faint">
-                  {ch.label}
-                </span>
-                {ch.href ? (
-                  <a
-                    href={ch.href}
-                    className="mt-4 block text-xl font-light tracking-tight text-paper transition-colors duration-500 hover:text-gold md:text-2xl"
-                  >
-                    {ch.value}
-                  </a>
-                ) : (
-                  <p className="mt-4 text-xl font-light tracking-tight text-paper md:text-2xl">
-                    {ch.value}
-                  </p>
-                )}
-              </div>
-            ))}
-          </Reveal>
-        </Container>
+      <section className="hs-section is-first" aria-label="무료 진단 신청">
+        <div className="hs-contact">
+          <ContactForm />
+          <aside className="hs-aside" aria-label="전화 상담">
+            <div className="hs-call">
+              <h2>전화 상담</h2>
+              <p className="hs-call-phone">{company.phone}</p>
+              <dl>
+                <div>
+                  <dt>운영 시간</dt>
+                  <dd>{company.hours}</dd>
+                </div>
+                <div>
+                  <dt>주소</dt>
+                  <dd>{company.address}</dd>
+                </div>
+              </dl>
+              <a href={tel} className="hs-btn is-dark is-lg is-block">
+                <IconCall />
+                전화 걸기
+              </a>
+            </div>
+          </aside>
+        </div>
       </section>
 
-      {/* ── 문의 폼 — 중앙 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="narrow">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              Inquiry
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              간단한 정보만 남겨 주세요
-            </h2>
-          </Reveal>
-
-          <div className="mx-auto mt-16 max-w-xl">
-            <ContactForm />
-          </div>
-        </Container>
+      <section className="hs-section" aria-labelledby="hs-flow">
+        <SectionHead id="hs-flow" title="진행 절차" />
+        <Steps steps={contactFlow} cols={3} />
       </section>
 
-      {/* ── 진행 절차 — 중앙 헤더 + 4열 그리드 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="wide">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              How it works
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              진행 절차
-            </h2>
-          </Reveal>
-
-          <Reveal className="mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
-            {contactFlow.map((step) => (
-              <div key={step.no}>
-                <span className="num text-3xl font-light leading-none tracking-[-0.02em] text-gold md:text-4xl">
-                  {step.no}
-                </span>
-                <h3 className="mt-5 text-xl font-light tracking-tight text-paper md:text-2xl">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[1rem] font-light leading-[1.75] text-muted">
-                  {step.description}
-                </p>
-              </div>
-            ))}
-          </Reveal>
-        </Container>
+      <section className="hs-section" aria-labelledby="hs-faq">
+        <SectionHead id="hs-faq" title="자주 묻는 질문" />
+        <FaqList items={faqs} />
       </section>
-
-      {/* ── FAQ — 중앙 헤더 ── */}
-      <section className="px-6 py-20 md:py-28">
-        <Container size="narrow">
-          <Reveal className="text-center">
-            <p className="text-[0.72rem] uppercase tracking-[0.36em] text-gold">
-              FAQ
-            </p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(1.7rem,3.4vw,2.6rem)] font-light leading-[1.3] tracking-[-0.02em] text-paper">
-              자주 묻는 질문
-            </h2>
-          </Reveal>
-
-          <div className="mx-auto mt-16 max-w-2xl">
-            <FaqList items={faqs} />
-          </div>
-        </Container>
-      </section>
-    </>
+    </div>
   );
 }
