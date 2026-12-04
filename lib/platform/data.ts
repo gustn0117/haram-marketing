@@ -8,7 +8,20 @@ import { pendingKeywordRows, sampleKeywordRows, sampleLive, sampleTraffic } from
 import { readSchedule } from "./schedule-store";
 import { DEFAULT_SETTINGS, channelNumbersOn, shownStatus } from "./settings";
 import { readPlatformData } from "./store";
-import type { Channel, ChannelRecord, Freshness, Hall, HallRecord, HallSettings, KeywordRecord, NoticeRecord, Report, ReportRecord } from "./types";
+import { trackerRanks } from "./tracker";
+import type {
+  Channel,
+  ChannelRecord,
+  Freshness,
+  Hall,
+  HallRecord,
+  HallSettings,
+  KeywordRecord,
+  NoticeRecord,
+  Report,
+  ReportRecord,
+  TopRank,
+} from "./types";
 
 /* 화면이 부르는 자료 함수.
    - 하람이 관리 화면에서 넣은 값(웨딩홀 · 채널 · 키워드 · 리포트 · 공지 · 화면 구성): lib/platform/store.ts
@@ -21,7 +34,7 @@ import type { Channel, ChannelRecord, Freshness, Hall, HallRecord, HallSettings,
 
    실제 출처를 붙일 자리 (마케팅 프로그램 연동)
    - 키워드 순위 · 월 검색량 · 블로그 · 플레이스 숫자: 마케팅 프로그램(PC 순위 프로그램 ranktracker)이 광고주별로 모은 자료를 서버로 동기화.
-     웨딩홀과 광고주는 Hall.trackerClientId
+     웨딩홀과 광고주는 Hall.trackerClientId. 지금 붙인 것은 상단 노출 순위(getTopRanks ← lib/platform/tracker.ts)
    - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)
    - 인스타그램 도달 · 반응: Meta 연동
    웨딩홀에게 보내지 않는 값: 비밀번호 해시 · 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP */
@@ -280,6 +293,13 @@ export const getTopResults = cache(async (hallId: string) => {
     .filter((item) => item.hallId === hallId && item.top.length > 0 && item.link && item.topAt && Date.parse(item.topAt) >= since)
     .sort((a, b) => (b.topAt ?? "").localeCompare(a.topAt ?? ""))
     .slice(0, 3);
+});
+
+/** 상단 노출 순위 — 하람이 이 웨딩홀에 연결한 마케팅 프로그램 광고주(trackerClientId)의 검색어별 순위 (키: topRankKey).
+   연결 전이거나 프로그램 자료를 못 읽으면 빈 값 → 카드는 '연동 전' */
+export const getTopRanks = cache(async (hallId: string): Promise<Record<string, TopRank>> => {
+  const record = await getHallRecord(hallId);
+  return record?.trackerClientId ? trackerRanks(record.trackerClientId) : {};
 });
 
 /** 하람 계정 전용 — 모든 웨딩홀의 한 달 일정 (hallId 를 주면 그 웨딩홀만). 부르기 전에 requireAdmin() */

@@ -268,8 +268,11 @@ export type ScheduleStatus = "planned" | "done";
 /** 월 목표를 정하는 일정 종류 (미팅 · 리포트 · 기타는 빼고) */
 export type TargetKind = Extract<ScheduleKind, "blog" | "cafe" | "instagram" | "place" | "homepage" | "shoot">;
 
-/** 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 하나 (순위 숫자는 마케팅 프로그램 연동 전이라 두지 않음) */
+/** 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 하나 (순위 숫자는 여기 두지 않고 마케팅 프로그램 자료에서 붙임 — TopRank) */
 export type TopKeyword = { keyword: string; surface: RankSurface };
+
+/** 상단 노출 검색어의 마케팅 프로그램 순위 — rank null 이면 확인한 범위 안에 없음(순위 밖), at 은 확인한 ISO 시각 */
+export type TopRank = { rank: number | null; at: string };
 
 /** 하람이 웨딩홀마다 넣는 마케팅 일정 하나 — 웨딩홀 화면에 그대로 보입니다(내부 메모 칸은 두지 않음) */
 export type ScheduleItem = {

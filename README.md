@@ -62,7 +62,7 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
 - 하람 관리 화면 (`app/(platform)/dashboard/(admin)/`) — 웨딩홀 화면과 같은 흰 바탕
   - 웨딩홀 `/dashboard/halls`: 확인할 일(웨딩홀이 등록한 링크 · 7일 안 공개할 리포트), 웨딩홀 카드(로그인 상태 · 마지막 로그인 · 숫자 자료), 웨딩홀 추가 `/dashboard/halls/new`
   - 웨딩홀 한 곳 `/dashboard/halls/<웨딩홀>` — 탭: 요약 · 계정 · 계약 `/account` · 화면 구성 `/screen` · 채널 `/channels` · 키워드 `/keywords` · 리포트 `/reports` · 일정 `/schedule`
-    - 계정 · 계약: 이름 · 지역 · 계약 서비스 · 기간 · 담당자(전화) · 순위 프로그램 광고주 번호, 로고 올리기, 아이디 · 비밀번호 바꾸기(바꾸면 그 전 로그인은 끊김), 로그인 중지 · 다시 열기, 모든 기기에서 로그아웃, 하람만 보는 칸(계약 금액 · 내부 메모), 웨딩홀 지우기(자료 · 파일 · 일정까지)
+    - 계정 · 계약: 이름 · 지역 · 계약 서비스 · 기간 · 담당자(전화) · 마케팅 프로그램 광고주(프로그램 자료를 읽으면 이름으로 고름), 로고 올리기, 아이디 · 비밀번호 바꾸기(바꾸면 그 전 로그인은 끊김), 로그인 중지 · 다시 열기, 모든 기기에서 로그아웃, 하람만 보는 칸(계약 금액 · 내부 메모), 웨딩홀 지우기(자료 · 파일 · 일정까지)
     - 채널: 넣기 · 고치기 · 순서 · 확인 완료 · 지우기, 블로그 · 플레이스 · 인스타그램 숫자 직접 입력(홈페이지 숫자는 방문 자료에서 계산)
     - 키워드: 여러 개 한 번에 넣기, 줄마다 이름 · 확인 영역 · 대표 영역 · 월 검색량 · 보이기 · 순서 · 지우기
     - 리포트: 대상 달 · 공개일 · 공개 전 '준비 중' 표시 · 요약 · 핵심 숫자 4개 · PDF(25MB까지) 또는 링크, 지금 공개
@@ -91,6 +91,9 @@ npm run indexnow -- /about /services   # 바뀐 페이지만
 - 파일: 자료 모양 `lib/platform/types.ts` · 저장 `lib/platform/store.ts` · 화면용 자료 `lib/platform/data.ts` · 샘플 · 처음 값 `lib/platform/sample.ts` · 화면 구성 기본값 `lib/platform/settings.ts` · 계정 `lib/platform/accounts.ts` · 비밀번호 `lib/platform/password.ts` · 올린 파일 `lib/platform/files.ts` · 하람 저장 처리 `lib/platform/admin-actions.ts` · 웨딩홀 링크 등록 `lib/platform/hall-actions.ts`
   - 웨딩홀 화면: 틀 `components/hall/HallShell.tsx` · 조각 `components/hall/ui.tsx` · 실시간 `components/hall/live.tsx` · 스타일 `app/(platform)/hall.css` · `analytics.css` · `schedule.css`
   - 하람 관리 화면: 틀 `components/admin/AdminShell.tsx` · 조각 `components/admin/ui.tsx` · 폼 `components/admin/AdminForm.tsx` · 일정 `components/admin/AdminSchedule.tsx` · 스타일 `app/(platform)/admin.css`
+- 마케팅 프로그램 순위 (개요 상단 노출): PC 순위 프로그램(ranktracker)이 서버의 `/monitor`(haram-marketing-monitor)로 보낸 마지막 자료(`snapshot.json`)를 읽기 전용으로 붙여 읽습니다(`docker-compose.override.yml` · 환경변수 `TRACKER_SNAPSHOT_FILE` · `lib/platform/tracker.ts`).
+  - 하람 관리의 계정 · 계약에서 '마케팅 프로그램 광고주'를 고른 웨딩홀만, 상단 노출 검색어마다 결과 글 종류에 맞는 순위(블로그 글이면 블로그 탭)와 확인 시각이 붙습니다. 고르지 않았거나 자료를 못 읽으면 '연동 전'.
+  - 순위는 PC가 보내는 `keywords[].current`(그 검색어의 마지막 확인 값)이고, 확인한 지 7일이 넘은 순위는 내립니다.
 - 아직 연결하지 않은 것: 실제 숫자 — `lib/platform/data.ts` 의 함수만 바꾸면 화면은 그대로입니다.
   - 키워드 순위 · 월 검색량: PC 순위 프로그램(ranktracker)이 광고주별로 모은 자료를 서버로 동기화 (`Hall.trackerClientId` 로 웨딩홀과 광고주 연결)
   - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)

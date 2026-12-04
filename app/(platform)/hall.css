@@ -2034,8 +2034,8 @@ html:has(.hp) body::after {
 }
 
 /* 개요: 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 (components/hall/top.tsx).
-   옅은 그레이지 카드 · 쿨 차콜 글자. 왼쪽 검색 화면 그림(검색창 · 맨 위 이 글 · 흐린 줄), 오른쪽 제목 · 순위 연동 전 · 검색어 · 결과 보기.
-   순위 숫자 대신 '맨 위에 있는 모습'으로 보여 줌. 좁은 화면은 제목 → 그림 → 검색어 → 결과 보기 */
+   옅은 그레이지 카드 · 쿨 차콜 글자. 왼쪽 검색 화면 그림(검색창 · 맨 위 이 글 · 흐린 줄), 오른쪽 제목 · 순위 확인 시각 · 검색어(순위) · 결과 보기.
+   순위는 마케팅 프로그램과 연결한 웨딩홀만 (연결 전이면 오른쪽 위 '연동 전'). 좁은 화면은 제목 → 그림 → 검색어 → 결과 보기 */
 .hp-tops {
   display: grid;
   gap: 16px;
@@ -2181,7 +2181,7 @@ html:has(.hp) body::after {
 }
 .hp-top-keys a {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 10px;
   min-height: 54px;
@@ -2207,6 +2207,27 @@ html:has(.hp) body::after {
 .hp-top-keys a:hover strong {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* 검색어 옆 순위 — 마케팅 프로그램 자료 (영역 이름 · 숫자). 순위가 없는 줄도 빈 칸을 남겨 오른쪽 끝을 맞춤 */
+.hp-top-keys .hp-top-rank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.hp-top-keys .hp-top-rank .hp-rank {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--top-ink);
+}
+.hp-top-keys .hp-top-rank .hp-rank small {
+  font-size: 13px;
+  font-weight: 700;
+}
+.hp-top-keys .hp-top-rank .hp-rank-out {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--top-ink);
 }
 .hp-top-go.lc.lc {
   grid-area: go;
@@ -2260,6 +2281,33 @@ html:has(.hp) body::after {
   }
   .hp-top-go.lc.lc {
     margin-top: 18px;
+  }
+}
+@media (max-width: 479px) {
+  /* 검색어가 잘리지 않게 — '네이버 통합검색'은 검색어 아래 줄, 순위 · 새 창 표시는 두 줄 가운데 */
+  .hp-top-keys a {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "icon key rank out"
+      ". where rank out";
+    gap: 2px 10px;
+    padding: 10px 0;
+  }
+  .hp-top-keys .hp-top-key-icon {
+    grid-area: icon;
+  }
+  .hp-top-keys strong {
+    grid-area: key;
+  }
+  .hp-top-keys .hp-top-rank {
+    grid-area: rank;
+  }
+  .hp-top-keys .hp-top-where {
+    grid-area: where;
+    font-size: 12px;
+  }
+  .hp-top-keys .hp-top-out {
+    grid-area: out;
   }
 }
 

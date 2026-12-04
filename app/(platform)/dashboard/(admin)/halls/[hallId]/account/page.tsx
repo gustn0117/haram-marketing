@@ -22,10 +22,11 @@ import { requireAdmin } from "@/lib/platform/dal";
 import { stampLabel } from "@/lib/platform/format";
 import { makePassword } from "@/lib/platform/password";
 import { readPlatformData } from "@/lib/platform/store";
+import { listTrackerClients } from "@/lib/platform/tracker";
 
 export const metadata: Metadata = { title: "계정 · 계약" };
 
-/* 웨딩홀 계정 · 계약 — 기본 정보(CRM · ERP 주소 포함) · 담당 매니저(웨딩홀 화면 카드, 사진 포함) · 로고 ·
+/* 웨딩홀 계정 · 계약 — 기본 정보(CRM · ERP 주소 · 마케팅 프로그램 광고주 포함) · 담당 매니저(웨딩홀 화면 카드, 사진 포함) · 로고 ·
    로그인(아이디 · 비밀번호 · 사용/중지 · 모든 기기 로그아웃) · 하람만 보는 칸 · 웨딩홀 지우기 */
 export default async function HallAccountPage({
   params,
@@ -35,7 +36,7 @@ export default async function HallAccountPage({
   searchParams: Promise<{ notice?: string | string[] }>;
 }) {
   await requireAdmin();
-  const [{ hallId }, query, data] = await Promise.all([params, searchParams, readPlatformData()]);
+  const [{ hallId }, query, data, trackerClients] = await Promise.all([params, searchParams, readPlatformData(), listTrackerClients()]);
   const hall = data.halls.find((item) => item.id === hallId);
   if (!hall) notFound();
   const active = hall.status === "active";
@@ -75,16 +76,32 @@ export default async function HallAccountPage({
                 spellCheck={false}
               />
             </Field>
-            <Field label="마케팅 프로그램 광고주 번호" htmlFor="a-tracker">
-              <input
-                id="a-tracker"
-                className="hp-input"
-                name="trackerClientId"
-                inputMode="numeric"
-                defaultValue={hall.trackerClientId ?? ""}
-                placeholder="연동 전"
-              />
-            </Field>
+            {trackerClients ? (
+              <Field label="마케팅 프로그램 광고주" htmlFor="a-tracker">
+                <select id="a-tracker" className="hp-input" name="trackerClientId" defaultValue={hall.trackerClientId ? String(hall.trackerClientId) : ""}>
+                  <option value="">연결 안 함</option>
+                  {trackerClients.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      {client.name} ({client.id})
+                    </option>
+                  ))}
+                  {hall.trackerClientId && !trackerClients.some((client) => client.id === hall.trackerClientId) ? (
+                    <option value={hall.trackerClientId}>{hall.trackerClientId}번 (프로그램에 없음)</option>
+                  ) : null}
+                </select>
+              </Field>
+            ) : (
+              <Field label="마케팅 프로그램 광고주 번호" htmlFor="a-tracker">
+                <input
+                  id="a-tracker"
+                  className="hp-input"
+                  name="trackerClientId"
+                  inputMode="numeric"
+                  defaultValue={hall.trackerClientId ?? ""}
+                  placeholder="연동 전"
+                />
+              </Field>
+            )}
           </div>
         </AdminForm>
       </Panel>

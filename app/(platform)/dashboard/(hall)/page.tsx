@@ -39,6 +39,7 @@ import {
   getReports,
   getSettings,
   getHallRecord,
+  getTopRanks,
   getTopResults,
   getTraffic,
   hasNumbers,
@@ -62,7 +63,7 @@ const KEYWORD_TABS = [
 /** 'YYYY-MM' → '10월' */
 const monthOnly = (month: string) => `${Number(month.split("-")[1])}월`;
 
-/* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 상단 노출(최근 30일 안에 확인한 결과 글, 순위는 연동 전) ·
+/* 웨딩홀 첫 화면 — 인사 · 공지 · 실시간 한 줄(5초마다) · 상단 노출(최근 30일 안에 확인한 결과 글, 마케팅 프로그램과 연결하면 검색어마다 순위) ·
    요약 배너(방문 · 키워드 · 리포트) · 내 채널 바로가기 ·
    이번 달 진행(월 목표 대비 완료) · 이번 달 마케팅 일정(지난 일정 · 완료 포함, 날짜순, 결과 링크) · 키워드 순위 요약 표 ·
    홈페이지 방문(이전 30일과 비교) · 채널 · 담당 매니저 · 자료 기준 시각.
@@ -71,7 +72,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const { hallId, preview } = await requireHall();
   const today = todayKst();
   const thisMonth = monthOf(today);
-  const [hall, settings, channels, keywords, reports, freshness, monthPlan, progress, live, notices, phone, tops, query] = await Promise.all([
+  const [hall, settings, channels, keywords, reports, freshness, monthPlan, progress, live, notices, phone, tops, topRanks, query] = await Promise.all([
     getHall(hallId),
     getSettings(hallId),
     getChannels(hallId),
@@ -84,6 +85,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     getNotices(hallId),
     getContactPhone(hallId),
     getTopResults(hallId),
+    getTopRanks(hallId),
     searchParams,
   ]);
   if (!hall) notFound();
@@ -188,7 +190,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       {tops.length ? (
         <section className="hp-tops" aria-label="상단 노출">
           {tops.map((item) => (
-            <TopCard key={item.id} item={item} tools={edit ? <ScheduleItemTools hall={edit.ref} item={item} back="/dashboard" /> : undefined} />
+            <TopCard
+              key={item.id}
+              item={item}
+              ranks={topRanks}
+              tools={edit ? <ScheduleItemTools hall={edit.ref} item={item} back="/dashboard" /> : undefined}
+            />
           ))}
         </section>
       ) : null}
