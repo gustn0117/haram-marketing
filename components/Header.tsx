@@ -6,10 +6,9 @@ import { useEffect, useState } from "react";
 import { company, navLinks, dropdownMenus } from "@/lib/content";
 import { Menu, Close } from "@/components/icons";
 import { ClientGate } from "@/components/client/ClientGate";
-import HaramMark from "@/components/hall/HaramMark";
 
-/* 홈페이지 머리말 — 웨딩홀 플랫폼과 같은 모양 (스타일: app/(site)/site.css .hs-header · .hs-mbar · .hs-drawer)
-   PC(1024px 이상): 로고(HR 모노그램 + 하람마케팅 + 웨딩홀 마케팅) · 메뉴(마우스를 올리면 하위 목록) · 고객 전용 · 로그인 · 무료 진단
+/* 홈페이지 머리말 — 예전 흰 톤 머리말 분위기 (스타일: app/(site)/site.css .hs-header · .hs-mbar · .hs-drawer)
+   PC(1024px 이상): 글자 로고(하람마케팅 | HARAM MARKETING) · 가는 메뉴(마우스를 올리면 하위 목록) · 고객 전용 · 로그인 · 선 버튼 '무료 진단'
    좁은 화면: 위 막대(로고 · 고객 전용 · 메뉴 버튼) + 전체 메뉴 */
 
 function isActive(pathname: string, href: string) {
@@ -18,10 +17,11 @@ function isActive(pathname: string, href: string) {
 
 function Logo({ small = false }: { small?: boolean }) {
   return (
-    <Link href="/" className="hs-logo" aria-label={`${company.nameKo} 홈`}>
-      <HaramMark className={small ? "hs-mark is-sm" : "hs-mark"} eager />
+    <Link href="/" className={`hs-logo${small ? " is-sm" : ""}`} aria-label={`${company.nameKo} 홈`}>
       <span className="hs-logo-name">{company.nameKo}</span>
-      {small ? null : <span className="hs-logo-tag">웨딩홀 마케팅</span>}
+      <span className="hs-logo-tag" aria-hidden="true">
+        {company.nameEn}
+      </span>
     </Link>
   );
 }
@@ -85,7 +85,7 @@ export function SiteHeader() {
             <Link href="/login" className="hs-header-link">
               로그인
             </Link>
-            <Link href="/contact" className="hs-btn is-dark is-sm">
+            <Link href="/contact" className="hs-btn is-line is-sm">
               무료 진단
             </Link>
           </div>

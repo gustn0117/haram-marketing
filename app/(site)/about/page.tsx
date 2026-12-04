@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 /* 운영 채널 카드 위 이미지 자리 (lib/site-images.ts) — equipment 순서와 같음 */
 const CHANNEL_IMAGES = ["about-channel-search", "about-channel-social"];
 
-/* 회사소개 — 웨딩홀 플랫폼식: 페이지 제목 · 대표 문구 판 + 이미지 자리 · 회사 정보 줄 · 기준 · 강점 · 채널 · 일하는 방식 · 자주 묻는 질문
+/* 회사소개 — 예전 흰 톤 분위기(가는 제목 · 선만 있는 상자): 페이지 제목 · 대표 문구 + 이미지 자리 · 회사 정보 줄 · 기준 · 강점 · 채널 · 일하는 방식 · 자주 묻는 질문
    구역 id(philosophy · strengths · equipment · values · faq)는 머리말 '회사소개' 하위 메뉴(lib/content.ts aboutMenu)가 가리킴 */
 export default function AboutPage() {
   return (
@@ -73,7 +73,7 @@ export default function AboutPage() {
         <SectionHead id="hs-strengths" title="핵심 강점" />
         <div className="hs-grid is-4">
           {strengths.map((item) => (
-            <article key={item.id} className="hs-box is-fill">
+            <article key={item.id} className="hs-box">
               <span className="hs-icon">
                 <StrengthIcon id={item.id} aria-hidden="true" />
               </span>
