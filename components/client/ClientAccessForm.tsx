@@ -5,21 +5,20 @@ import { safeClientPath } from "@/lib/client-access-shared";
 import { ButtonCta, CtaRow } from "@/components/LineCta";
 import "./client-access.css";
 
-/* 고객 전용 비밀번호 폼 — 헤더의 비밀번호 창과, 잠긴 주소로 바로 들어왔을 때의 잠금 화면이 함께 씀.
+/* 고객 전용 비밀번호 폼 — 잠긴 주소(/quote · /client · /documents)로 바로 들어왔을 때의 잠금 화면(LockedPanel)에서 씀.
+   홈페이지 머리말의 비밀번호 창은 없앰(2026-12-04) — 하람은 하람 관리 화면의 '고객 전용'으로 비밀번호 없이 들어감.
    확인은 서버(/api/client-access)가 하고, 맞으면 열람 쿠키를 받은 뒤 next 주소로 이동합니다. */
 export default function ClientAccessForm({
   next,
   onClose,
   closeLabel = "닫기",
-  asDialog = false,
   variant = "panel",
 }: {
   /** 이동할 주소 — "current" 면 지금 보던 고객 전용 주소 */
   next: string;
   onClose?: () => void;
   closeLabel?: string;
-  asDialog?: boolean;
-  /** panel = 카드(헤더의 비밀번호 창) · plain = 바탕 없이(로그인 화면) */
+  /** panel = 카드 · plain = 바탕 없이(잠금 화면) */
   variant?: "panel" | "plain";
 }) {
   const [value, setValue] = useState("");
@@ -53,7 +52,6 @@ export default function ClientAccessForm({
     <form
       className={`ca-panel${variant === "plain" ? " is-plain" : ""}${status === "wrong" ? " is-wrong" : ""}`}
       onSubmit={submit}
-      {...(asDialog ? { role: "dialog", "aria-modal": true } : {})}
       aria-labelledby="ca-title"
       aria-describedby="ca-desc"
     >

@@ -1543,7 +1543,6 @@ textarea.hs-input {
   .hs-mbar-tel {
     margin-right: 2px;
   }
-  .hs-mbar .ca-trigger,
   .hs-mbar .hs-icon-btn {
     flex: none;
   }
@@ -1854,15 +1853,14 @@ textarea.hs-input {
     margin-top: 48px;
   }
 }
-/* 좁은 휴대폰 — 위 막대(로고 | TEL 번호 · 자물쇠 · 메뉴)가 한 줄에 들어가게: 419px 이하는 'TEL' 글자를 빼고 번호만,
-   359px 이하는 로고 영문 줄 · 세로선도 뺌 (읽기 프로그램에는 '전화' 가 그대로 읽힘 — components/LineCta PhoneCta) */
-@media (max-width: 419px) {
+/* 좁은 휴대폰 — 위 막대(로고 | TEL 번호 · 메뉴)가 한 줄에 들어가게: 359px 이하는 'TEL' 글자를 빼고 번호만,
+   339px 이하는 세로선도 뺌 (읽기 프로그램에는 '전화' 가 그대로 읽힘 — components/LineCta PhoneCta) */
+@media (max-width: 359px) {
   .hs-mbar .lc-tel-label {
     display: none;
   }
 }
-@media (max-width: 359px) {
-  .hs-mbar .hs-logo-tag,
+@media (max-width: 339px) {
   .hs-mbar .hs-header-sep {
     display: none;
   }

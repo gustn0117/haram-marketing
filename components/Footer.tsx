@@ -4,7 +4,7 @@ import { tel } from "@/components/site/parts";
 
 /* 홈페이지 꼬리말 — 배치는 하온(haonlabs.com) 꼬리말, 겉모양은 예전 흰 톤 그대로 (스타일: app/(site)/site.css .hs-footer)
    왼쪽: 글자 로고 · 한 줄 소개 · 회사 정보 표(대표 · 연락처 · 운영 · 주소)
-   오른쪽: 서비스 · 회사 · 고객 세 줄 목록, 아래 © 한 줄
+   오른쪽: 서비스 · 회사 · 고객 세 줄 목록, 아래 © 한 줄 ('고객 전용' 링크는 두지 않음 — 하람 관리 화면에서만 들어감)
    이용약관 · 개인정보처리방침 페이지는 아직 없어 링크를 두지 않음 */
 const COMPANY_LINKS = [
   { href: "/about", label: "회사소개" },
@@ -16,7 +16,6 @@ const COMPANY_LINKS = [
 const CLIENT_LINKS = [
   { href: "/contact", label: "무료 진단 신청" },
   { href: "/login", label: "웨딩홀 로그인" },
-  { href: "/quote", label: "고객 전용" },
 ];
 
 export function Footer() {

@@ -6,11 +6,12 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode, type S
 import HaramMark from "@/components/hall/HaramMark";
 import { ButtonCta, CtaRow, TextCta } from "@/components/LineCta";
 import { IconCalendar, IconChevron, IconHalls, IconNotice, IconSliders } from "@/components/hall/icons";
-import { logout } from "@/lib/platform/actions";
+import { logout, openClientArea } from "@/lib/platform/actions";
 
 /* 하람 관리 화면 틀 — 웨딩홀 화면(components/hall/HallShell.tsx)과 같은 흰 바탕 · 같은 머리 · 같은 메뉴 줄.
    메뉴: 웨딩홀(목록 · 웨딩홀마다 계정 · 화면 구성 · 채널 · 키워드 · 리포트 · 일정) · 전체 일정 · 공지 · 설정.
-   좁은 화면(767px 이하)은 아래 탭바. 스타일: app/(platform)/hall.css + admin.css */
+   좁은 화면(767px 이하)은 아래 탭바. 스타일: app/(platform)/hall.css + admin.css
+   '고객 전용'(견적서)은 여기서만 들어감 — 맨 위 작은 줄, 휴대폰은 계정 메뉴(맨 위 줄이 숨으므로). 누르면 lib/platform/actions.ts openClientArea */
 
 type NavItem = { href: string; label: string; short: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
 
@@ -60,6 +61,9 @@ export default function AdminShell({ footer, children }: { footer: ReactNode; ch
           <Link href="/admin" className="hp-util-item">
             문의 관리
           </Link>
+          <form action={openClientArea} className="hp-util-item">
+            <button type="submit">고객 전용</button>
+          </form>
           <form action={logout} className="hp-util-item">
             <button type="submit">로그아웃</button>
           </form>
@@ -101,6 +105,11 @@ export default function AdminShell({ footer, children }: { footer: ReactNode; ch
                       <span>관리자 계정 haram</span>
                     </div>
                   </div>
+                  <form action={openClientArea} className="ad-account-open">
+                    <ButtonCta type="submit" kind="secondary">
+                      고객 전용
+                    </ButtonCta>
+                  </form>
                   <CtaRow stack={false} className="hp-account-actions">
                     <TextCta href="/dashboard/settings" kind="secondary">
                       비밀번호 · 기본값 설정

@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { company, navLinks, dropdownMenus } from "@/lib/content";
 import { Menu, Close } from "@/components/icons";
-import { ClientGate } from "@/components/client/ClientGate";
 import { PhoneCta, TextCta } from "@/components/LineCta";
 
 /* 홈페이지 머리말 — 배치는 하온(haonlabs.com) 머리말, 겉모양은 예전 흰 톤 그대로 (스타일: app/(site)/site.css .hs-header · .hs-mbar · .hs-drawer)
    PC(1024px 이상): 왼쪽 글자 로고(하람마케팅 | HARAM MARKETING) · 가운데 가는 메뉴(마우스를 올리면 하위 목록)
-                   · 오른쪽 고객 전용 · 로그인 | TEL 번호(components/LineCta PhoneCta — 사이트 번호 company.phone)
-   좁은 화면: 위 막대(로고 | TEL 번호 · 고객 전용 · 메뉴 버튼) + 전체 메뉴(무료 진단 신청 · 웨딩홀 로그인) */
+                   · 오른쪽 로그인 | TEL 번호(components/LineCta PhoneCta — 사이트 번호 company.phone)
+   좁은 화면: 위 막대(로고 | TEL 번호 · 메뉴 버튼) + 전체 메뉴(무료 진단 신청 · 웨딩홀 로그인)
+   '고객 전용'(견적서) 버튼은 두지 않음 — 하람 관리 화면에서만 들어감(components/admin/AdminShell.tsx, 2026-12-04 사용자 지시).
+   고객에게 보낸 주소(/quote)로 바로 오면 잠금 화면(/locked)에서 비밀번호를 넣고 들어옴 */
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -82,8 +83,7 @@ export function SiteHeader() {
             })}
           </nav>
           <div className="hs-header-end">
-            <ClientGate />
-            {/* 계약한 웨딩홀 로그인 — 웨딩홀 플랫폼(app/(platform)) */}
+            {/* 계약한 웨딩홀 · 하람 관리자 로그인 — 웨딩홀 플랫폼(app/(platform)) */}
             <Link href="/login" className="hs-header-link">
               로그인
             </Link>
@@ -97,7 +97,6 @@ export function SiteHeader() {
         <Logo small />
         <span className="hs-header-sep" aria-hidden="true" />
         <PhoneCta size="sm" className="hs-mbar-tel" />
-        <ClientGate variant="icon" />
         <button
           type="button"
           className="hs-icon-btn"

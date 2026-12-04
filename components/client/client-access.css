@@ -1,11 +1,6 @@
-/* 고객 전용 — 헤더 버튼 · 비밀번호 창 · 로그인 화면 (사이트 흰 톤: 흰 바탕 · 쿨 차콜 + 그레이지) */
+/* 고객 전용 — 잠금 화면 · 비밀번호 폼 (사이트 흰 톤: 흰 바탕 · 쿨 차콜 + 그레이지)
+   홈페이지 머리말의 '고객 전용' 버튼과 비밀번호 창(예전 ClientGate · .ca-trigger · .ca-veil)은 없앰 — 하람 관리 화면에서만 들어감(2026-12-04) */
 
-.ca-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--color-muted); font: inherit; font-size: 0.875rem; cursor: pointer; transition: color .4s; }
-.ca-trigger:hover { color: var(--color-paper); }
-.ca-trigger svg { flex-shrink: 0; }
-.ca-trigger.is-icon { justify-content: center; width: 40px; height: 40px; color: var(--color-paper); }
-
-.ca-veil { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(246, 245, 242, .78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: ca-fade .22s ease-out; }
 .ca-panel { width: min(440px, 100%); padding: 40px 36px 30px; border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-paper); box-shadow: 0 40px 90px -44px rgba(22, 22, 26, .35); }
 .ca-panel.is-plain { width: min(400px, 100%); padding: 0; border: 0; background: transparent; box-shadow: none; }
 .ca-brand { display: block; font-size: 11px; letter-spacing: .32em; color: var(--color-gold); }
@@ -39,7 +34,6 @@
 .ca-login-shot.is-phone .mk { left: 0; bottom: -170px; transform: scale(.6); transform-origin: bottom left; }
 .ca-login-form { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 56px clamp(24px, 6vw, 96px); }
 
-@keyframes ca-fade { from { opacity: 0; } }
 @keyframes ca-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @media (max-width: 900px) {
   .ca-login { grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -55,5 +49,5 @@
   .ca-panel.is-plain { padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ca-veil, .ca-panel.is-wrong .ca-field { animation: none; }
+  .ca-panel.is-wrong .ca-field { animation: none; }
 }

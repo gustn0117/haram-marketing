@@ -1453,3 +1453,16 @@ textarea.hp-input {
     flex-basis: 100%;
   }
 }
+
+/* 계정 메뉴의 '고객 전용'(견적서 열기, components/admin/AdminShell.tsx) — 맨 위 작은 줄(.hp-util)이 숨는 휴대폰(767px 이하)에서만.
+   넓은 화면은 맨 위 작은 줄에 같은 버튼이 있음 */
+.ad-account-open {
+  display: none;
+}
+@media (max-width: 767px) {
+  .ad-account-open {
+    display: block;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hp-line);
+  }
+}

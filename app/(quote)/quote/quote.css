@@ -5,7 +5,6 @@
    · 색은 [data-theme] 하나로 정합니다. 서비스 바탕 그라데이션(3D 아이콘 색)은 components/client/service-backgrounds.css
    · 사진 자리는 빗금(.wq-hatch). 예시 화면 속 사진도 빗금으로 바꿉니다
    사이트 스타일(globals.css)과 겹치지 않게 이름은 모두 .wq- / --wq- 로 시작합니다.
-   '고객 전용' 자물쇠는 사이트의 ClientGate(.ca-trigger) 를 그대로 씁니다.
    ───────────────────────────────────────────────────────────── */
 
 body:has(.wq) { background: #fff; }
