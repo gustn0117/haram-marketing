@@ -405,7 +405,7 @@
   color: var(--hs-mute);
 }
 
-/* ── 첫 화면 — 하온식: 화면 폭 가득 대표 이미지 자리(.hs-hero-bg, SiteImage fill) 위에 가운데 가는 큰 제목 · 소개 · 버튼 ──
+/* ── 첫 화면 — 하온식: 화면 폭 가득 대표 이미지 자리(.hs-hero-bg, SiteImage fill) 위에 가운데 가는 큰 HARAM MARKETING · 작은 한 줄 · 버튼 ──
    글자 뒤 흰 안개(::before)는 사진이 들어와도 가는 차콜 글자가 읽히게 하는 것 — 사진 톤에 맞춰 알파 값만 조절 */
 .hs-hero {
   position: relative;
@@ -433,22 +433,31 @@
   pointer-events: none;
 }
 .hs-hero-copy {
-  max-width: 780px;
+  max-width: 880px;
   margin: 0 auto;
   text-align: center;
 }
-.hs-hero h1 {
-  font-size: clamp(34px, 5.4vw, 60px);
+/* 제목(h1) = 큰 영문 이름 + 밑에 작은 한 줄. 넓은 화면은 영문 한 줄, 휴대폰은 HARAM / MARKETING 두 줄 */
+.hs-hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
   font-weight: 300;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
 }
-.hs-hero-lead {
-  max-width: 640px;
-  margin: 28px auto 0;
+.hs-hero-brand {
+  /* 넓힌 자간이 줄 끝 글자 뒤에도 붙어 가운데가 왼쪽으로 쏠리는 만큼 왼쪽 여백으로 맞춤 */
+  padding-left: 0.12em;
+  font-size: clamp(36px, 5.2vw, 64px);
+  line-height: 1.12;
+  letter-spacing: 0.12em;
+  text-wrap: balance;
+}
+.hs-hero-tagline {
   font-size: 17px;
-  font-weight: 300;
-  line-height: 1.8;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
   color: var(--hs-sub);
 }
 .hs-hero-actions {
@@ -1684,9 +1693,11 @@ textarea.hs-input {
       rgba(255, 255, 255, 0) 100%
     );
   }
-  .hs-hero-lead {
-    margin-top: 22px;
-    font-size: 15.5px;
+  .hs-hero-title {
+    gap: 16px;
+  }
+  .hs-hero-tagline {
+    font-size: 15px;
   }
   .hs-hero-actions {
     margin-top: 28px;

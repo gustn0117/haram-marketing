@@ -7,7 +7,8 @@ import { ServiceIcon } from "@/components/ServiceIcons";
 import { CtaRow, TextCta } from "@/components/LineCta";
 
 /* 홈 — 배치는 하온(haonlabs.com) 홈, 겉모양은 예전 흰 톤 미니멀 그대로(가는 제목 · 머리카락 선 · 그레이지)
-   1) 첫 화면: 화면 폭 가득 대표 이미지 자리(lib/site-images.ts 'home-hero') 위에 가운데 제목 · 소개 · 버튼
+   1) 첫 화면: 화면 폭 가득 대표 이미지 자리(lib/site-images.ts 'home-hero') 위에 가운데 큰 HARAM MARKETING · 그 밑 작은 한 줄(company.tagline) · 버튼
+      소개 문장은 두지 않음(2026-12-04 사용자 지시)
    2) 가운데 한 줄 + 영문 한 줄, 아래 서비스 9가지 동그라미 바로가기
    3) 서비스 그림 칸 — 마케팅 대행 4칸 한 줄, 제작·개발은 큰 칸 1 + 작은 칸 4(하온 '최근 작업물' 모자이크)
       그림은 서비스 상세와 같은 이미지 자리(service-<id>)
@@ -25,8 +26,13 @@ export default function HomePage() {
         <SiteImage slot="home-hero" fill className="hs-hero-bg" priority sizes="100vw" />
         <div className="hs-wrap">
           <div className="hs-hero-copy">
-            <h1 id="hs-hero-title">웨딩홀·웨딩업계 전문 마케팅</h1>
-            <p className="hs-hero-lead">{company.intro}</p>
+            {/* 큰 영문 이름 + 밑에 작은 한 줄 — 둘 다 h1 안이라 검색엔진은 '웨딩홀·웨딩업계 전문 마케팅'도 제목으로 읽음 */}
+            <h1 id="hs-hero-title" className="hs-hero-title">
+              <span className="hs-hero-brand" lang="en">
+                {company.nameEn}
+              </span>
+              <span className="hs-hero-tagline">{company.tagline}</span>
+            </h1>
             <CtaRow align="center" className="hs-hero-actions">
               <TextCta href="/contact" size="lg">
                 무료 진단 신청
