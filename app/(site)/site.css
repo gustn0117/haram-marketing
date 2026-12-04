@@ -6,6 +6,8 @@
      · 머리카락 선 rgba(22,22,26,.09) · 네모 모서리(2px) · 넓은 여백
      · 채운 판 · 색 그라데이션 그림 · 둥근 알약 · 굵은 검은 제목은 쓰지 않음
    구성(머리말 메뉴 · 위치 표시 · 구역 바로가기 · 묶음 · 표)만 플랫폼처럼 정리했습니다.
+   배치는 하온(haonlabs.com) 홈을 따름(2026-12-04) — 가운데 메뉴 머리말 | TEL, 화면 폭 첫 화면, 가운데 한 줄 + 동그라미 바로가기,
+   그림 칸 모자이크(큰 칸 1 + 작은 칸 4), 두 칸 구역, 화면 폭 상담 띠, 회사 정보 표가 있는 꼬리말. 겉모양 값은 위 그대로.
    누르는 것은 상자 없는 버튼(components/LineCta.tsx · components/LineCta.css 의 .lc) — 바탕 · 테두리 · 둥근 모서리로 감싸지 않음.
    이름은 모두 .hs- 로 시작합니다.
    ───────────────────────────────────────────────────────────── */
@@ -71,6 +73,10 @@
 .hs-main {
   flex: 1;
 }
+/* 가운데점(·)으로 이은 말이 줄 끝에서 끊기지 않게 — 예: 제작·개발 */
+.hs-nowrap {
+  white-space: nowrap;
+}
 
 /* 상자 없는 버튼은 공용 스타일 components/LineCta.css (루트 레이아웃에서 불러옴) — 여기서는 버튼 둘레 간격만 */
 
@@ -104,10 +110,14 @@
   backdrop-filter: blur(16px);
 }
 .hs-header-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 36px;
+  gap: 32px;
   height: 100%;
+}
+.hs-header-row > .hs-logo {
+  justify-self: start;
 }
 .hs-logo {
   display: inline-flex;
@@ -149,8 +159,7 @@
 .hs-nav {
   display: flex;
   align-items: center;
-  gap: 36px;
-  margin-left: auto;
+  gap: 44px;
 }
 .hs-nav-item {
   position: relative;
@@ -207,7 +216,15 @@
 .hs-header-end {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 22px;
+}
+/* 로그인 | TEL 사이 세로선 (하온 머리말의 '| TEL') */
+.hs-header-sep {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: var(--hs-line-2);
 }
 .hs-header-link {
   font-size: 13.5px;
@@ -364,6 +381,13 @@
 .hs-img img {
   object-fit: cover;
 }
+/* 부모를 가득 덮는 칸(SiteImage fill) — 첫 화면 바탕. 선 · 모서리 없음 */
+.hs-img.is-fill {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+}
 .hs-img.is-ph {
   background-image: repeating-linear-gradient(-45deg, rgba(22, 22, 26, 0.05) 0 1px, transparent 1px 12px);
 }
@@ -381,10 +405,32 @@
   color: var(--hs-mute);
 }
 
-/* ── 첫 화면 — 가운데 가는 큰 제목 · 소개 · 버튼, 아래 가로로 긴 대표 이미지 자리 ── */
+/* ── 첫 화면 — 하온식: 화면 폭 가득 대표 이미지 자리(.hs-hero-bg, SiteImage fill) 위에 가운데 가는 큰 제목 · 소개 · 버튼 ──
+   글자 뒤 흰 안개(::before)는 사진이 들어와도 가는 차콜 글자가 읽히게 하는 것 — 사진 톤에 맞춰 알파 값만 조절 */
 .hs-hero {
-  padding-top: 128px;
-  background: linear-gradient(180deg, var(--hs-band), #fff 520px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 620px;
+  padding: 104px 0 112px;
+  overflow: hidden;
+}
+.hs-hero-bg {
+  z-index: -2;
+}
+.hs-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 50% 62% at 50% 50%,
+    rgba(255, 255, 255, 0.94),
+    rgba(255, 255, 255, 0.72) 52%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
 }
 .hs-hero-copy {
   max-width: 780px;
@@ -408,8 +454,206 @@
 .hs-hero-actions {
   margin-top: 36px;
 }
-.hs-hero-visual {
-  margin-top: 88px;
+
+/* ── 한 줄 소개 + 동그라미 바로가기 — 하온 '한 곳에서' 줄 · 원형 아이콘 줄 배치 ──
+   동그라미는 채우지 않고 머리카락 선만 · 그레이지 선 아이콘. 마우스를 올리면 그레이지로 차고 아이콘이 흰색 */
+.hs-lineup {
+  margin-top: 120px;
+  text-align: center;
+}
+.hs-lineup h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.hs-eyebrow {
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--hs-accent);
+}
+.hs-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 36px;
+  margin-top: 64px;
+}
+.hs-quick li {
+  width: calc(100% / 9);
+  min-width: 0;
+}
+.hs-quick a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 0 4px;
+}
+.hs-quick-icon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--hs-line-2);
+  border-radius: 50%;
+  color: var(--hs-accent);
+  transition:
+    background-color 0.3s var(--hs-ease),
+    border-color 0.3s var(--hs-ease),
+    color 0.3s var(--hs-ease);
+}
+.hs-quick-icon svg {
+  width: 40px;
+  height: 40px;
+}
+/* 서비스 선 아이콘(components/ServiceIcons — 0.9px)을 큰 동그라미 안에서 조금 또렷하게 */
+.hs-quick-icon .ink {
+  stroke-width: 1.1;
+}
+.hs-quick-label {
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--hs-text);
+  transition: color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-quick a:hover .hs-quick-icon {
+    border-color: var(--hs-accent);
+    background: var(--hs-accent);
+    color: #fff;
+  }
+  .hs-quick a:hover .hs-quick-label {
+    color: var(--hs-accent);
+  }
+}
+
+/* ── 서비스 그림 칸 — 하온 '최근 작업물' 모자이크 배치. 상자 없이 이미지 자리 + 제목 · 영문 ──
+   마케팅 대행 4칸 한 줄(.hs-works), 제작·개발은 큰 칸 1 + 작은 칸 2×2(.hs-works-mosaic · .hs-works.is-sub)
+   이미지는 서비스 상세와 같은 자리(lib/site-images.ts service-<id>) */
+.hs-works {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 20px;
+}
+.hs-works.is-sub {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 20px;
+}
+.hs-works-mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px 20px;
+}
+.hs-work {
+  display: block;
+  color: var(--hs-text);
+}
+.hs-work .hs-img {
+  transition: border-color 0.3s;
+}
+.hs-work .hs-img img {
+  transition: transform 0.8s var(--hs-ease);
+}
+.hs-work-title {
+  margin-top: 18px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  transition: color 0.3s;
+}
+.hs-work-en {
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hs-mute);
+}
+.hs-work.is-lead .hs-work-title {
+  margin-top: 22px;
+  font-size: clamp(19px, 1.8vw, 22px);
+}
+.hs-work-desc {
+  max-width: 560px;
+  margin-top: 14px;
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--hs-sub);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-work:hover .hs-img {
+    border-color: var(--hs-line-2);
+  }
+  .hs-work:hover .hs-img img {
+    transform: scale(1.02);
+  }
+  .hs-work:hover .hs-work-title {
+    color: var(--hs-accent);
+  }
+}
+
+/* ── 두 칸 구역 — 하온 '자주 묻는 질문' 배치: 왼쪽 가는 제목 · 링크(화면을 따라 내려옴), 오른쪽 머리카락 선 사이 번호 줄 ── */
+.hs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 32px 96px;
+}
+.hs-split-head {
+  position: sticky;
+  top: calc(var(--hs-head-h) + 40px);
+}
+.hs-split-head h2 {
+  font-size: clamp(24px, 2.6vw, 31px);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.hs-split-head .hs-more {
+  display: flex;
+  width: fit-content;
+  margin-top: 18px;
+}
+.hs-rows {
+  border-top: 1px solid var(--hs-line);
+}
+.hs-rows li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--hs-line);
+}
+.hs-rows-no {
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--hs-accent-soft);
+}
+.hs-rows h3 {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.hs-rows p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--hs-sub);
 }
 
 /* ── 서비스 카드 — 흰 바탕 + 머리카락 선, 그레이지 선 아이콘 · 번호 · 가는 설명 ── */
@@ -710,13 +954,19 @@
   color: var(--hs-sub);
 }
 
-/* ── 마무리 상담 — 옅은 그레이지 띠, 가운데 ── */
+/* ── 상담 띠 — 하온 'GET IN TOUCH' 배치: 화면 폭 가득 옅은 그레이지 띠, 왼쪽 가는 제목 · 운영 시간, 오른쪽 상자 없는 버튼 ──
+   페이지 맨 끝(.hs-wrap 밖)에 두면 꼬리말이 띠에 바로 붙음(아래 :has 규칙) */
 .hs-cta {
-  margin-top: 128px;
-  padding: 88px 32px;
-  border-radius: var(--hs-r);
+  margin-top: 144px;
+  padding: 88px 0;
   background: var(--hs-band);
-  text-align: center;
+}
+.hs-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 64px;
 }
 .hs-cta h2 {
   font-size: clamp(26px, 3.4vw, 38px);
@@ -725,18 +975,14 @@
   letter-spacing: -0.025em;
 }
 .hs-cta-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 14px;
-  margin-top: 16px;
+  margin-top: 14px;
   font-size: 14px;
   font-weight: 300;
   color: var(--hs-sub);
 }
-.hs-cta-actions {
-  margin-top: 26px;
+.hs-main:has(> .hs-cta:last-child) + .hs-footer {
+  margin-top: 0;
+  border-top: 0;
 }
 
 /* ── 서비스 상세 ── */
@@ -1177,7 +1423,7 @@ textarea.hs-input {
   font-weight: 300;
 }
 
-/* ── 꼬리말 — 글자 로고 · 메뉴 · 연락처, 아래 회사 정보 ── */
+/* ── 꼬리말 — 하온 꼬리말 배치: 왼쪽 글자 로고 · 한 줄 소개 · 회사 정보 표, 오른쪽 서비스 · 회사 · 고객 목록, 아래 © 한 줄 ── */
 .hs-footer {
   margin-top: 144px;
   padding: 72px 0 40px;
@@ -1185,14 +1431,39 @@ textarea.hs-input {
 }
 .hs-footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  gap: 40px 32px;
 }
 .hs-footer-brand > p + p {
   margin-top: 16px;
   font-size: 13.5px;
   font-weight: 300;
   color: var(--hs-sub);
+}
+.hs-footer-info {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px 12px;
+  max-width: 380px;
+  margin-top: 26px;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.6;
+}
+.hs-footer-info dt {
+  color: var(--hs-mute);
+}
+.hs-footer-info dd {
+  color: var(--hs-sub);
+}
+.hs-footer-tel {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--hs-text);
+  transition: color 0.3s;
+}
+.hs-footer-tel:hover {
+  color: var(--hs-accent);
 }
 .hs-footer-col h2 {
   margin-bottom: 18px;
@@ -1229,16 +1500,6 @@ textarea.hs-input {
   font-weight: 300;
   color: var(--hs-mute);
 }
-.hs-footer-legal p {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.hs-footer-legal i {
-  width: 1px;
-  height: 10px;
-  background: var(--hs-line-2);
-}
 .hs-footer-legal p + p {
   font-size: 10.5px;
   letter-spacing: 0.3em;
@@ -1274,6 +1535,17 @@ textarea.hs-input {
   }
   .hs-mbar .hs-logo {
     margin-right: auto;
+  }
+  .hs-mbar .hs-header-sep {
+    height: 14px;
+    margin-right: 12px;
+  }
+  .hs-mbar-tel {
+    margin-right: 2px;
+  }
+  .hs-mbar .ca-trigger,
+  .hs-mbar .hs-icon-btn {
+    flex: none;
   }
   .hs-icon-btn {
     display: grid;
@@ -1375,10 +1647,26 @@ textarea.hs-input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hs-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .hs-footer-brand {
     grid-column: 1 / -1;
+  }
+  .hs-hero {
+    min-height: 560px;
+  }
+  .hs-quick li {
+    width: 20%;
+  }
+  .hs-works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hs-works-mosaic,
+  .hs-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hs-split-head {
+    position: static;
   }
 }
 @media (max-width: 767px) {
@@ -1386,7 +1674,16 @@ textarea.hs-input {
     --hs-gutter: 20px;
   }
   .hs-hero {
-    padding-top: 72px;
+    min-height: 0;
+    padding: 88px 0 96px;
+  }
+  .hs-hero::before {
+    background: radial-gradient(
+      ellipse 96% 66% at 50% 50%,
+      rgba(255, 255, 255, 0.94),
+      rgba(255, 255, 255, 0.76) 56%,
+      rgba(255, 255, 255, 0) 100%
+    );
   }
   .hs-hero-lead {
     margin-top: 22px;
@@ -1395,8 +1692,61 @@ textarea.hs-input {
   .hs-hero-actions {
     margin-top: 28px;
   }
-  .hs-hero-visual {
-    margin-top: 56px;
+  .hs-lineup {
+    margin-top: 88px;
+  }
+  .hs-eyebrow {
+    margin-top: 12px;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+  }
+  .hs-quick {
+    row-gap: 28px;
+    margin-top: 44px;
+  }
+  .hs-quick li {
+    width: calc(100% / 3);
+  }
+  .hs-quick a {
+    gap: 12px;
+  }
+  .hs-quick-icon {
+    width: 64px;
+    height: 64px;
+  }
+  .hs-quick-icon svg {
+    width: 32px;
+    height: 32px;
+  }
+  .hs-quick-label {
+    font-size: 12.5px;
+  }
+  .hs-works,
+  .hs-works.is-sub {
+    gap: 28px 14px;
+  }
+  .hs-work-title {
+    margin-top: 12px;
+    font-size: 14.5px;
+  }
+  .hs-work-en {
+    margin-top: 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+  }
+  .hs-work.is-lead .hs-work-title {
+    margin-top: 16px;
+  }
+  .hs-work-desc {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .hs-rows li {
+    grid-template-columns: 52px minmax(0, 1fr);
+    padding: 22px 0 24px;
+  }
+  .hs-rows-no {
+    font-size: 22px;
   }
   .hs-title {
     padding-top: 40px;
@@ -1480,8 +1830,8 @@ textarea.hs-input {
     padding-bottom: 44px;
   }
   .hs-cta {
-    margin-top: 88px;
-    padding: 56px 22px;
+    margin-top: 96px;
+    padding: 64px 0;
   }
   .hs-call {
     padding: 26px 22px 24px;
@@ -1495,13 +1845,26 @@ textarea.hs-input {
     padding-top: 56px;
   }
   .hs-footer-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 20px;
   }
   .hs-footer-legal {
     flex-direction: column;
     align-items: flex-start;
     margin-top: 48px;
+  }
+}
+/* 좁은 휴대폰 — 위 막대(로고 | TEL 번호 · 자물쇠 · 메뉴)가 한 줄에 들어가게: 419px 이하는 'TEL' 글자를 빼고 번호만,
+   359px 이하는 로고 영문 줄 · 세로선도 뺌 (읽기 프로그램에는 '전화' 가 그대로 읽힘 — components/LineCta PhoneCta) */
+@media (max-width: 419px) {
+  .hs-mbar .lc-tel-label {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .hs-mbar .hs-logo-tag,
+  .hs-mbar .hs-header-sep {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1510,7 +1873,8 @@ textarea.hs-input {
   .hs *::after {
     transition: none !important;
   }
-  .hs-card:hover {
+  .hs-card:hover,
+  .hs-work:hover .hs-img img {
     transform: none;
   }
 }

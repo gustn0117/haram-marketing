@@ -73,6 +73,8 @@ export type Service = {
   no: string;
   group: ServiceGroup;
   title: string;
+  /** 짧은 이름 — 홈 동그라미 바로가기 · 꼬리말 서비스 목록 */
+  short: string;
   tagline: string;
   description: string;
   overview: string[];
@@ -90,6 +92,7 @@ export const services: Service[] = [
     no: "01",
     group: "marketing",
     title: "인스타그램 관리 대행",
+    short: "인스타그램",
     tagline: "Instagram",
     description:
       "예식장 인스타그램 계정을 대신 운영합니다. 계정 기획, 피드·릴스 제작과 발행, DM 문의 응대 순서 정리를 맡습니다.",
@@ -121,6 +124,7 @@ export const services: Service[] = [
     no: "02",
     group: "marketing",
     title: "웨딩홀 블로그 관리 대행",
+    short: "블로그 관리",
     tagline: "Blog Management",
     description:
       "예식장 공식 블로그를 대신 운영합니다. 홀 소개, 시즌 프로모션, 실예식 소식을 정기적으로 발행합니다.",
@@ -152,6 +156,7 @@ export const services: Service[] = [
     no: "03",
     group: "marketing",
     title: "네이버 블로그·카페 포스팅",
+    short: "블로그·카페 포스팅",
     tagline: "Blog & Cafe Posting",
     description:
       "체험단 방문 후기와 네이버 블로그·웨딩 카페 포스팅을 진행합니다. 예비부부가 검색하는 키워드에 맞춰 글을 올립니다.",
@@ -184,6 +189,7 @@ export const services: Service[] = [
     no: "04",
     group: "marketing",
     title: "네이버 플레이스 마케팅",
+    short: "네이버 플레이스",
     tagline: "Naver Place",
     description:
       "예식장 네이버 플레이스를 관리합니다. 정보·사진·예약 버튼을 정비하고, 키워드에 맞춰 검색 노출을 관리합니다.",
@@ -218,6 +224,7 @@ export const services: Service[] = [
     no: "05",
     group: "build",
     title: "웨딩홀 CRM·ERP 전사 관리 프로그램",
+    short: "CRM·ERP",
     tagline: "CRM · ERP",
     description:
       "계약부터 예식 당일까지 예식 한 건을 한곳에서 관리하는 프로그램입니다. 신랑신부는 전용 페이지에서 예식 정보를 직접 입력합니다.",
@@ -249,6 +256,7 @@ export const services: Service[] = [
     no: "06",
     group: "build",
     title: "홈페이지 제작",
+    short: "홈페이지",
     tagline: "Website",
     description:
       "홀 소개, 실견적 안내, 상담 신청이 들어간 예식장 홈페이지를 만듭니다. 모바일 화면, 검색엔진 등록, 오픈 후 유지보수까지 맡습니다.",
@@ -280,6 +288,7 @@ export const services: Service[] = [
     no: "07",
     group: "build",
     title: "랜딩페이지 제작",
+    short: "랜딩페이지",
     tagline: "Landing Page",
     description:
       "웨딩박람회, 웨딩홀 이벤트, 시즌 프로모션을 알리는 한 장짜리 페이지를 만듭니다. 혜택 안내와 상담 신청을 한 화면에 담습니다.",
@@ -311,6 +320,7 @@ export const services: Service[] = [
     no: "08",
     group: "build",
     title: "웨딩박람회 플랫폼 제작",
+    short: "박람회 플랫폼",
     tagline: "Wedding Fair Platform",
     description:
       "웨딩박람회 안내, 사전 등록, 참가 혜택, 현장 상담 접수를 한 플랫폼에서 처리합니다. 참가자 정보는 박람회가 끝난 뒤 상담에 씁니다.",
@@ -342,6 +352,7 @@ export const services: Service[] = [
     no: "09",
     group: "build",
     title: "웨딩홀 멤버십 프로그램 제작",
+    short: "멤버십",
     tagline: "Membership Program",
     description:
       "예식장 전용 멤버십 프로그램을 만듭니다. 회원 등급, 혜택, 포인트, 제휴 할인을 한 곳에서 관리합니다.",

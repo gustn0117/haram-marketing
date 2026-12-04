@@ -75,9 +75,9 @@ export default function ServicesPage() {
             ))}
           </div>
         </section>
-
-        <CtaBox />
       </div>
+
+      <CtaBox />
     </>
   );
 }

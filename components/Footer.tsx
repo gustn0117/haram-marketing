@@ -1,9 +1,24 @@
 import Link from "next/link";
-import { company, navLinks } from "@/lib/content";
-import { PhoneCta } from "@/components/LineCta";
+import { company, services } from "@/lib/content";
+import { tel } from "@/components/site/parts";
 
-/* 홈페이지 꼬리말 — 예전 흰 톤 꼬리말 구성: 글자 로고 · 메뉴 · 연락처 세 칸, 아래 회사 정보 한 줄
-   (스타일: app/(site)/site.css .hs-footer) */
+/* 홈페이지 꼬리말 — 배치는 하온(haonlabs.com) 꼬리말, 겉모양은 예전 흰 톤 그대로 (스타일: app/(site)/site.css .hs-footer)
+   왼쪽: 글자 로고 · 한 줄 소개 · 회사 정보 표(대표 · 연락처 · 운영 · 주소)
+   오른쪽: 서비스 · 회사 · 고객 세 줄 목록, 아래 © 한 줄
+   이용약관 · 개인정보처리방침 페이지는 아직 없어 링크를 두지 않음 */
+const COMPANY_LINKS = [
+  { href: "/about", label: "회사소개" },
+  { href: "/services", label: "서비스 전체" },
+  { href: "/services#process", label: "진행 방식" },
+  { href: "/about#faq", label: "자주 묻는 질문" },
+];
+
+const CLIENT_LINKS = [
+  { href: "/contact", label: "무료 진단 신청" },
+  { href: "/login", label: "웨딩홀 로그인" },
+  { href: "/quote", label: "고객 전용" },
+];
+
 export function Footer() {
   return (
     <footer className="hs-footer">
@@ -16,41 +31,46 @@ export function Footer() {
                 {company.nameEn}
               </span>
             </p>
-            <p>웨딩홀·예식장 전문 마케팅</p>
+            <p>{company.tagline}</p>
+            <dl className="hs-footer-info">
+              <dt>대표</dt>
+              <dd>{company.ceo}</dd>
+              <dt>연락처</dt>
+              <dd>
+                <a href={tel} className="hs-footer-tel">
+                  {company.phone}
+                </a>
+              </dd>
+              <dt>운영</dt>
+              <dd>{company.hours}</dd>
+              <dt>주소</dt>
+              <dd>{company.address}</dd>
+            </dl>
           </div>
-          <nav className="hs-footer-col" aria-label="하람마케팅 메뉴">
-            <h2>메뉴</h2>
-            <ul>
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>{link.label}</Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/login">웨딩홀 로그인</Link>
-              </li>
-            </ul>
-          </nav>
-          <div className="hs-footer-col">
-            <h2>연락처</h2>
-            <ul>
-              <li>
-                <PhoneCta size="sm" />
-              </li>
-              <li>{company.address}</li>
-              <li>{company.hours}</li>
-            </ul>
-          </div>
+          <FooterCol title="서비스" links={services.map((service) => ({ href: `/services/${service.id}`, label: service.short }))} />
+          <FooterCol title="회사" links={COMPANY_LINKS} />
+          <FooterCol title="고객" links={CLIENT_LINKS} />
         </div>
         <div className="hs-footer-legal">
-          <p>
-            © 2026 {company.nameKo}
-            <i aria-hidden="true" />
-            대표 {company.ceo}
-          </p>
+          <p>© 2026 {company.nameKo}</p>
           <p aria-hidden="true">{company.nameEn}</p>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+  return (
+    <nav className="hs-footer-col" aria-label={`${title} 메뉴`}>
+      <h2>{title}</h2>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href}>{link.label}</Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

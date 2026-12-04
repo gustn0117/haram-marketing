@@ -116,18 +116,23 @@ export function Steps({ steps, cols = 4 }: { steps: ProcessStep[]; cols?: 3 | 4 
   );
 }
 
-/** 마무리 상담 — 옅은 그레이지 띠, 가운데 가는 제목 · 운영 시간, 아래 상자 없는 버튼(신청 | TEL 번호) */
+/** 마무리 상담 — 화면 폭 가득 옅은 그레이지 띠(하온 'GET IN TOUCH' 배치): 왼쪽 가는 제목 · 운영 시간, 오른쪽 상자 없는 버튼(신청 | TEL 번호)
+    페이지의 .hs-wrap 밖, 페이지 맨 끝에 둘 것 — 그러면 꼬리말이 띠에 바로 붙음(site.css .hs-cta) */
 export function CtaBox({ title = "진단과 상담은 무료입니다", label = "무료 진단 신청" }: { title?: string; label?: string }) {
   return (
     <section className="hs-cta" aria-label="상담 문의">
-      <h2>{title}</h2>
-      <p className="hs-cta-meta">{company.hours}</p>
-      <CtaRow align="center" className="hs-cta-actions">
-        <TextCta href="/contact" size="lg">
-          {label}
-        </TextCta>
-        <PhoneCta size="lg" />
-      </CtaRow>
+      <div className="hs-wrap hs-cta-row">
+        <div className="hs-cta-copy">
+          <h2>{title}</h2>
+          <p className="hs-cta-meta">{company.hours}</p>
+        </div>
+        <CtaRow className="hs-cta-actions">
+          <TextCta href="/contact" size="lg">
+            {label}
+          </TextCta>
+          <PhoneCta size="lg" />
+        </CtaRow>
+      </div>
     </section>
   );
 }

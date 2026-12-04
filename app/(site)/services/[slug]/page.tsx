@@ -76,8 +76,8 @@ export default async function OfferingDetailPage({ params }: { params: Promise<P
       </nav>
       <div className="hs-wrap">
         <ServiceBody service={service} />
-        <CtaBox title={`${title} 상담`} label="견적·상담 신청" />
       </div>
+      <CtaBox title={`${title} 상담`} label="견적·상담 신청" />
     </>
   );
 }

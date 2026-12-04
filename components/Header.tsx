@@ -6,11 +6,12 @@ import { useEffect, useState } from "react";
 import { company, navLinks, dropdownMenus } from "@/lib/content";
 import { Menu, Close } from "@/components/icons";
 import { ClientGate } from "@/components/client/ClientGate";
-import { TextCta } from "@/components/LineCta";
+import { PhoneCta, TextCta } from "@/components/LineCta";
 
-/* 홈페이지 머리말 — 예전 흰 톤 머리말 분위기 (스타일: app/(site)/site.css .hs-header · .hs-mbar · .hs-drawer)
-   PC(1024px 이상): 글자 로고(하람마케팅 | HARAM MARKETING) · 가는 메뉴(마우스를 올리면 하위 목록) · 고객 전용 · 로그인 · 상자 없는 버튼 '무료 진단'(components/LineCta)
-   좁은 화면: 위 막대(로고 · 고객 전용 · 메뉴 버튼) + 전체 메뉴 */
+/* 홈페이지 머리말 — 배치는 하온(haonlabs.com) 머리말, 겉모양은 예전 흰 톤 그대로 (스타일: app/(site)/site.css .hs-header · .hs-mbar · .hs-drawer)
+   PC(1024px 이상): 왼쪽 글자 로고(하람마케팅 | HARAM MARKETING) · 가운데 가는 메뉴(마우스를 올리면 하위 목록)
+                   · 오른쪽 고객 전용 · 로그인 | TEL 번호(components/LineCta PhoneCta — 사이트 번호 company.phone)
+   좁은 화면: 위 막대(로고 | TEL 번호 · 고객 전용 · 메뉴 버튼) + 전체 메뉴(무료 진단 신청 · 웨딩홀 로그인) */
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -86,15 +87,16 @@ export function SiteHeader() {
             <Link href="/login" className="hs-header-link">
               로그인
             </Link>
-            <TextCta href="/contact" size="sm">
-              무료 진단
-            </TextCta>
+            <span className="hs-header-sep" aria-hidden="true" />
+            <PhoneCta size="sm" />
           </div>
         </div>
       </header>
 
       <div className="hs-mbar">
         <Logo small />
+        <span className="hs-header-sep" aria-hidden="true" />
+        <PhoneCta size="sm" className="hs-mbar-tel" />
         <ClientGate variant="icon" />
         <button
           type="button"
