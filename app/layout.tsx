@@ -7,7 +7,7 @@ import { ogImage, rssFeed } from "@/lib/metadata";
 const orgId = `${siteUrl}/#organization`;
 // 서비스 9종(인스타그램·블로그 관리 대행, 블로그·카페 포스팅, 플레이스 / 홈페이지·랜딩, CRM·ERP, 박람회 플랫폼, 멤버십)만 언급한다.
 const description =
-  "웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅. 인스타그램·블로그 관리 대행, 네이버 블로그·카페 포스팅, 네이버 플레이스 마케팅과 홈페이지·랜딩페이지, 웨딩홀 CRM·ERP, 웨딩박람회 플랫폼, 멤버십 프로그램 제작을 합니다.";
+  "웨딩홀, 스드메 업체, 스튜디오 마케팅을 하는 하람마케팅입니다. 인스타그램·블로그 관리 대행, 네이버 블로그·카페 포스팅, 네이버 플레이스 마케팅과 홈페이지·랜딩페이지, 웨딩홀 CRM·ERP, 웨딩박람회 플랫폼, 멤버십 프로그램 제작을 합니다.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -118,7 +118,7 @@ export const metadata: Metadata = {
     siteName: company.nameKo,
     title: "하람마케팅 | 웨딩홀·웨딩업계 마케팅 전문",
     description:
-      "웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅. 인스타그램·블로그·플레이스 운영과 홈페이지·관리 프로그램 제작.",
+      "웨딩홀, 스드메 업체, 스튜디오 마케팅을 하는 하람마케팅입니다. 홈페이지와 관리 프로그램도 만듭니다.",
     images: [
       {
         url: ogImage,
@@ -131,7 +131,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "하람마케팅 | 웨딩홀·웨딩업계 마케팅 전문",
-    description: "웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅.",
+    description: "웨딩홀, 스드메 업체, 스튜디오 마케팅을 하는 하람마케팅입니다.",
     images: [ogImage],
   },
 };

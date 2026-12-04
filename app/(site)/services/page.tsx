@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "서비스",
   description:
-    "인스타그램·웨딩홀 블로그 관리 대행, 네이버 블로그·카페 포스팅, 네이버 플레이스 마케팅과 홈페이지·랜딩페이지 제작, 웨딩홀 CRM·ERP, 웨딩박람회 플랫폼, 멤버십 프로그램까지. 하람마케팅의 서비스 9가지를 한눈에 확인하세요.",
+    "하람마케팅이 하는 서비스 9가지입니다. 인스타그램·블로그 관리 대행, 네이버 블로그·카페 포스팅, 네이버 플레이스 마케팅, 홈페이지·랜딩페이지 제작, 웨딩홀 CRM·ERP, 웨딩박람회 플랫폼, 멤버십 프로그램을 맡습니다.",
   path: "/services",
   image: pageHeroImages.services,
 });

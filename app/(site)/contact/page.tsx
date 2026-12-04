@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "문의",
   description:
-    "하람마케팅에 웨딩홀 마케팅을 문의하세요. 전화 또는 문의 폼으로 남겨주시면 영업일 기준 1일 이내에 담당 마케터가 무료 진단과 함께 회신드립니다.",
+    "웨딩홀, 스드메 업체, 스튜디오 마케팅 문의를 받습니다. 전화나 문의 폼으로 남겨 주시면 1영업일 이내에 담당 마케터가 연락드려 무료로 진단해 드립니다.",
   path: "/contact",
   image: pageHeroImages.contact,
 });

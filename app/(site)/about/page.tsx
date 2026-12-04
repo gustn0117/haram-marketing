@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "회사소개",
   description:
-    "웨딩홀·웨딩업계 마케팅 전문 하람마케팅의 일하는 기준, 강점, 운영 채널을 소개합니다. 채널 운영, 콘텐츠 제작, 홈페이지·프로그램 개발을 자사 팀이 직접 합니다.",
+    "하람마케팅이 일하는 기준과 강점, 운영하는 채널입니다. 채널 운영과 콘텐츠 제작, 홈페이지와 프로그램 개발을 자사 팀이 맡습니다.",
   path: "/about",
   image: pageHeroImages.about,
 });

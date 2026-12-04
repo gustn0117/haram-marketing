@@ -35,7 +35,7 @@ export async function GET() {
   <channel>
     <title>${esc(company.nameKo)} | 웨딩홀·웨딩업계 마케팅</title>
     <link>${siteUrl}</link>
-    <description>웨딩홀·스드메 등 웨딩업계 마케팅 전문 하람마케팅</description>
+    <description>웨딩홀, 스드메 업체, 스튜디오 마케팅을 하는 하람마케팅입니다.</description>
     <language>ko</language>
     <lastBuildDate>${buildDate}</lastBuildDate>
 ${items
