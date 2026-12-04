@@ -7,7 +7,7 @@ import { ADMIN_ACCOUNT, adminPasswordRight } from "./accounts";
 import { isDay, isMonth, todayKst } from "./calendar";
 import { requireAdmin } from "./dal";
 import { LOGO_MAX_BYTES, REPORT_MAX_BYTES, isPdf, removeLogo, removeStored, saveLogo, savePhoto, saveReportFile } from "./files";
-import { CHANNEL_DEFAULT_NAME, CHANNEL_KINDS, CHANNEL_METRICS, CHANNEL_STATUSES, HALL_MENUS, RANK_SURFACES, TARGET_KINDS } from "./format";
+import { CHANNEL_DEFAULT_NAME, CHANNEL_KINDS, CHANNEL_METRICS, CHANNEL_STATUSES, HALL_MENUS, RANK_SURFACES, TARGET_KINDS, rankFeedTokens } from "./format";
 import { LOGIN_ID, LOGIN_ID_RULE, hashPassword, passwordProblem } from "./password";
 import { removeHallSchedule } from "./schedule-store";
 import { createSession } from "./session";
@@ -157,6 +157,7 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
         crmUrl: crm.url,
         status: "active",
         trackerClientId: null,
+        rankFeeds: [],
         passwordHash,
         sessionVersion: 0,
         fee: lines(field(formData, "fee")).slice(0, 60),
@@ -175,7 +176,7 @@ export async function createHall(_previous: FormState, formData: FormData): Prom
   finish(`/dashboard/halls/${result.id}`, "created");
 }
 
-/** 기본 정보 — 이름 · 지역 · 계약 서비스 · 기간 · CRM · ERP 주소 · 마케팅 프로그램 광고주 번호 (담당자는 updateHallManager) */
+/** 기본 정보 — 이름 · 지역 · 계약 서비스 · 기간 · CRM · ERP 주소 · 마케팅 프로그램 광고주 번호 · 실시간 순위 주소 (담당자는 updateHallManager) */
 export async function updateHallInfo(_previous: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const id = field(formData, "id");
@@ -183,11 +184,14 @@ export async function updateHallInfo(_previous: FormState, formData: FormData): 
   const contractStart = field(formData, "contractStart");
   const contractEnd = field(formData, "contractEnd");
   const tracker = numberOf(field(formData, "trackerClientId"));
+  const feedText = field(formData, "rankFeeds");
+  const rankFeeds = rankFeedTokens(feedText);
   const crm = crmOf(formData);
   if (!name || name.length > 40) return fail("웨딩홀 이름을 40자 안으로 입력해 주세요.");
   const problem = contractProblem(contractStart, contractEnd) || crm.error;
   if (problem) return fail(problem);
   if (Number.isNaN(tracker)) return fail("광고주 번호는 숫자로 넣어 주세요.");
+  if (feedText && !rankFeeds.length) return fail("실시간 순위 주소를 찾지 못했습니다. PC 프로그램에서 복사한 코드를 그대로 붙여 넣어 주세요.");
 
   const result = await guarded(() =>
     mutate((data) => {
@@ -201,6 +205,7 @@ export async function updateHallInfo(_previous: FormState, formData: FormData): 
         contractEnd: contractEnd || null,
         crmUrl: crm.url,
         trackerClientId: tracker,
+        rankFeeds,
         updatedAt: now(),
       });
       return true;

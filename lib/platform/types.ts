@@ -78,6 +78,8 @@ export type HallRecord = Hall & {
   passwordHash: string | null;
   /** 비밀번호를 바꾸거나 '모든 기기에서 로그아웃'하면 1 올라가고, 그 전 로그인은 끊깁니다 */
   sessionVersion: number;
+  /** 실시간 순위 주소 — PC 프로그램에서 [API 꺼내기 → 공개 시작]한 키워드의 토큰. 웨딩홀 화면에는 토큰 대신 순위만 나감 */
+  rankFeeds: string[];
   /** 계약 금액 메모 — 웨딩홀 화면에 보이지 않음 */
   fee: string;
   /** 내부 메모 — 웨딩홀 화면에 보이지 않음 */
@@ -271,8 +273,9 @@ export type TargetKind = Extract<ScheduleKind, "blog" | "cafe" | "instagram" | "
 /** 상단 노출 — 결과 글이 네이버 검색 위쪽에 나오는 검색어 하나 (순위 숫자는 여기 두지 않고 마케팅 프로그램 자료에서 붙임 — TopRank) */
 export type TopKeyword = { keyword: string; surface: RankSurface };
 
-/** 상단 노출 검색어의 마케팅 프로그램 순위 — rank null 이면 확인한 범위 안에 없음(순위 밖), at 은 확인한 ISO 시각 */
-export type TopRank = { rank: number | null; at: string };
+/** 상단 노출 검색어의 마케팅 프로그램 순위 — rank null 이면 확인한 범위 안에 없음(순위 밖), at 은 확인한 ISO 시각,
+   live 는 PC 의 실시간 추적(10분 간격 등)이 지금 이 검색어를 확인하고 있는 순위 */
+export type TopRank = { rank: number | null; at: string; live: boolean };
 
 /** 하람이 웨딩홀마다 넣는 마케팅 일정 하나 — 웨딩홀 화면에 그대로 보입니다(내부 메모 칸은 두지 않음) */
 export type ScheduleItem = {

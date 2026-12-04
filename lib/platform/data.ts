@@ -2,13 +2,13 @@ import "server-only";
 import { cache } from "react";
 import { company } from "@/lib/content";
 import { byWhen, todayKst } from "./calendar";
-import { CHANNEL_METRICS } from "./format";
+import { CHANNEL_METRICS, TOP_RANK_SURFACE, topRankKey } from "./format";
 import { progressOf } from "./progress";
 import { pendingKeywordRows, sampleKeywordRows, sampleLive, sampleTraffic } from "./sample";
 import { readSchedule } from "./schedule-store";
 import { DEFAULT_SETTINGS, channelNumbersOn, shownStatus } from "./settings";
 import { readPlatformData } from "./store";
-import { trackerRanks } from "./tracker";
+import { trackerFeedRanks, trackerRanks } from "./tracker";
 import type {
   Channel,
   ChannelRecord,
@@ -34,7 +34,8 @@ import type {
 
    실제 출처를 붙일 자리 (마케팅 프로그램 연동)
    - 키워드 순위 · 월 검색량 · 블로그 · 플레이스 숫자: 마케팅 프로그램(PC 순위 프로그램 ranktracker)이 광고주별로 모은 자료를 서버로 동기화.
-     웨딩홀과 광고주는 Hall.trackerClientId. 지금 붙인 것은 상단 노출 순위(getTopRanks ← lib/platform/tracker.ts)
+     웨딩홀과 광고주는 Hall.trackerClientId. 지금 붙인 것은 상단 노출 순위(getTopRanks ← lib/platform/tracker.ts) —
+     매일 확인 순위(광고주) + 실시간 순위(하람이 웨딩홀에 붙인 실시간 순위 주소, HallRecord.rankFeeds)
    - 홈페이지 방문: haram-analytics 수집기 (웨딩홀 홈페이지에 tracker.js)
    - 인스타그램 도달 · 반응: Meta 연동
    웨딩홀에게 보내지 않는 값: 비밀번호 해시 · 계약 금액 · 내부 메모 · 경쟁 업체 추적 · 방문자 IP */
@@ -295,11 +296,30 @@ export const getTopResults = cache(async (hallId: string) => {
     .slice(0, 3);
 });
 
-/** 상단 노출 순위 — 하람이 이 웨딩홀에 연결한 마케팅 프로그램 광고주(trackerClientId)의 검색어별 순위 (키: topRankKey).
-   연결 전이거나 프로그램 자료를 못 읽으면 빈 값 → 카드는 '연동 전' */
+/** 상단 노출 순위 — 개요에 보이는 상단 노출 검색어만 (키: topRankKey, 결과 글 종류의 영역).
+   마케팅 프로그램의 매일 확인 순위(하람이 연결한 광고주 trackerClientId)와 실시간 순위(하람이 붙인 실시간 순위 주소 rankFeeds) 중
+   더 최근에 확인한 것. 연결 전이거나 프로그램 자료를 못 읽으면 빈 값 → 카드는 '연동 전'.
+   웨딩홀 화면이 1분마다 다시 읽으므로(/api/platform/top-ranks) 카드에 쓰는 열쇠만 내려보냅니다. */
 export const getTopRanks = cache(async (hallId: string): Promise<Record<string, TopRank>> => {
-  const record = await getHallRecord(hallId);
-  return record?.trackerClientId ? trackerRanks(record.trackerClientId) : {};
+  const [record, tops] = await Promise.all([getHallRecord(hallId), getTopResults(hallId)]);
+  if (!record || !tops.length) return {};
+  const [daily, live] = await Promise.all([
+    record.trackerClientId ? trackerRanks(record.trackerClientId) : Promise.resolve({} as Record<string, TopRank>),
+    trackerFeedRanks(record.rankFeeds),
+  ]);
+  const ranks: Record<string, TopRank> = {};
+  for (const item of tops) {
+    const surface = TOP_RANK_SURFACE[item.kind];
+    if (!surface) continue;
+    for (const row of item.top) {
+      const key = topRankKey(row.keyword, surface);
+      const day = daily[key];
+      const now = live[key];
+      const pick = day && now ? (now.at >= day.at ? now : day) : (now ?? day);
+      if (pick) ranks[key] = pick;
+    }
+  }
+  return ranks;
 });
 
 /** 하람 계정 전용 — 모든 웨딩홀의 한 달 일정 (hallId 를 주면 그 웨딩홀만). 부르기 전에 requireAdmin() */

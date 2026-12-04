@@ -3,7 +3,7 @@ import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { CHANNEL_KINDS, CHANNEL_STATUSES, RANK_SURFACES, TARGET_KINDS } from "./format";
+import { CHANNEL_KINDS, CHANNEL_STATUSES, MAX_RANK_FEEDS, RANK_FEED_TOKEN, RANK_SURFACES, TARGET_KINDS } from "./format";
 import { DEFAULT_ADMIN_LOGIN_ID, LOGIN_ID } from "./password";
 import { SAMPLE_DATA, seedData } from "./sample";
 import { withDefaults } from "./settings";
@@ -46,6 +46,10 @@ function targetsOf(value: unknown): HallRecord["targets"] {
   return targets;
 }
 
+/** 실시간 순위 주소 — 토큰 모양인 것만, 겹치면 한 번 */
+const feedTokensOf = (value: unknown) =>
+  [...new Set(list<unknown>(value).filter((item): item is string => typeof item === "string" && RANK_FEED_TOKEN.test(item)))].slice(0, MAX_RANK_FEEDS);
+
 /* 읽은 값 다듬기 — 빠진 칸은 기본값, 모양이 틀린 기록은 버림 (새 칸을 더해도 옛 파일이 그대로 읽히게) */
 
 function adminOf(raw: Partial<AdminRecord> | undefined): AdminRecord {
@@ -79,6 +83,7 @@ function hallOf(raw: Partial<HallRecord>, defaults: AdminRecord["defaults"]): Ha
     crmUrl: webUrl(raw.crmUrl),
     status: raw.status === "paused" ? "paused" : "active",
     trackerClientId: int(raw.trackerClientId),
+    rankFeeds: feedTokensOf(raw.rankFeeds),
     logo: typeof raw.logo === "string" && raw.logo ? raw.logo : undefined,
     passwordHash: typeof raw.passwordHash === "string" ? raw.passwordHash : null,
     sessionVersion: int(raw.sessionVersion) ?? 0,

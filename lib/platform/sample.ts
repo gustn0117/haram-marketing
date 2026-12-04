@@ -469,6 +469,7 @@ export function seedData(): PlatformData {
     halls: SAMPLE_HALLS.map((hall) => ({
       ...hall,
       managerPhone: "",
+      rankFeeds: [],
       passwordHash: null,
       sessionVersion: 0,
       fee: "",

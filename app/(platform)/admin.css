@@ -229,6 +229,28 @@ textarea.hp-input {
   line-height: 1.55;
   color: var(--hp-mute);
 }
+/* 계정 · 계약: 붙인 실시간 순위 주소 — 검색어 · 대표 채널 순위 · 확인 시각 (마케팅 프로그램 자료를 읽을 때만) */
+.ad-feeds {
+  display: grid;
+  gap: 6px;
+}
+.ad-feeds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hp-sub);
+}
+.ad-feeds strong {
+  font-weight: 700;
+  color: var(--hp-text);
+}
+.ad-feeds em {
+  font-style: normal;
+  color: var(--hp-wait);
+}
 .ad-error:empty {
   display: none;
 }

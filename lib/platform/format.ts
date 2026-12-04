@@ -68,9 +68,28 @@ export const TOP_ROWS = 3;
 /** 상단 노출 카드에 붙이는 마케팅 프로그램 순위의 영역 — 결과 글 종류를 따름 (블로그 글이면 블로그 탭 순위) */
 export const TOP_RANK_SURFACE: Partial<Record<ScheduleKind, RankSurface>> = { blog: "blog", cafe: "cafe", place: "place" };
 
-/** 순위를 찾는 열쇠 — 영역 + 검색어 (앞뒤 · 겹친 빈칸과 대소문자는 무시, 붙여 쓴 검색어는 다른 검색어) */
-export const topRankKey = (keyword: string, surface: RankSurface) =>
-  `${surface}:${keyword.trim().replace(/\s+/g, " ").toLowerCase()}`;
+/** 검색어 견주기 — 앞뒤 · 겹친 빈칸과 대소문자는 무시, 붙여 쓴 검색어는 다른 검색어 */
+export const keywordKey = (keyword: string) => keyword.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** 순위를 찾는 열쇠 — 영역 + 검색어(keywordKey) */
+export const topRankKey = (keyword: string, surface: RankSurface) => `${surface}:${keywordKey(keyword)}`;
+
+/** 실시간 순위 주소의 토큰 — PC 프로그램이 키워드마다 만드는 공개 주소 (/monitor 와 같은 규칙) */
+export const RANK_FEED_TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
+
+/** 웨딩홀 하나에 붙이는 실시간 순위 주소 수 */
+export const MAX_RANK_FEEDS = 20;
+
+/** 붙여 넣은 글(위젯 코드 · 순위 주소 · 토큰)에서 토큰만 — 붙여 넣은 차례대로, 겹치면 한 번 */
+export function rankFeedTokens(text: string): string[] {
+  const found: string[] = [];
+  const add = (token: string | undefined) => {
+    if (token && RANK_FEED_TOKEN.test(token) && !found.includes(token)) found.push(token);
+  };
+  for (const match of text.matchAll(/data-haram-rank\s*=\s*["']?([A-Za-z0-9_-]+)|\/(?:ranks|embed)\/([A-Za-z0-9_-]+)/g)) add(match[1] ?? match[2]);
+  for (const word of text.split(/[\s,;"'<>]+/)) add(word);
+  return found.slice(0, MAX_RANK_FEEDS);
+}
 
 /** 네이버에서 그 검색어의 그 영역 결과를 여는 주소 (휴대폰은 네이버가 모바일 검색으로 넘김) */
 export function naverSearchUrl(keyword: string, surface: RankSurface) {
